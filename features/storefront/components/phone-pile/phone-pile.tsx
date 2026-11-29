@@ -15,6 +15,8 @@ const PILE_SCALE_PER_HEIGHT_PX = 1 / 440;
 const PILE_STEP_PX = 14;
 // The gap between one garment leaving the pile and the next.
 const STAGGER_MS = 30;
+// The space between the foot of the pile and the star under it.
+const STAR_GAP_PX = 24;
 
 // A phone opens on one pile of every garment, and a tap anywhere spreads them
 // out into the grid. As on the wide screen (IssueGrid), the pile is only
@@ -23,6 +25,7 @@ const STAGGER_MS = 30;
 // `data-spread`, which the names and prices follow.
 export function PhonePile() {
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const starRef = useRef<HTMLSpanElement>(null);
   const [spread, setSpread] = useState(false);
 
   useEffect(() => {
@@ -76,6 +79,16 @@ export function PhonePile() {
         tile.style.zIndex = String(tiles.length - index);
         tile.style.transform = `translate(${x}px, ${y - rise}px) scale(${scale})`;
       });
+      // The star goes under the front garment, the lowest of them. Worked out
+      // from the layout sizes: the tiles' contents are still fading in.
+      const front = tiles[0]?.querySelector<HTMLElement>("[data-handoff]");
+      if (front && starRef.current) {
+        const frontCentre = middleY + ((tiles.length - 1) / 2) * PILE_STEP_PX;
+        const foot =
+          frontCentre +
+          scale * (front.offsetHeight - tiles[0].offsetHeight / 2);
+        starRef.current.style.top = `${foot + STAR_GAP_PX}px`;
+      }
     };
     place();
     main.dataset.placed = "true";
@@ -108,6 +121,16 @@ export function PhonePile() {
 
   return (
     <>
+      {/* The founder's eight-point star, its outline used as a mask over a box
+          of the brand red. */}
+      <span
+        ref={starRef}
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute left-1/2 z-10 hidden aspect-[1842/1249] w-24 -translate-x-1/2 bg-brand-red [mask-image:url(/brand/pile-star.png)] [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain] transition-opacity duration-300 max-md:group-data-[view=grid]/landing:block",
+          spread && "opacity-0",
+        )}
+      />
       {/* No visible words; the name is still the screen's heading. */}
       <h1 className="sr-only md:hidden">{storefrontCopy.wordmark}</h1>
       {/* Over the pile while it is one, so a tap spreads it rather than opening
