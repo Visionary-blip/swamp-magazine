@@ -152,6 +152,7 @@ export async function getProfit(): Promise<Profit | null> {
       ((data ?? []) as unknown as ProfitRow[])
         .filter((row) => !HIDDEN_ORDER_IDS.has(row.id))
         .map((row) => ({
+          id: row.id,
           deliveryMethod: row.delivery_method,
           amountCents: row.amount_total_cents,
           stripeSessionId: row.stripe_checkout_session_id,

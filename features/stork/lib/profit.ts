@@ -3,6 +3,7 @@
 
 import { dials } from "@/config/dials";
 import type { OrderStatus } from "@/features/admin/lib/order-status";
+import { formatUsd } from "@/lib/money";
 
 /** Money taken and kept: unpaid, refunded and canceled orders are not profit. */
 export const PROFIT_STATUSES: OrderStatus[] = [
@@ -12,6 +13,7 @@ export const PROFIT_STATUSES: OrderStatus[] = [
 ];
 
 export type ProfitOrder = {
+  id: string;
   deliveryMethod: string;
   amountCents: number | null;
   /** Null for an order that never went through Stripe. */
@@ -44,6 +46,13 @@ export type ProductProfit = {
   profitCents: number | null;
 };
 
+export type OrderProfit = {
+  /** What was paid less the items' cost and, if shipped, the parcel's. */
+  netCents: number;
+  /** True when an item has no cost on record, so the figure is too high. */
+  uncosted: boolean;
+};
+
 export type Profit = {
   /** What buyers paid, shipping included. */
   grossCents: number;
@@ -53,6 +62,8 @@ export type Profit = {
   uncosted: string[];
   /** Every product on sale, and any other that has sold. */
   products: ProductProfit[];
+  /** By order id. A test-mode order has no entry: it made nothing. */
+  orders: Partial<Record<string, OrderProfit>>;
 };
 
 const costs: Partial<Record<string, number>> = dials.itemCostCents;
@@ -64,6 +75,7 @@ export function computeProfit(
 ): Profit {
   let grossCents = 0;
   let costCents = 0;
+  const byOrder: Profit["orders"] = {};
   const uncosted = new Set<string>();
   // By slug, or by name for a line with no product row.
   const sales = new Map<
@@ -75,14 +87,17 @@ export function computeProfit(
     // A test-mode checkout is marked paid like any other but took no money.
     if (order.stripeSessionId?.startsWith("cs_test_")) continue;
 
-    grossCents += order.amountCents ?? 0;
-    if (order.deliveryMethod === "shipping") {
-      costCents += dials.shippingCostCents;
-    }
+    let orderCostCents =
+      order.deliveryMethod === "shipping" ? dials.shippingCostCents : 0;
+    let orderUncosted = false;
     for (const item of order.items) {
       const cost = item.slug ? costs[item.slug] : undefined;
-      if (cost === undefined) uncosted.add(item.name);
-      else costCents += cost * item.quantity;
+      if (cost === undefined) {
+        uncosted.add(item.name);
+        orderUncosted = true;
+      } else {
+        orderCostCents += cost * item.quantity;
+      }
 
       const key = item.slug ?? item.name;
       const sale = sales.get(key) ?? {
@@ -97,6 +112,13 @@ export function computeProfit(
       }
       sales.set(key, sale);
     }
+
+    grossCents += order.amountCents ?? 0;
+    costCents += orderCostCents;
+    byOrder[order.id] = {
+      netCents: (order.amountCents ?? 0) - orderCostCents,
+      uncosted: orderUncosted,
+    };
   }
 
   return {
@@ -104,7 +126,13 @@ export function computeProfit(
     netCents: grossCents - costCents,
     uncosted: [...uncosted].sort(),
     products: productProfits(catalog, sales),
+    orders: byOrder,
   };
+}
+
+/** A profit as Stork writes it: "+$26", "-$8". */
+export function formatProfit(cents: number): string {
+  return `${cents < 0 ? "" : "+"}${formatUsd(cents)}`;
 }
 
 function productProfits(

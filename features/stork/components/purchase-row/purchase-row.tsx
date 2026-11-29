@@ -2,6 +2,7 @@ import { deliveryLabel, statusLabel } from "@/features/admin/lib/order-status";
 import { formatUsd } from "@/lib/money";
 
 import { stageOf } from "../../lib/order-stage";
+import { formatProfit, type OrderProfit } from "../../lib/profit";
 import type { Purchase } from "../../lib/purchases";
 import { StageSteps } from "../stage-steps/stage-steps";
 
@@ -9,18 +10,33 @@ import { StageSteps } from "../stage-steps/stage-steps";
 export function PurchaseRow({
   purchase,
   stagesReady,
+  profit,
 }: {
   purchase: Purchase;
   stagesReady: boolean;
+  /** Absent for an order that made nothing: test-mode, refunded, canceled. */
+  profit?: OrderProfit;
 }) {
   const stage = stageOf(purchase.status, purchase.productionStage);
 
   return (
     <li className="flex flex-col gap-3 rounded-2xl border border-brand-red/70 p-4">
       <div className="flex min-w-0 flex-col gap-1">
-        <p className="font-display text-2xl leading-none tracking-[0.03em] break-words">
-          {purchase.customerName?.toUpperCase() ?? "NO NAME"}
-        </p>
+        <div className="flex items-start justify-between gap-3">
+          <p className="min-w-0 font-display text-2xl leading-none tracking-[0.03em] break-words">
+            {purchase.customerName?.toUpperCase() ?? "NO NAME"}
+          </p>
+          {profit ? (
+            <p className="shrink-0 font-display text-2xl leading-none tracking-[0.03em] text-brand-yellow tabular-nums">
+              {formatProfit(profit.netCents)}
+            </p>
+          ) : null}
+        </div>
+        {profit?.uncosted ? (
+          <p className="font-body text-[10px] tracking-widest text-cream/60">
+            PROFIT IS MISSING A COST.
+          </p>
+        ) : null}
         {purchase.items.map((item) => (
           <p key={item.id} className="font-body text-sm text-cream">
             {item.quantity} &times; {item.name} ({item.size})

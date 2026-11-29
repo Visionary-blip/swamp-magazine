@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { computeProfit, PROFIT_STATUSES, type ProfitOrder } from "./profit";
+import {
+  computeProfit,
+  formatProfit,
+  PROFIT_STATUSES,
+  type ProfitOrder,
+} from "./profit";
 
 function line(
   slug: string | null,
@@ -13,6 +18,7 @@ function line(
 
 function order(overrides: Partial<ProfitOrder> = {}): ProfitOrder {
   return {
+    id: "order-1",
     deliveryMethod: "pickup",
     amountCents: 2500,
     stripeSessionId: "cs_live_1",
@@ -28,6 +34,7 @@ describe("computeProfit", () => {
       netCents: 0,
       uncosted: [],
       products: [],
+      orders: {},
     });
   });
 
@@ -155,6 +162,28 @@ describe("computeProfit", () => {
         profitCents: null,
       },
     ]);
+  });
+
+  it("gives each order its own profit", () => {
+    const { orders } = computeProfit([
+      order({
+        id: "hoodie",
+        amountCents: 5000,
+        items: [line("fc-hoodie", "FC Hoodie", 1, 5000)],
+      }),
+      order({ id: "shipped", deliveryMethod: "shipping", amountCents: 3000 }),
+      order({ id: "croc", items: [line("triple-croc-tee", "Triple Croc")] }),
+      order({ id: "test", stripeSessionId: "cs_test_1" }),
+    ]);
+    expect(orders).toEqual({
+      hoodie: { netCents: 2600, uncosted: false },
+      shipped: { netCents: 3000 - 800 - 500, uncosted: false },
+      croc: { netCents: 2500, uncosted: true },
+    });
+  });
+
+  it("writes a profit with its sign", () => {
+    expect([2600, 0, -800].map(formatProfit)).toEqual(["+$26", "+$0", "-$8"]);
   });
 
   it("counts only orders whose money was kept", () => {

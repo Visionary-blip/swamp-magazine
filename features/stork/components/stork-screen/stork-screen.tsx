@@ -73,6 +73,7 @@ export async function StorkScreen() {
                   key={purchase.id}
                   purchase={purchase}
                   stagesReady={log.stagesReady}
+                  profit={profit?.orders[purchase.id]}
                 />
               ))}
             </ul>

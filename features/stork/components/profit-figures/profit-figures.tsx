@@ -1,6 +1,4 @@
-import { formatUsd } from "@/lib/money";
-
-import type { Profit } from "../../lib/profit";
+import { formatProfit, type Profit } from "../../lib/profit";
 
 /** Stork's top right corner. `null` when the read failed, never a false $0. */
 export function ProfitFigures({ profit }: { profit: Profit | null }) {
@@ -18,9 +16,7 @@ export function ProfitFigures({ profit }: { profit: Profit | null }) {
               + {label}
             </dt>
             <dd className="font-display text-[2.8125rem] leading-none tracking-[0.03em] text-brand-yellow tabular-nums">
-              {cents === undefined
-                ? "—"
-                : `${cents < 0 ? "" : "+"}${formatUsd(cents)}`}
+              {cents === undefined ? "—" : formatProfit(cents)}
             </dd>
           </div>
         ))}
