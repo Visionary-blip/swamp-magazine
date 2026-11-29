@@ -27,7 +27,7 @@ export const worldGallery: readonly WorldGallerySection[] = [
   // The pink-and-maroon shirt shoot, then the stoop and couch shoot.
   {
     heading: "STANDARD ISSUE S/S 25",
-    note: "Standard Issue: Swamp’s second official collection. While I was abroad, all designs were relayed to Jason Bourne. All pieces were printed by Jason. All Pictures were taken By Jason and Jonathan",
+    note: "Standard Issue: Swamp’s second official collection. While I was studying abroad, all designs were relayed to Jason Bourne. All pieces were printed by Jason. All Pictures were taken By Jason and Jonathan",
     images: shots(11, 27),
   },
 ];
