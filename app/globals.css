@@ -8,6 +8,8 @@
   --brand-yellow: #f2e438;
   /* Stork only: a step that is done. */
   --brand-green: #5fbf5a;
+  /* Stork only: net, so it reads apart from gross. */
+  --brand-green-light: #b4eaa6;
   --cream: #f4eddd;
   /* The site's ground: a very dark brown, not black (230F08). */
   --ink: #230f08;
@@ -28,6 +30,7 @@
   --color-brand-red: var(--brand-red);
   --color-brand-yellow: var(--brand-yellow);
   --color-brand-green: var(--brand-green);
+  --color-brand-green-light: var(--brand-green-light);
   --color-cream: var(--cream);
   --color-ink: var(--ink);
   --color-brown: var(--brown);

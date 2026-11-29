@@ -135,6 +135,12 @@ export function formatProfit(cents: number): string {
   return `${cents < 0 ? "" : "+"}${formatUsd(cents)}`;
 }
 
+/** Money in is green, money out red, nothing neither. Costs are passed negated. */
+export function moneyColor(cents: number, positive = "text-brand-green") {
+  if (cents === 0) return "text-cream";
+  return cents > 0 ? positive : "text-brand-red";
+}
+
 function productProfits(
   catalog: CatalogProduct[],
   sales: Map<string, { name: string; sold: number; takenCents: number }>,

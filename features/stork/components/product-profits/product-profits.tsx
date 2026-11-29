@@ -1,6 +1,6 @@
 import { formatUsd } from "@/lib/money";
 
-import type { ProductProfit } from "../../lib/profit";
+import { moneyColor, type ProductProfit } from "../../lib/profit";
 
 /** What each product costs to make and what it has made. */
 export function ProductProfits({ products }: { products: ProductProfit[] }) {
@@ -43,14 +43,20 @@ export function ProductProfits({ products }: { products: ProductProfit[] }) {
                 <th scope="row" className="py-1.5 text-left font-normal">
                   {product.name}
                 </th>
-                <td className="py-1.5 pl-2 text-right">
+                <td
+                  className={`py-1.5 pl-2 text-right ${moneyColor(-(product.costCents ?? 0))}`}
+                >
                   {money(product.costCents)}
                 </td>
-                <td className="py-1.5 pl-2 text-right">
+                <td
+                  className={`py-1.5 pl-2 text-right ${moneyColor(product.eachCents ?? 0)}`}
+                >
                   {money(product.eachCents)}
                 </td>
                 <td className="py-1.5 pl-2 text-right">{product.sold}</td>
-                <td className="py-1.5 pl-2 text-right text-brand-yellow">
+                <td
+                  className={`py-1.5 pl-2 text-right ${moneyColor(product.profitCents ?? 0)}`}
+                >
                   {money(product.profitCents)}
                 </td>
               </tr>

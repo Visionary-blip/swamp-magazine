@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   computeProfit,
   formatProfit,
+  moneyColor,
   PROFIT_STATUSES,
   type ProfitOrder,
 } from "./profit";
@@ -184,6 +185,14 @@ describe("computeProfit", () => {
 
   it("writes a profit with its sign", () => {
     expect([2600, 0, -800].map(formatProfit)).toEqual(["+$26", "+$0", "-$8"]);
+  });
+
+  it("colours money by its sign", () => {
+    expect([2600, -800, 0].map((cents) => moneyColor(cents))).toEqual([
+      "text-brand-green",
+      "text-brand-red",
+      "text-cream",
+    ]);
   });
 
   it("counts only orders whose money was kept", () => {

@@ -2,7 +2,7 @@ import { deliveryLabel, statusLabel } from "@/features/admin/lib/order-status";
 import { formatUsd } from "@/lib/money";
 
 import { stageOf } from "../../lib/order-stage";
-import { formatProfit, type OrderProfit } from "../../lib/profit";
+import { formatProfit, moneyColor, type OrderProfit } from "../../lib/profit";
 import type { Purchase } from "../../lib/purchases";
 import { StageSteps } from "../stage-steps/stage-steps";
 
@@ -27,7 +27,9 @@ export function PurchaseRow({
             {purchase.customerName?.toUpperCase() ?? "NO NAME"}
           </p>
           {profit ? (
-            <p className="shrink-0 font-display text-2xl leading-none tracking-[0.03em] text-brand-yellow tabular-nums">
+            <p
+              className={`shrink-0 font-display text-2xl leading-none tracking-[0.03em] tabular-nums ${moneyColor(profit.netCents)}`}
+            >
               {formatProfit(profit.netCents)}
             </p>
           ) : null}
