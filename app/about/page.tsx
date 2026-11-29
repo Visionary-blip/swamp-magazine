@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 // carries no site-mode gate: it leaks nothing about an unreleased drop, and a
 // footer link that redirects to the storefront reads as broken.
 const paragraphs = [
-  "Swamp Magazine is a creative project by Lalo Farro. It is an attempt to reflect youth and imperfection through clothing, film, and photography. Despite capturing a relaxed aesthetic, each piece is meticulously designed and hand-printed. Swamp has been active since Fall of 2023. It started with pieces made in a print shop before switching to being entirely printed in bedrooms, bathrooms, and basements. Gaining traction especially during Fall of 2025, the team of excellent directors, screen printers, actors, and models has expanded rapidly.",
+  "Swamp Magazine is a creative project by Lalo Farro. It is an attempt to reflect youth and imperfection through clothing, film, and photography. Despite capturing a relaxed aesthetic, each piece is meticulously designed and hand-printed. Swamp has been active since the summer of 2023. It started with pieces made in a print shop before switching to being entirely printed in bedrooms, bathrooms, and basements. Gaining traction especially during the fall of 2025, the team of excellent directors, screen printers, actors, and models has expanded rapidly.",
   "The National Issue is Swamp’s third official collection. Inspired by European football clubs, family crests, old English lions, and national flags, our designs are more ambitious than ever before.",
 ];
 
