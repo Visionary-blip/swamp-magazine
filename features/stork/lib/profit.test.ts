@@ -2,12 +2,21 @@ import { describe, expect, it } from "vitest";
 
 import { computeProfit, PROFIT_STATUSES, type ProfitOrder } from "./profit";
 
+function line(
+  slug: string | null,
+  name: string,
+  quantity = 1,
+  unitPriceCents = 2500,
+) {
+  return { slug, name, quantity, unitPriceCents };
+}
+
 function order(overrides: Partial<ProfitOrder> = {}): ProfitOrder {
   return {
     deliveryMethod: "pickup",
     amountCents: 2500,
     stripeSessionId: "cs_live_1",
-    items: [{ slug: "fc-shirt", name: "FC Tee", quantity: 1 }],
+    items: [line("fc-shirt", "FC Tee")],
     ...overrides,
   };
 }
@@ -18,6 +27,7 @@ describe("computeProfit", () => {
       grossCents: 0,
       netCents: 0,
       uncosted: [],
+      products: [],
     });
   });
 
@@ -26,7 +36,7 @@ describe("computeProfit", () => {
       order(),
       order({
         amountCents: 10000,
-        items: [{ slug: "fc-hoodie", name: "FC Hoodie", quantity: 2 }],
+        items: [line("fc-hoodie", "FC Hoodie", 2, 5000)],
       }),
     ]);
     expect(profit.grossCents).toBe(12500);
@@ -45,7 +55,7 @@ describe("computeProfit", () => {
     ["sleep-shirt", 400],
   ])("costs %s at %i cents", (slug, cost) => {
     const profit = computeProfit([
-      order({ amountCents: 5000, items: [{ slug, name: slug, quantity: 1 }] }),
+      order({ amountCents: 5000, items: [line(slug, slug)] }),
     ]);
     expect(profit.netCents).toBe(5000 - cost);
   });
@@ -57,12 +67,12 @@ describe("computeProfit", () => {
         // $15 + $10 for the two-pack, plus the $5 the buyer paid for shipping.
         amountCents: 3000,
         items: [
-          { slug: "sleep-shirt", name: "Sleep Shirts", quantity: 1 },
-          { slug: "sleep-shirt", name: "Sleep Shirts", quantity: 1 },
+          line("sleep-shirt", "Sleep Shirts", 1, 1250),
+          line("sleep-shirt", "Sleep Shirts", 1, 1250),
         ],
       }),
     ]);
-    expect(profit).toEqual({
+    expect(profit).toMatchObject({
       grossCents: 3000,
       netCents: 3000 - 800 - 500,
       uncosted: [],
@@ -87,16 +97,64 @@ describe("computeProfit", () => {
       order({
         amountCents: 4000,
         items: [
-          { slug: "triple-croc-tee", name: "Triple Croc", quantity: 1 },
-          { slug: null, name: "LIL LIGHTER", quantity: 1 },
+          line("triple-croc-tee", "Triple Croc"),
+          line(null, "LIL LIGHTER"),
         ],
       }),
     ]);
-    expect(profit).toEqual({
+    expect(profit).toMatchObject({
       grossCents: 4000,
       netCents: 4000,
       uncosted: ["LIL LIGHTER", "Triple Croc"],
     });
+  });
+
+  it("gives each product its cost, profit each, and profit from sales", () => {
+    const product = (slug: string, priceCents: number, active = true) => ({
+      slug,
+      name: slug,
+      priceCents,
+      active,
+    });
+    const { products } = computeProfit(
+      [
+        order({
+          amountCents: 5500,
+          deliveryMethod: "shipping",
+          items: [line("fc-shirt", "FC Tee", 2)],
+        }),
+        order({ amountCents: 0, items: [line("fc-shirt", "FC Tee")] }),
+        order({ items: [line(null, "LIL LIGHTER", 1, 500)] }),
+      ],
+      [
+        product("fc-shirt", 2500),
+        product("dog-tee", 2500),
+        product("vamp-tee", 2000, false),
+      ],
+    );
+    expect(products).toEqual([
+      {
+        name: "fc-shirt",
+        costCents: 800,
+        eachCents: 1700,
+        sold: 3,
+        profitCents: 5000 - 2400,
+      },
+      {
+        name: "dog-tee",
+        costCents: 700,
+        eachCents: 1800,
+        sold: 0,
+        profitCents: 0,
+      },
+      {
+        name: "LIL LIGHTER",
+        costCents: null,
+        eachCents: null,
+        sold: 1,
+        profitCents: null,
+      },
+    ]);
   });
 
   it("counts only orders whose money was kept", () => {

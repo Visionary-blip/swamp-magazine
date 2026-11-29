@@ -17,7 +17,7 @@ export function ProfitFigures({ profit }: { profit: Profit | null }) {
             <dt className="font-body text-[10px] leading-none tracking-widest text-cream/60">
               + {label}
             </dt>
-            <dd className="font-display text-3xl leading-none tracking-[0.03em] text-brand-yellow tabular-nums">
+            <dd className="font-display text-[2.8125rem] leading-none tracking-[0.03em] text-brand-yellow tabular-nums">
               {cents === undefined
                 ? "—"
                 : `${cents < 0 ? "" : "+"}${formatUsd(cents)}`}

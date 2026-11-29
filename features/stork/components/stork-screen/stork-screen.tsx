@@ -2,6 +2,7 @@ import { signOutStork } from "@/actions/stork-sign-out";
 import { AdminSignInForm, resolveAdminAccess } from "@/features/admin";
 
 import { getProfit, getPurchaseLog } from "../../lib/purchases";
+import { ProductProfits } from "../product-profits/product-profits";
 import { ProfitFigures } from "../profit-figures/profit-figures";
 import { PurchaseRow } from "../purchase-row/purchase-row";
 import { RefreshOnReturn } from "../refresh-on-return/refresh-on-return";
@@ -49,6 +50,8 @@ export async function StorkScreen() {
         </div>
         <ProfitFigures profit={profit} />
       </header>
+
+      {profit ? <ProductProfits products={profit.products} /> : null}
 
       {!log ? (
         <p role="alert" className="font-body text-xs tracking-widest">

@@ -116,6 +116,7 @@ type ProfitRow = {
     | {
         product_name: string;
         quantity: number;
+        unit_price_cents: number;
         products: { slug: string } | null;
       }[]
     | null;
@@ -128,14 +129,22 @@ type ProfitRow = {
  */
 export async function getProfit(): Promise<Profit | null> {
   try {
-    const { data, error } = await createAdminClient()
-      .from("orders")
-      .select(
-        "id, delivery_method, amount_total_cents, stripe_checkout_session_id, order_items(product_name, quantity, products(slug))",
-      )
-      .in("status", PROFIT_STATUSES);
-    if (error) {
-      console.error("[STORK_PROFIT]", error.code, error.message);
+    const supabase = createAdminClient();
+    const [{ data, error }, catalog] = await Promise.all([
+      supabase
+        .from("orders")
+        .select(
+          "id, delivery_method, amount_total_cents, stripe_checkout_session_id, order_items(product_name, quantity, unit_price_cents, products(slug))",
+        )
+        .in("status", PROFIT_STATUSES),
+      supabase
+        .from("products")
+        .select("slug, name, price_cents, active")
+        .order("sort_order"),
+    ]);
+    const failure = error ?? catalog.error;
+    if (failure) {
+      console.error("[STORK_PROFIT]", failure.code, failure.message);
       return null;
     }
 
@@ -150,8 +159,15 @@ export async function getProfit(): Promise<Profit | null> {
             slug: item.products?.slug ?? null,
             name: item.product_name,
             quantity: item.quantity,
+            unitPriceCents: item.unit_price_cents,
           })),
         })),
+      (catalog.data ?? []).map((product) => ({
+        slug: product.slug as string,
+        name: product.name as string,
+        priceCents: product.price_cents as number,
+        active: product.active as boolean,
+      })),
     );
   } catch (error) {
     console.error("[STORK_PROFIT]", error);

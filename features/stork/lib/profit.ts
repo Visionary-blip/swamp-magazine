@@ -21,7 +21,27 @@ export type ProfitOrder = {
     slug: string | null;
     name: string;
     quantity: number;
+    /** The price the line was charged at, for one unit. */
+    unitPriceCents: number;
   }[];
+};
+
+export type CatalogProduct = {
+  slug: string;
+  name: string;
+  priceCents: number;
+  active: boolean;
+};
+
+export type ProductProfit = {
+  name: string;
+  /** To make one. Null when no cost is on record. */
+  costCents: number | null;
+  /** Today's price less cost, for one. Null without a cost or a product row. */
+  eachCents: number | null;
+  sold: number;
+  /** What its sales brought in less what they cost to make; no shipping. */
+  profitCents: number | null;
 };
 
 export type Profit = {
@@ -31,15 +51,25 @@ export type Profit = {
   netCents: number;
   /** Sold items with no cost on record, so net is too high by what they cost. */
   uncosted: string[];
+  /** Every product on sale, and any other that has sold. */
+  products: ProductProfit[];
 };
 
 const costs: Partial<Record<string, number>> = dials.itemCostCents;
 
 /** Expects orders already narrowed to `PROFIT_STATUSES`. */
-export function computeProfit(orders: ProfitOrder[]): Profit {
+export function computeProfit(
+  orders: ProfitOrder[],
+  catalog: CatalogProduct[] = [],
+): Profit {
   let grossCents = 0;
   let costCents = 0;
   const uncosted = new Set<string>();
+  // By slug, or by name for a line with no product row.
+  const sales = new Map<
+    string,
+    { name: string; sold: number; takenCents: number }
+  >();
 
   for (const order of orders) {
     // A test-mode checkout is marked paid like any other but took no money.
@@ -53,6 +83,19 @@ export function computeProfit(orders: ProfitOrder[]): Profit {
       const cost = item.slug ? costs[item.slug] : undefined;
       if (cost === undefined) uncosted.add(item.name);
       else costCents += cost * item.quantity;
+
+      const key = item.slug ?? item.name;
+      const sale = sales.get(key) ?? {
+        name: item.name,
+        sold: 0,
+        takenCents: 0,
+      };
+      sale.sold += item.quantity;
+      // A free order's lines still carry the list price, which nobody paid.
+      if (order.amountCents !== 0) {
+        sale.takenCents += item.unitPriceCents * item.quantity;
+      }
+      sales.set(key, sale);
     }
   }
 
@@ -60,5 +103,36 @@ export function computeProfit(orders: ProfitOrder[]): Profit {
     grossCents,
     netCents: grossCents - costCents,
     uncosted: [...uncosted].sort(),
+    products: productProfits(catalog, sales),
   };
+}
+
+function productProfits(
+  catalog: CatalogProduct[],
+  sales: Map<string, { name: string; sold: number; takenCents: number }>,
+): ProductProfit[] {
+  const listed = catalog.filter(
+    (product) => product.active || sales.has(product.slug),
+  );
+  const unlisted = [...sales.keys()].filter(
+    (key) => !listed.some((product) => product.slug === key),
+  );
+
+  return [
+    ...listed.map((product) => ({ key: product.slug, product })),
+    ...unlisted.map((key) => ({ key, product: undefined })),
+  ].map(({ key, product }) => {
+    const sale = sales.get(key);
+    const cost = costs[key];
+    const sold = sale?.sold ?? 0;
+    return {
+      name: product?.name ?? sale?.name ?? key,
+      costCents: cost ?? null,
+      eachCents:
+        cost === undefined || !product ? null : product.priceCents - cost,
+      sold,
+      profitCents:
+        cost === undefined ? null : (sale?.takenCents ?? 0) - cost * sold,
+    };
+  });
 }
