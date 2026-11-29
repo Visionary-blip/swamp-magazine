@@ -25,6 +25,32 @@ export const dials = {
   sleepShirtTwoPackCents: 2500,
 
   /**
+   * What each garment costs the founder to make, in cents, keyed by product
+   * slug. Stork takes it off gross to get net, per unit sold. A slug missing
+   * here (vamp-tee, triple-croc-tee, lighter: no cost given yet) counts as
+   * costing nothing, and Stork says so under the figures. Founder's numbers,
+   * 2026-11-28. Applied to past orders too: changing one re-prices history.
+   */
+  itemCostCents: {
+    "fc-shirt": 800,
+    "lurker-tee": 800,
+    "fc-hoodie": 2400,
+    "croc-crop": 1200,
+    "lurker-longsleeve": 600,
+    "college-arch": 700,
+    "dog-tee": 700,
+    "star-shorts": 1600,
+    "sleep-shirt": 400,
+  },
+
+  /**
+   * What shipping one order costs the founder, in cents, taken off Stork's net
+   * once per shipped order. Separate from `shippingFlatRateCents`, which is
+   * what the buyer pays. Founder's number, 2026-11-28.
+   */
+  shippingCostCents: 500,
+
+  /**
    * Whether the lighter is offered on the add-ons page. It is switched off while
    * the founder works on it; its price, picture and server-side pricing are all
    * kept, so setting this to true brings it back as it was.

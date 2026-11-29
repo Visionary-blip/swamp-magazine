@@ -15,6 +15,7 @@ import {
   type OrderStage,
   type ProductionStage,
 } from "./order-stage";
+import { computeProfit, PROFIT_STATUSES, type Profit } from "./profit";
 
 export type Purchase = {
   id: string;
@@ -102,6 +103,58 @@ export async function getPurchaseLog(): Promise<PurchaseLog | null> {
     };
   } catch (error) {
     console.error("[STORK_LOG]", error);
+    return null;
+  }
+}
+
+type ProfitRow = {
+  id: string;
+  delivery_method: string;
+  amount_total_cents: number | null;
+  stripe_checkout_session_id: string | null;
+  order_items:
+    | {
+        product_name: string;
+        quantity: number;
+        products: { slug: string } | null;
+      }[]
+    | null;
+};
+
+/**
+ * Its own read rather than the log's rows: the log stops at `LIST_LIMIT`, and
+ * profit is over every sale. The orders hidden from the log are left out here
+ * too, so the figures add up to what is listed. `null` means the read failed.
+ */
+export async function getProfit(): Promise<Profit | null> {
+  try {
+    const { data, error } = await createAdminClient()
+      .from("orders")
+      .select(
+        "id, delivery_method, amount_total_cents, stripe_checkout_session_id, order_items(product_name, quantity, products(slug))",
+      )
+      .in("status", PROFIT_STATUSES);
+    if (error) {
+      console.error("[STORK_PROFIT]", error.code, error.message);
+      return null;
+    }
+
+    return computeProfit(
+      ((data ?? []) as unknown as ProfitRow[])
+        .filter((row) => !HIDDEN_ORDER_IDS.has(row.id))
+        .map((row) => ({
+          deliveryMethod: row.delivery_method,
+          amountCents: row.amount_total_cents,
+          stripeSessionId: row.stripe_checkout_session_id,
+          items: (row.order_items ?? []).map((item) => ({
+            slug: item.products?.slug ?? null,
+            name: item.product_name,
+            quantity: item.quantity,
+          })),
+        })),
+    );
+  } catch (error) {
+    console.error("[STORK_PROFIT]", error);
     return null;
   }
 }

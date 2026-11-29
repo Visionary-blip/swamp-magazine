@@ -1,7 +1,8 @@
 import { signOutStork } from "@/actions/stork-sign-out";
 import { AdminSignInForm, resolveAdminAccess } from "@/features/admin";
 
-import { getPurchaseLog } from "../../lib/purchases";
+import { getProfit, getPurchaseLog } from "../../lib/purchases";
+import { ProfitFigures } from "../profit-figures/profit-figures";
 import { PurchaseRow } from "../purchase-row/purchase-row";
 import { RefreshOnReturn } from "../refresh-on-return/refresh-on-return";
 
@@ -27,21 +28,26 @@ export async function StorkScreen() {
   }
 
   // Read only after the check above: the log is every buyer's name and address.
-  const log = await getPurchaseLog();
+  const [log, profit] = await Promise.all([getPurchaseLog(), getProfit()]);
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-4 bg-ink px-4 py-6 pb-16 text-brand-red">
       <RefreshOnReturn />
-      <header className="flex items-center justify-between gap-4">
-        <h1 className="font-display text-5xl leading-none tracking-[0.03em]">STORK</h1>
-        <form action={signOutStork}>
-          <button
-            type="submit"
-            className="h-8 px-4 text-sm rounded-full border border-brand-red/70 bg-ink/80 font-display leading-none tracking-[0.1em] text-brand-red transition-colors duration-200 hover:border-brand-yellow hover:text-brand-yellow focus-visible:border-brand-yellow focus-visible:text-brand-yellow focus-visible:outline-none"
-          >
-            SIGN OUT
-          </button>
-        </form>
+      <header className="flex items-start justify-between gap-4">
+        <div className="flex flex-col items-start gap-3">
+          <h1 className="font-display text-5xl leading-none tracking-[0.03em]">
+            STORK
+          </h1>
+          <form action={signOutStork}>
+            <button
+              type="submit"
+              className="h-8 px-4 text-sm rounded-full border border-brand-red/70 bg-ink/80 font-display leading-none tracking-[0.1em] text-brand-red transition-colors duration-200 hover:border-brand-yellow hover:text-brand-yellow focus-visible:border-brand-yellow focus-visible:text-brand-yellow focus-visible:outline-none"
+            >
+              SIGN OUT
+            </button>
+          </form>
+        </div>
+        <ProfitFigures profit={profit} />
       </header>
 
       {!log ? (
