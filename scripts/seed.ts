@@ -125,27 +125,27 @@ const CATALOG: SeedProduct[] = [
   // The Dog Tee, added 2026-11-14 with a light blue stand-in for the cutout until
   // the real product shot exists (swap it in the admin). Treated like the lurker
   // tee: the same sizes, in the first issue's row, with Botched on offer. The $25
-  // price is the founder's; the stock and "MODEL 1" are placeholders.
+  // price is the founder's; the stock is a placeholder. No model is credited.
   {
     slug: "dog-tee",
     name: "Dog Tee",
     priceCents: 2500,
     sizes: ["XS", "S", "M", "L", "XL"],
-    modelCredits: "MODEL 1",
+    modelCredits: null,
     cutoutFile: "swamp-images/DOG TEE GRID.webp",
     sortOrder: 8,
   },
   // The Triple Croc Tee, added 2026-11-14 with a dark bluish-grey stand-in for the
   // cutout until the real product shot exists (swap it in the admin). Treated like
   // any other tee: the lurker tee's sizes, the first issue's row, Botched on
-  // offer. The $35 price is the founder's; the stock and "MODEL 1" are
-  // placeholders.
+  // offer. The $35 price is the founder's; the stock is a placeholder. No model
+  // is credited.
   {
     slug: "triple-croc-tee",
     name: "Triple Croc",
     priceCents: 3500,
     sizes: ["XS", "S", "M", "L", "XL"],
-    modelCredits: "MODEL 1",
+    modelCredits: null,
     cutoutFile: "swamp-images/TRIPLE CROC TEE GRID.webp",
     sortOrder: 9,
   },
