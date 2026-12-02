@@ -33,11 +33,9 @@ const MODEL_FIT: Record<string, ModelFit[]> = {
   ],
   // Garrett's height is still to come from the founder.
   "fc-shirt": [{ name: "GARRETT", height: "[HEIGHT]", size: "L" }],
-  // Fabi (XS) and Adeline (S) model it together; their heights are still to come
-  // from the founder.
   "croc-crop": [
-    { name: "FABI", height: "[HEIGHT]", size: "XS" },
-    { name: "ADELINE", height: "[HEIGHT]", size: "S" },
+    { name: "FABI", height: `5'4"`, size: "XS" },
+    { name: "ADELINE", height: `5'8"`, size: "S" },
   ],
   // Brianna's and Connor's heights are still to come from the founder.
   "sleep-shirt": [

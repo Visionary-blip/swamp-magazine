@@ -47,6 +47,9 @@ export function getPageScaleClass(slug: string): string {
 // listed.
 const BACKGROUND_POSITION: Record<string, string> = {
   "sleep-shirt": "object-[50%_45%]",
+  // A tall two-person shot: slid up so both heads stay in the wide frame (the
+  // taller girl's sits higher, so it is what sets the limit).
+  "croc-crop": "object-[50%_22%]",
 };
 
 export function getBackgroundPositionClass(slug: string): string {

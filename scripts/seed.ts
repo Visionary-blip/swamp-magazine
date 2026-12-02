@@ -208,6 +208,11 @@ const LIFESTYLE_SLOTS = [
     file: "swamp-images/SLEEP SHIRT BG.webp",
     alt: "Sleep Shirt lifestyle shot",
   },
+  {
+    slotKey: "product_bg:croc-crop",
+    file: "swamp-images/CROC CROP BG.jpg",
+    alt: "Croc Crop lifestyle shot",
+  },
 ];
 
 const env = z
