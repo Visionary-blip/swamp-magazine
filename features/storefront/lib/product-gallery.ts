@@ -71,9 +71,9 @@ const GALLERIES: Record<string, GalleryImage[]> = {
     },
   ),
   // Kept whole (2:3), so each frame shows the part that keeps the faces in view.
-  // Photograph 2 was shot against a lamp and is lifted in the shadows to match
-  // the rest.
-  "croc-crop": shotsFramed("croc-crop", 7, "Croc Crop lifestyle shot", {
+  // Photograph 2 was shot against a lamp and is shown as shot, unedited; the
+  // founder will fix its exposure himself.
+  "croc-crop": shotsFramed("croc-crop", 8, "Croc Crop lifestyle shot", {
     1: 40,
     2: 30,
     3: 70,
@@ -81,6 +81,7 @@ const GALLERIES: Record<string, GalleryImage[]> = {
     5: 30,
     6: 10,
     7: 20,
+    8: 20,
   }),
   "fc-hoodie": shots("fc-hoodie", 7, "FC Hoodie lifestyle shot"),
   "lurker-tee": shotsFramed("lurker-tee", 4, "Lurker Tee lifestyle shot", {
