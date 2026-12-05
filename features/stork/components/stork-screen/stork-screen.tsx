@@ -5,6 +5,7 @@ import { getProfit, getPurchaseLog } from "../../lib/purchases";
 import { ProductProfits } from "../product-profits/product-profits";
 import { ProfitFigures } from "../profit-figures/profit-figures";
 import { PurchaseRow } from "../purchase-row/purchase-row";
+import { WholesaleLink } from "../wholesale-link/wholesale-link";
 import { RefreshOnReturn } from "../refresh-on-return/refresh-on-return";
 
 // Stork is one page: signed out it is the sign-in button, signed in it is the
@@ -51,7 +52,10 @@ export async function StorkScreen() {
         <ProfitFigures profit={profit} />
       </header>
 
-      {profit ? <ProductProfits products={profit.products} /> : null}
+      <div className="flex flex-col gap-3">
+        {profit ? <ProductProfits products={profit.products} /> : null}
+        <WholesaleLink />
+      </div>
 
       {!log ? (
         <p role="alert" className="font-body text-xs tracking-widest">

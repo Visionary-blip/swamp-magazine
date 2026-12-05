@@ -25,6 +25,12 @@ export const dials = {
   sleepShirtTwoPackCents: 2500,
 
   /**
+   * Where Stork's wholesale button goes: the supplier the blanks are bought from
+   * before they are printed. Founder's link, 2026-12-05.
+   */
+  wholesaleUrl: "https://www.directwholesaleapparel.com/",
+
+  /**
    * What each garment costs the founder to make, in cents, keyed by product
    * slug. Stork takes it off gross to get net, per unit sold. A slug missing
    * here (vamp-tee, triple-croc-tee, lighter: no cost given yet) counts as
