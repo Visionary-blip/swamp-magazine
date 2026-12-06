@@ -31,7 +31,7 @@ const MODEL_FIT: Record<string, ModelFit[]> = {
     { name: "CALDER", height: `5'5"`, size: "L" },
     { name: "NIKITA", height: `6'0"`, size: "XL" },
   ],
-  "triple-croc-tee": [{ name: "ASHER", height: `6'2"`, size: "L" }],
+  "triple-croc-tee": [{ name: "ASHER", height: `6'3"`, size: "L" }],
   // Garrett's height is still to come from the founder.
   "fc-shirt": [{ name: "GARRETT", height: "[HEIGHT]", size: "L" }],
   "croc-crop": [
