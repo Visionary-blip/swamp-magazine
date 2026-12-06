@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { getStorefrontMode } from "@/features/admin";
+import { AdminPreviewBar, getStorefrontMode } from "@/features/admin";
 import { CheckoutScreen } from "@/features/checkout";
 import { isAtOrderCapacity } from "@/lib/order-capacity.server";
 
@@ -16,5 +16,10 @@ export const metadata: Metadata = {
 export default async function CheckoutPage() {
   const mode = await getStorefrontMode();
   if (mode !== "live" || (await isAtOrderCapacity())) redirect("/");
-  return <CheckoutScreen />;
+  return (
+    <>
+      <AdminPreviewBar />
+      <CheckoutScreen />
+    </>
+  );
 }

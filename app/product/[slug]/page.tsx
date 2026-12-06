@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
-import { getStorefrontMode } from "@/features/admin";
+import { AdminPreviewBar, getStorefrontMode } from "@/features/admin";
 import {
   ProductScreen,
   getCatalog,
@@ -40,9 +40,12 @@ export default async function ProductPage({
   if (!product) notFound();
 
   return (
-    <ProductScreen
-      product={product}
-      neighbors={getProductNeighbors(catalog, slug)}
-    />
+    <>
+      <AdminPreviewBar />
+      <ProductScreen
+        product={product}
+        neighbors={getProductNeighbors(catalog, slug)}
+      />
+    </>
   );
 }
