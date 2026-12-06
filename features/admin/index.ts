@@ -19,6 +19,7 @@ export {
   type AdminAccess,
   type AdminIdentity,
 } from "./lib/admin-guard";
+export { AdminPreviewBar } from "./components/admin-preview-bar/admin-preview-bar";
 export { getStorefrontMode } from "./lib/storefront-mode";
 export {
   denyAdminEmail,

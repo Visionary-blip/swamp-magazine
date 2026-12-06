@@ -1,4 +1,4 @@
-import { getStorefrontMode } from "@/features/admin";
+import { AdminPreviewBar, getStorefrontMode } from "@/features/admin";
 import { ComingSoonScreen } from "@/features/coming-soon";
 import { CapacityScreen, LiveLandingScreen } from "@/features/storefront";
 import { isAtOrderCapacity } from "@/lib/order-capacity.server";
@@ -13,6 +13,11 @@ export default async function HomePage() {
   if (mode !== "live") return <ComingSoonScreen />;
   // Closes the whole storefront once the order cap is hit; /order and /admin
   // stay reachable so paid buyers and the founder are unaffected.
-  if (await isAtOrderCapacity()) return <CapacityScreen />;
-  return <LiveLandingScreen />;
+  const atCapacity = await isAtOrderCapacity();
+  return (
+    <>
+      <AdminPreviewBar />
+      {atCapacity ? <CapacityScreen /> : <LiveLandingScreen />}
+    </>
+  );
 }

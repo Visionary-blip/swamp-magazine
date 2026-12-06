@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { getStorefrontMode } from "@/features/admin";
+import { AdminPreviewBar, getStorefrontMode } from "@/features/admin";
 import { AddOnsScreen } from "@/features/checkout";
 import { getAddOns } from "@/features/storefront";
 import { isAtOrderCapacity } from "@/lib/order-capacity.server";
@@ -20,5 +20,10 @@ export default async function AddOnsPage() {
   const addOns = await getAddOns();
   // Nothing to offer means the step does not exist: straight on to the cart.
   if (addOns.length === 0) redirect("/checkout");
-  return <AddOnsScreen addOns={addOns} />;
+  return (
+    <>
+      <AdminPreviewBar />
+      <AddOnsScreen addOns={addOns} />
+    </>
+  );
 }
