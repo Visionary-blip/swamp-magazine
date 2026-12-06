@@ -45,16 +45,22 @@ function sleepShirtShots(): GalleryImage[] {
 // `shots` for a gallery where some photographs are kept whole (2:3, graded from
 // the camera files) in their 4:5 frames: `positions` gives, by the file's number,
 // how far down the photograph the frame sits (0 = top edge, 100 = bottom edge).
-// A photograph with no entry is already 4:5 and needs none.
+// A photograph with no entry is already 4:5 and needs none. An entry given as a
+// string is a whole CSS object-position, for a landscape photograph that has to
+// be framed sideways as well.
 function shotsFramed(
   slug: string,
   count: number,
   alt: string,
-  positions: Record<number, number>,
+  positions: Record<number, number | string>,
 ): GalleryImage[] {
   return shots(slug, count, alt).map((image, index) => {
-    const y = positions[index + 1];
-    return y === undefined ? image : { ...image, position: `50% ${y}%` };
+    const at = positions[index + 1];
+    if (at === undefined) return image;
+    return {
+      ...image,
+      position: typeof at === "string" ? at : `50% ${at}%`,
+    };
   });
 }
 
@@ -86,6 +92,20 @@ const GALLERIES: Record<string, GalleryImage[]> = {
     9: 20,
   }),
   "fc-hoodie": shots("fc-hoodie", 7, "FC Hoodie lifestyle shot"),
+  // All 2:3, kept whole. The landscape chair-on-leaves photograph is the page
+  // background instead, so it is not listed here.
+  "triple-croc-tee": shotsFramed(
+    "triple-croc-tee",
+    5,
+    "Triple Croc lifestyle shot",
+    {
+      1: 20,
+      2: 45,
+      3: 30,
+      4: 5,
+      5: 20,
+    },
+  ),
   "lurker-tee": shotsFramed("lurker-tee", 4, "Lurker Tee lifestyle shot", {
     1: 66,
     2: 78,

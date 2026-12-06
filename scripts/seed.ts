@@ -209,6 +209,11 @@ const LIFESTYLE_SLOTS = [
     alt: "Sleep Shirt lifestyle shot",
   },
   {
+    slotKey: "product_bg:triple-croc-tee",
+    file: "swamp-images/TRIPLE CROC BG.jpg",
+    alt: "Triple Croc lifestyle shot",
+  },
+  {
     slotKey: "product_bg:croc-crop",
     file: "swamp-images/CROC CROP BG.jpg",
     alt: "Croc Crop lifestyle shot",

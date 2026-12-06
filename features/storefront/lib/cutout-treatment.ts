@@ -50,6 +50,10 @@ const BACKGROUND_POSITION: Record<string, string> = {
   // A tall two-person shot: slid up so both heads stay in the wide frame (the
   // taller girl's sits higher, so it is what sets the limit).
   "croc-crop": "object-[50%_21%]",
+  // A landscape shot with the model right of centre: slid sideways so a narrow
+  // phone frame keeps him in view, then zoomed in on his face (the origin is
+  // where he sits) because the wide original leaves him small.
+  "triple-croc-tee": "object-[68%_50%] origin-[50%_38%] [transform:scale(1.4)]",
 };
 
 export function getBackgroundPositionClass(slug: string): string {
