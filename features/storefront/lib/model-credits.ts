@@ -20,6 +20,7 @@ const INSTAGRAM_HANDLES: Record<string, string> = {
   GARRETT: "garrettrobertsonn",
   BRIANNA: "briannaimartin",
   CONNOR: "conner.bensn",
+  ASHER: "asher.schoon",
 };
 
 export type ModelCredit = { text: string; href: string | null };

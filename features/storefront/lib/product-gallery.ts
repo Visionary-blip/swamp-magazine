@@ -80,8 +80,9 @@ const GALLERIES: Record<string, GalleryImage[]> = {
   // Photograph 2 is already 4:5 (the lamp-lit couch shot, edited by the founder)
   // and needs no framing.
   // Photographs 7 and 8 (kitchen, staircase) are a pair: they sit side by side
-  // on the last full row, with the bedroom photograph alone after them.
-  "croc-crop": shotsFramed("croc-crop", 9, "Croc Crop lifestyle shot", {
+  // on the last row. The bedroom shot is the page background, so it is not
+  // repeated here.
+  "croc-crop": shotsFramed("croc-crop", 8, "Croc Crop lifestyle shot", {
     1: 40,
     3: 70,
     4: 10,
@@ -89,7 +90,6 @@ const GALLERIES: Record<string, GalleryImage[]> = {
     6: 10,
     7: 15,
     8: 20,
-    9: 20,
   }),
   "fc-hoodie": shots("fc-hoodie", 7, "FC Hoodie lifestyle shot"),
   // All 2:3, kept whole. The landscape chair-on-leaves photograph is the page
