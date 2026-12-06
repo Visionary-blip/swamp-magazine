@@ -20,7 +20,7 @@ import {
 } from "../../lib/cutout-treatment";
 import { getDesignImages } from "../../lib/design-images";
 import { getProductGallery } from "../../lib/product-gallery";
-import { getProductSpecs } from "../../lib/product-specs";
+import { getProductSpecs, getSizeChart } from "../../lib/product-specs";
 import type { ProductNeighbors } from "../../lib/product-neighbors";
 import { storefrontCopy } from "../../lib/storefront-copy";
 import { ModelFitButton } from "../model-fit/model-fit-button";
@@ -130,6 +130,7 @@ export function ProductScreen({
                         ),
                     )}
                     specs={getProductSpecs(product.slug)}
+                    chart={getSizeChart(product.slug)}
                     // Only where there are photographs below to look at.
                     note={
                       hasGallery

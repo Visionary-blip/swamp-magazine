@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { glideToAnchor } from "../../lib/glide-to-anchor";
 import type { ModelFit } from "../../lib/model-fit";
+import type { SizeChart } from "../../lib/product-specs";
 
 // A small bar reading SPECS under the model credits (desktop only). It opens one
 // panel saying how tall each model is and what size they are wearing, then what
@@ -12,6 +13,7 @@ import type { ModelFit } from "../../lib/model-fit";
 export function ModelFitButton({
   models,
   specs,
+  chart,
   note,
   noteHref,
   className,
@@ -19,6 +21,8 @@ export function ModelFitButton({
   models: ModelFit[];
   /** What it is made of and how it was printed, under the models. */
   specs?: string[];
+  /** The garment's measurements, as a small table under the specs. */
+  chart?: SizeChart | null;
   /** A closing line under the models (the page's pointer to its photographs). */
   note?: string;
   /** Makes the note a link that glides to this in-page anchor. */
@@ -76,6 +80,37 @@ export function ModelFitButton({
                 <li key={line}>{line}</li>
               ))}
             </ul>
+          ) : null}
+          {chart ? (
+            <table className="border-t border-brand-red/30 pt-2 text-right">
+              <caption className="pt-2 pb-1 text-right text-brand-red/70">
+                SIZE CHART, IN INCHES
+              </caption>
+              <thead>
+                <tr>
+                  <th aria-hidden="true" />
+                  {chart.sizes.map((size) => (
+                    <th key={size} scope="col" className="pl-2 font-normal">
+                      {size}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {chart.rows.map((row) => (
+                  <tr key={row.label}>
+                    <th scope="row" className="pr-1 text-left font-normal">
+                      {row.label}
+                    </th>
+                    {row.values.map((value, index) => (
+                      <td key={chart.sizes[index]} className="pl-2">
+                        {value}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           ) : null}
           {note && noteHref ? (
             <a
