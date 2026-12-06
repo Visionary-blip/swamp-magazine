@@ -93,7 +93,7 @@ const CATALOG: SeedProduct[] = [
     name: "FC Tee",
     priceCents: 2500,
     sizes: ["XS", "S", "M", "L", "XL"],
-    modelCredits: "GARRETT",
+    modelCredits: "GARRETT, CECE",
     cutoutFile: "swamp-images/FC SHIRT GRID.webp",
     sortOrder: 6,
   },
@@ -125,13 +125,14 @@ const CATALOG: SeedProduct[] = [
   // The Dog Tee, added 2026-11-14 with a light blue stand-in for the cutout until
   // the real product shot exists (swap it in the admin). Treated like the lurker
   // tee: the same sizes, in the first issue's row, with Botched on offer. The $25
-  // price is the founder's; the stock is a placeholder. No model is credited.
+  // price is the founder's; the stock is a placeholder. Mikey models it
+  // (credited 2026-12-08).
   {
     slug: "dog-tee",
     name: "Dog Tee",
     priceCents: 2500,
     sizes: ["XS", "S", "M", "L", "XL"],
-    modelCredits: null,
+    modelCredits: "MIKEY",
     cutoutFile: "swamp-images/DOG TEE GRID.webp",
     sortOrder: 8,
   },
