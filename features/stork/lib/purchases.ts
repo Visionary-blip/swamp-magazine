@@ -48,8 +48,10 @@ const MISSING_COLUMN = "42703";
 
 const LIST_LIMIT = 200;
 
-// Test orders from before and during launch, kept out of the log at the
-// founder's request. Hidden, not deleted: they are still in the database and
+// Orders kept out of the log and the profit figures at the founder's request:
+// the test orders from before and during launch, and (the last id) a real $20
+// Sleep Shirt order, the first from @fourdollarsatthesomethingestate, removed
+// 2026-12-07. Hidden, not deleted: they are still in the database, Stripe and
 // the admin. Remove an id to bring that order back.
 const HIDDEN_ORDER_IDS = new Set([
   "19cdc7c1-05b9-46a2-91d8-83f14836b1a1",
@@ -57,6 +59,7 @@ const HIDDEN_ORDER_IDS = new Set([
   "acb8a677-30e5-4598-b658-dc65b211374f",
   "87fea8ea-deec-4f22-8485-fac2b928e41d",
   "5bb64175-77b1-40fb-905e-058a2b03da6c",
+  "20b92e49-6dec-49b9-8cc2-99017864cea2",
 ]);
 
 type Row = {
