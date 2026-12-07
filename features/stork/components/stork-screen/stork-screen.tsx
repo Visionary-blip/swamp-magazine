@@ -63,11 +63,6 @@ export async function StorkScreen() {
         </p>
       ) : (
         <>
-          {log.stagesReady ? null : (
-            <p role="alert" className="font-body text-xs tracking-widest underline">
-              STAGE BUTTONS ARE OFF UNTIL THE PRODUCTION STAGE MIGRATION IS RUN.
-            </p>
-          )}
           {log.purchases.length === 0 ? (
             <p className="font-body text-xs tracking-widest">NO PURCHASES YET.</p>
           ) : (
@@ -76,7 +71,6 @@ export async function StorkScreen() {
                 <PurchaseRow
                   key={purchase.id}
                   purchase={purchase}
-                  stagesReady={log.stagesReady}
                   profit={profit?.orders[purchase.id]}
                 />
               ))}

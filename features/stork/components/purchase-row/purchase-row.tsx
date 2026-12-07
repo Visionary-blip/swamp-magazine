@@ -5,16 +5,14 @@ import { stageOf } from "../../lib/order-stage";
 import { formatProfit, moneyColor, type OrderProfit } from "../../lib/profit";
 import type { Purchase } from "../../lib/purchases";
 import { OrderItem } from "../order-item/order-item";
-import { StageSteps } from "../stage-steps/stage-steps";
+import { StageButtons } from "../stage-buttons/stage-buttons";
 
 /** One bar of the log: who bought what, and how far along it is. */
 export function PurchaseRow({
   purchase,
-  stagesReady,
   profit,
 }: {
   purchase: Purchase;
-  stagesReady: boolean;
   /** Absent for an order that made nothing: test-mode, refunded, canceled. */
   profit?: OrderProfit;
 }) {
@@ -65,11 +63,7 @@ export function PurchaseRow({
         ) : null}
       </div>
       {stage ? (
-        <StageSteps
-          orderId={purchase.id}
-          stage={stage}
-          disabled={!stagesReady}
-        />
+        <StageButtons orderId={purchase.id} />
       ) : (
         <p className="rounded-full border border-brand-red/40 px-3 py-2 font-display text-xs leading-none tracking-[0.1em] text-brand-red/70">
           {statusLabel[purchase.status]}
