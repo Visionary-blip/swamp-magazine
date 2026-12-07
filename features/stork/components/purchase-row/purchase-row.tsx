@@ -4,6 +4,7 @@ import { formatUsd } from "@/lib/money";
 import { stageOf } from "../../lib/order-stage";
 import { formatProfit, moneyColor, type OrderProfit } from "../../lib/profit";
 import type { Purchase } from "../../lib/purchases";
+import { OrderItem } from "../order-item/order-item";
 import { StageSteps } from "../stage-steps/stage-steps";
 
 /** One bar of the log: who bought what, and how far along it is. */
@@ -40,9 +41,9 @@ export function PurchaseRow({
           </p>
         ) : null}
         {purchase.items.map((item) => (
-          <p key={item.id} className="font-body text-sm text-cream">
+          <OrderItem key={item.id}>
             {item.quantity} &times; {item.name} ({item.size})
-          </p>
+          </OrderItem>
         ))}
         <p className="font-body text-[10px] tracking-widest text-cream/60">
           {purchase.createdAt.slice(0, 10)} &middot;{" "}
