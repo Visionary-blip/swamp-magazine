@@ -29,11 +29,6 @@ import { SiteFooter } from "../site-footer/site-footer";
 const hoverYellow =
   "text-brand-red transition-colors duration-200 group-has-[a:hover]/front:text-brand-yellow group-has-[a:focus-visible]/front:text-brand-yellow focus-visible:outline-none";
 
-// Next's image optimiser URL for a remote file, same-origin to the page.
-function optimizedUrl(url: string, width: number): string {
-  return `/_next/image?url=${encodeURIComponent(url)}&w=${width}&q=75`;
-}
-
 export async function LiveLandingScreen() {
   const [products, imagery] = await Promise.all([
     getCatalog(),
@@ -132,7 +127,10 @@ export async function LiveLandingScreen() {
               fisher={
                 imagery.mascot
                   ? {
-                      maskUrl: optimizedUrl(imagery.mascot.url, 640),
+                      // Straight from storage: Supabase answers with CORS open, which a CSS
+                      // mask needs from another origin. It used to go through
+                      // /_next/image, which 404s while the optimizer is off.
+                      maskUrl: imagery.mascot.url,
                       alt: imagery.mascot.alt,
                     }
                   : null
@@ -154,7 +152,7 @@ export async function LiveLandingScreen() {
         <div
           data-feed-stop
           data-feed-world
-          className="flex min-h-dvh items-center justify-center bg-ink max-md:group-data-[view=grid]/landing:bg-transparent px-5 max-md:group-data-[view=grid]/landing:min-h-0 max-md:group-data-[view=grid]/landing:py-12 md:min-h-0 md:items-start md:pb-[88px]"
+          className="flex min-h-dvh items-center justify-center bg-ink max-md:group-data-[view=grid]/landing:bg-transparent max-md:group-data-[view=grid]/landing:bg-none px-5 max-md:group-data-[view=grid]/landing:min-h-0 max-md:group-data-[view=grid]/landing:py-12 md:min-h-0 md:items-start md:pb-[88px]"
         >
           <Link
             href="/world"

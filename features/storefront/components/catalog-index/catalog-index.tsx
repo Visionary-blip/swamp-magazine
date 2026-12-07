@@ -40,7 +40,7 @@ export function CatalogIndex({ products }: { products: CatalogProduct[] }) {
   return (
     <section
       id="products"
-      className="relative bg-ink max-md:group-data-[view=grid]/landing:min-h-dvh max-md:group-data-[view=grid]/landing:bg-transparent max-md:group-data-[view=grid]/landing:px-2 max-md:group-data-[view=grid]/landing:pt-14 md:px-16 md:py-[88px]"
+      className="relative bg-ink max-md:group-data-[view=grid]/landing:min-h-dvh max-md:group-data-[view=grid]/landing:bg-transparent max-md:group-data-[view=grid]/landing:bg-none max-md:group-data-[view=grid]/landing:px-2 max-md:group-data-[view=grid]/landing:pt-14 md:px-16 md:py-[88px]"
     >
       {groups.map((group, groupIndex) => {
         // Where this issue's tiles start in the whole run, so the entrance
