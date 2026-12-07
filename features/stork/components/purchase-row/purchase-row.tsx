@@ -41,7 +41,7 @@ export function PurchaseRow({
           </p>
         ) : null}
         {purchase.items.map((item) => (
-          <OrderItem key={item.id}>
+          <OrderItem key={item.id} id={item.id}>
             {item.quantity} &times; {item.name} ({item.size})
           </OrderItem>
         ))}
