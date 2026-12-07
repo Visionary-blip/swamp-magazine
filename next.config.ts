@@ -13,6 +13,19 @@ const actionBodyLimitMb = Math.ceil(
 
 const nextConfig: NextConfig = {
   images: {
+    // Vercel's Hobby plan caps image transformations, and every distinct
+    // source x width is one. Next's default list is 16 widths, so a crawler or
+    // preview tool that walks a page's whole srcset costs 16 transformations per
+    // photo (the dashboard showed ~17 per image in one spike, then 402s for
+    // real visitors). Four widths cover phone, retina phone, laptop and wide
+    // desktop; a request for any other width is refused rather than resized.
+    deviceSizes: [640, 828, 1200, 1920],
+    imageSizes: [96, 256],
+    qualities: [75],
+    // Uploads are versioned (new filename per change), so a resized copy never
+    // goes stale; the default 4 hours re-did the work for nothing. A week keeps
+    // swapped gallery photos (same filename) from lingering long.
+    minimumCacheTTL: 60 * 60 * 24 * 7,
     // Supabase Storage public objects (BD-6: everything reaching a page is a
     // resized WebP served through next/image). Wildcard because the project
     // ref doesn't exist yet; tighten to the real hostname at P5 cutover.
