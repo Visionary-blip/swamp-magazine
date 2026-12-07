@@ -13,6 +13,13 @@ const actionBodyLimitMb = Math.ceil(
 
 const nextConfig: NextConfig = {
   images: {
+    // TEMPORARY (2026-12-06): Vercel's Hobby image allowance ran out, so every
+    // uncached photo returned 402 and showed as a broken image. Until it resets
+    // or the plan changes, next/image serves the original files straight from
+    // Supabase / public/ with no resizing (pages are ~4x heavier on a phone).
+    // Delete this line to go back to Vercel's optimizer; the width, quality and
+    // cache settings below then apply again. A scheduled task reminds to do so.
+    unoptimized: true,
     // Vercel's Hobby plan caps image transformations, and every distinct
     // source x width is one. Next's default list is 16 widths, so a crawler or
     // preview tool that walks a page's whole srcset costs 16 transformations per
