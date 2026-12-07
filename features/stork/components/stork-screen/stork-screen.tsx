@@ -6,6 +6,7 @@ import { ProductProfits } from "../product-profits/product-profits";
 import { ProfitFigures } from "../profit-figures/profit-figures";
 import { PurchaseRow } from "../purchase-row/purchase-row";
 import { WholesaleAlert } from "../wholesale-alert/wholesale-alert";
+import { WholesaleList } from "../wholesale-list/wholesale-list";
 import { WholesaleLink } from "../wholesale-link/wholesale-link";
 import { RefreshOnReturn } from "../refresh-on-return/refresh-on-return";
 
@@ -58,6 +59,7 @@ export async function StorkScreen() {
       <div className="flex flex-col gap-3">
         {profit ? <ProductProfits products={profit.products} /> : null}
         <WholesaleLink />
+        {profit ? <WholesaleList items={profit.wholesaleItems} /> : null}
       </div>
 
       {!log ? (

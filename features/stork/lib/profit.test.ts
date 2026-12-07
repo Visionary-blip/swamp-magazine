@@ -4,6 +4,7 @@ import {
   computeProfit,
   formatProfit,
   moneyColor,
+  greenWholesaleList,
   piecesToOrder,
   PROFIT_STATUSES,
   type ProfitOrder,
@@ -14,8 +15,9 @@ function line(
   name: string,
   quantity = 1,
   unitPriceCents = 2500,
+  size = "M",
 ) {
-  return { slug, name, quantity, unitPriceCents };
+  return { id: `${name}-${size}`, size, slug, name, quantity, unitPriceCents };
 }
 
 function order(overrides: Partial<ProfitOrder> = {}): ProfitOrder {
@@ -39,6 +41,7 @@ describe("computeProfit", () => {
       products: [],
       orders: {},
       toOrder: [],
+      wholesaleItems: [],
     });
   });
 
@@ -233,6 +236,47 @@ describe("computeProfit", () => {
         "other:wholesale_bought",
       ]),
     ).toBe(3);
+  });
+
+  it("adds the green wholesaler lines up by product and size", () => {
+    const { wholesaleItems } = computeProfit([
+      order({
+        id: "one",
+        items: [
+          { ...line("croc-crop", "Croc Crop", 2, 2500, "S"), id: "i1" },
+          { ...line("fc-hoodie", "FC Hoodie", 1, 5000, "L"), id: "i2" },
+          { ...line(null, "LIL LIGHTER", 1, 500, "ONE SIZE"), id: "i3" },
+        ],
+      }),
+      order({
+        id: "two",
+        items: [
+          { ...line("croc-crop", "Croc Crop", 1, 2500, "S"), id: "i4" },
+          { ...line("dog-tee", "Dog Tee", 1, 2500, "M"), id: "i5" },
+          { ...line("croc-crop", "Croc Crop", 1, 2500, "M"), id: "i6" },
+        ],
+      }),
+    ]);
+    expect(wholesaleItems.map((item) => item.id)).toEqual([
+      "i1",
+      "i4",
+      "i5",
+      "i6",
+    ]);
+    expect(
+      greenWholesaleList(wholesaleItems, ["i1", "i2", "i3", "i4", "i5", "i6"]),
+    ).toEqual({
+      pieces: 5,
+      lines: [
+        { name: "Croc Crop", size: "M", quantity: 1 },
+        { name: "Croc Crop", size: "S", quantity: 3 },
+        { name: "Dog Tee", size: "M", quantity: 1 },
+      ],
+    });
+    expect(greenWholesaleList(wholesaleItems, [])).toEqual({
+      pieces: 0,
+      lines: [],
+    });
   });
 
   it("counts only orders whose money was kept", () => {

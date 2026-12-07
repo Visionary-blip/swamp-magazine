@@ -21,6 +21,9 @@ export type ProfitOrder = {
   /** Null for an order that never went through Stripe. */
   stripeSessionId: string | null;
   items: {
+    /** The order line's own id: what a tap on it is saved under. */
+    id: string;
+    size: string;
     /** Null when the line has no product row: a code add-on, or a deleted one. */
     slug: string | null;
     name: string;
@@ -55,6 +58,14 @@ export type OrderProfit = {
   uncosted: boolean;
 };
 
+/** One order line that comes from the wholesaler. */
+export type WholesaleItem = {
+  id: string;
+  name: string;
+  size: string;
+  quantity: number;
+};
+
 /** An order's garments still to be ordered from the wholesaler. */
 export type ToOrder = { orderId: string; pieces: number };
 
@@ -71,6 +82,8 @@ export type Profit = {
   orders: Partial<Record<string, OrderProfit>>;
   /** Orders with pieces to buy from the wholesaler, before any marks are applied. */
   toOrder: ToOrder[];
+  /** Every wholesaler line sold, for the list of what the green ones add up to. */
+  wholesaleItems: WholesaleItem[];
 };
 
 const costs: Partial<Record<string, number>> = dials.itemCostCents;
@@ -84,6 +97,7 @@ export function computeProfit(
   let costCents = 0;
   const byOrder: Profit["orders"] = {};
   const toOrder: ToOrder[] = [];
+  const wholesaleItems: WholesaleItem[] = [];
   const uncosted = new Set<string>();
   // By slug, or by name for a line with no product row.
   const sales = new Map<
@@ -99,6 +113,14 @@ export function computeProfit(
       order.deliveryMethod === "shipping" ? dials.shippingCostCents : 0;
     let orderUncosted = false;
     for (const item of order.items) {
+      if (isWholesale(item)) {
+        wholesaleItems.push({
+          id: item.id,
+          name: item.name,
+          size: item.size,
+          quantity: item.quantity,
+        });
+      }
       const cost = item.slug ? costs[item.slug] : undefined;
       if (cost === undefined) {
         uncosted.add(item.name);
@@ -141,21 +163,56 @@ export function computeProfit(
     products: productProfits(catalog, sales),
     orders: byOrder,
     toOrder,
+    wholesaleItems,
   };
 }
 
 const notWholesale: readonly string[] = dials.notBoughtWholesaleSlugs;
 
-/** Garments in an order that come from the wholesaler: a line with no product
- * row (the lighter) is not one. */
+/** Whether a line comes from the wholesaler: one with no product row (the
+ * lighter) does not. */
+function isWholesale(item: { slug: string | null }): boolean {
+  return item.slug !== null && !notWholesale.includes(item.slug);
+}
+
+/** Garments in an order that come from the wholesaler. */
 export function wholesalePieces(order: Pick<ProfitOrder, "items">): number {
   return order.items.reduce(
-    (sum, item) =>
-      item.slug && !notWholesale.includes(item.slug)
-        ? sum + item.quantity
-        : sum,
+    (sum, item) => (isWholesale(item) ? sum + item.quantity : sum),
     0,
   );
+}
+
+/**
+ * The wholesaler lines the founder has tapped green, added up by product and
+ * size: what to put in the cart. `pieces` is the total.
+ */
+export function greenWholesaleList(
+  items: WholesaleItem[],
+  marked: string[],
+): { lines: Omit<WholesaleItem, "id">[]; pieces: number } {
+  const lines = new Map<string, Omit<WholesaleItem, "id">>();
+  let pieces = 0;
+  for (const item of items) {
+    if (!marked.includes(item.id)) continue;
+    pieces += item.quantity;
+    const key = `${item.name}\u0000${item.size}`;
+    const line = lines.get(key);
+    if (line) line.quantity += item.quantity;
+    else {
+      lines.set(key, {
+        name: item.name,
+        size: item.size,
+        quantity: item.quantity,
+      });
+    }
+  }
+  return {
+    lines: [...lines.values()].sort(
+      (a, b) => a.name.localeCompare(b.name) || a.size.localeCompare(b.size),
+    ),
+    pieces,
+  };
 }
 
 /**

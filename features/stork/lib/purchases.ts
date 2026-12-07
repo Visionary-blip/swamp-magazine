@@ -118,7 +118,9 @@ type ProfitRow = {
   stripe_checkout_session_id: string | null;
   order_items:
     | {
+        id: string;
         product_name: string;
+        size: string;
         quantity: number;
         unit_price_cents: number;
         products: { slug: string } | null;
@@ -138,7 +140,7 @@ export async function getProfit(): Promise<Profit | null> {
       supabase
         .from("orders")
         .select(
-          "id, status, delivery_method, amount_total_cents, stripe_checkout_session_id, order_items(product_name, quantity, unit_price_cents, products(slug))",
+          "id, status, delivery_method, amount_total_cents, stripe_checkout_session_id, order_items(id, product_name, size, quantity, unit_price_cents, products(slug))",
         )
         .in("status", PROFIT_STATUSES),
       supabase
@@ -162,6 +164,8 @@ export async function getProfit(): Promise<Profit | null> {
           amountCents: row.amount_total_cents,
           stripeSessionId: row.stripe_checkout_session_id,
           items: (row.order_items ?? []).map((item) => ({
+            id: item.id,
+            size: item.size,
             slug: item.products?.slug ?? null,
             name: item.product_name,
             quantity: item.quantity,
