@@ -31,6 +31,20 @@ export const dials = {
   wholesaleUrl: "https://www.directwholesaleapparel.com/",
 
   /**
+   * Products the founder does not buy blanks for from the wholesaler, by slug:
+   * Stork leaves their pieces out of the "pieces to order" count. Every other
+   * garment is ordered online from Direct Wholesale Apparel. Founder's call,
+   * 2026-12-08.
+   */
+  notBoughtWholesaleSlugs: ["sleep-shirt", "fc-hoodie"],
+
+  /**
+   * How many pieces waiting to be ordered from the wholesaler make Stork show
+   * its alert. Founder's call, 2026-12-08.
+   */
+  wholesaleOrderThreshold: 10,
+
+  /**
    * What each garment costs the founder to make, in cents, keyed by product
    * slug. Stork takes it off gross to get net, per unit sold. A slug missing
    * here (vamp-tee, triple-croc-tee, lighter: no cost given yet) counts as

@@ -14,6 +14,8 @@ export const PROFIT_STATUSES: OrderStatus[] = [
 
 export type ProfitOrder = {
   id: string;
+  /** Handed over already (shipped or picked up), so nothing is left to order. */
+  delivered: boolean;
   deliveryMethod: string;
   amountCents: number | null;
   /** Null for an order that never went through Stripe. */
@@ -53,6 +55,9 @@ export type OrderProfit = {
   uncosted: boolean;
 };
 
+/** An order's garments still to be ordered from the wholesaler. */
+export type ToOrder = { orderId: string; pieces: number };
+
 export type Profit = {
   /** What buyers paid, shipping included. */
   grossCents: number;
@@ -64,6 +69,8 @@ export type Profit = {
   products: ProductProfit[];
   /** By order id. A test-mode order has no entry: it made nothing. */
   orders: Partial<Record<string, OrderProfit>>;
+  /** Orders with pieces to buy from the wholesaler, before any marks are applied. */
+  toOrder: ToOrder[];
 };
 
 const costs: Partial<Record<string, number>> = dials.itemCostCents;
@@ -76,6 +83,7 @@ export function computeProfit(
   let grossCents = 0;
   let costCents = 0;
   const byOrder: Profit["orders"] = {};
+  const toOrder: ToOrder[] = [];
   const uncosted = new Set<string>();
   // By slug, or by name for a line with no product row.
   const sales = new Map<
@@ -113,6 +121,11 @@ export function computeProfit(
       sales.set(key, sale);
     }
 
+    const pieces = wholesalePieces(order);
+    if (pieces > 0 && !order.delivered) {
+      toOrder.push({ orderId: order.id, pieces });
+    }
+
     grossCents += order.amountCents ?? 0;
     costCents += orderCostCents;
     byOrder[order.id] = {
@@ -127,7 +140,38 @@ export function computeProfit(
     uncosted: [...uncosted].sort(),
     products: productProfits(catalog, sales),
     orders: byOrder,
+    toOrder,
   };
+}
+
+const notWholesale: readonly string[] = dials.notBoughtWholesaleSlugs;
+
+/** Garments in an order that come from the wholesaler: a line with no product
+ * row (the lighter) is not one. */
+export function wholesalePieces(order: Pick<ProfitOrder, "items">): number {
+  return order.items.reduce(
+    (sum, item) =>
+      item.slug && !notWholesale.includes(item.slug)
+        ? sum + item.quantity
+        : sum,
+    0,
+  );
+}
+
+/**
+ * Pieces still to order: those of orders whose bought and delivered steps have
+ * not been tapped. The taps are the founder's own (see marked-items.ts), so this
+ * runs where they are kept, with their ids.
+ */
+export function piecesToOrder(toOrder: ToOrder[], marked: string[]): number {
+  return toOrder.reduce(
+    (sum, { orderId, pieces }) =>
+      marked.includes(`${orderId}:wholesale_bought`) ||
+      marked.includes(`${orderId}:delivered`)
+        ? sum
+        : sum + pieces,
+    0,
+  );
 }
 
 /** A profit as Stork writes it: "+$26", "-$8". */

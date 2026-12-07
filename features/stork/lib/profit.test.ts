@@ -4,6 +4,7 @@ import {
   computeProfit,
   formatProfit,
   moneyColor,
+  piecesToOrder,
   PROFIT_STATUSES,
   type ProfitOrder,
 } from "./profit";
@@ -20,6 +21,7 @@ function line(
 function order(overrides: Partial<ProfitOrder> = {}): ProfitOrder {
   return {
     id: "order-1",
+    delivered: false,
     deliveryMethod: "pickup",
     amountCents: 2500,
     stripeSessionId: "cs_live_1",
@@ -36,6 +38,7 @@ describe("computeProfit", () => {
       uncosted: [],
       products: [],
       orders: {},
+      toOrder: [],
     });
   });
 
@@ -193,6 +196,43 @@ describe("computeProfit", () => {
       "text-brand-red",
       "text-cream",
     ]);
+  });
+
+  it("counts the pieces to order from the wholesaler", () => {
+    const { toOrder } = computeProfit([
+      order({
+        id: "mixed",
+        items: [
+          line("fc-hoodie", "FC Hoodie", 2),
+          line("sleep-shirt", "Sleep Shirts", 1),
+          line("croc-crop", "Croc Crop", 2),
+          line("dog-tee", "Dog Tee", 1),
+          line(null, "LIL LIGHTER", 3),
+        ],
+      }),
+      order({ id: "inhouse", items: [line("fc-hoodie", "FC Hoodie")] }),
+      order({ id: "handed", delivered: true }),
+      order({ id: "test", stripeSessionId: "cs_test_1" }),
+    ]);
+    expect(toOrder).toEqual([{ orderId: "mixed", pieces: 3 }]);
+  });
+
+  it("leaves out orders whose bought or delivered step is tapped", () => {
+    const toOrder = [
+      { orderId: "a", pieces: 4 },
+      { orderId: "b", pieces: 3 },
+      { orderId: "c", pieces: 2 },
+      { orderId: "d", pieces: 1 },
+    ];
+    expect(piecesToOrder(toOrder, [])).toBe(10);
+    expect(
+      piecesToOrder(toOrder, [
+        "a:wholesale_bought",
+        "b:delivered",
+        "c:printed",
+        "other:wholesale_bought",
+      ]),
+    ).toBe(3);
   });
 
   it("counts only orders whose money was kept", () => {

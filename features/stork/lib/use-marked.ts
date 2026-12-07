@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 
 import { MARKED_ITEMS_KEY, parseMarked, toggleMarked } from "./marked-items";
 
@@ -33,6 +33,17 @@ function toggle(id: string) {
   } catch {
     // Nothing to save to.
   }
+}
+
+/** Every mark at once, or null until the browser has been asked (the server
+ * render, and the first one in the browser). */
+export function useMarkedIds(): string[] | null {
+  const raw = useSyncExternalStore(
+    subscribe,
+    () => read() ?? "",
+    () => null,
+  );
+  return useMemo(() => (raw === null ? null : parseMarked(raw)), [raw]);
 }
 
 /**

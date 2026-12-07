@@ -112,6 +112,7 @@ export async function getPurchaseLog(): Promise<PurchaseLog | null> {
 
 type ProfitRow = {
   id: string;
+  status: string;
   delivery_method: string;
   amount_total_cents: number | null;
   stripe_checkout_session_id: string | null;
@@ -137,7 +138,7 @@ export async function getProfit(): Promise<Profit | null> {
       supabase
         .from("orders")
         .select(
-          "id, delivery_method, amount_total_cents, stripe_checkout_session_id, order_items(product_name, quantity, unit_price_cents, products(slug))",
+          "id, status, delivery_method, amount_total_cents, stripe_checkout_session_id, order_items(product_name, quantity, unit_price_cents, products(slug))",
         )
         .in("status", PROFIT_STATUSES),
       supabase
@@ -156,6 +157,7 @@ export async function getProfit(): Promise<Profit | null> {
         .filter((row) => !HIDDEN_ORDER_IDS.has(row.id))
         .map((row) => ({
           id: row.id,
+          delivered: row.status === "fulfilled" || row.status === "picked_up",
           deliveryMethod: row.delivery_method,
           amountCents: row.amount_total_cents,
           stripeSessionId: row.stripe_checkout_session_id,
@@ -255,7 +257,9 @@ function toPurchase(row: Row): Purchase {
     customerName: row.customer_name,
     customerEmail: row.customer_email,
     shipTo:
-      deliveryMethod === "shipping" ? toAddressLine(row.shipping_address) : null,
+      deliveryMethod === "shipping"
+        ? toAddressLine(row.shipping_address)
+        : null,
     amountCents: row.amount_total_cents,
     createdAt: row.created_at,
     items: (row.order_items ?? []).map((item) => ({
