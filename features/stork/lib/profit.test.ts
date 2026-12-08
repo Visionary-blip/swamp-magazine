@@ -5,7 +5,7 @@ import {
   formatProfit,
   moneyColor,
   greenWholesaleList,
-  sleepSizesToOrder,
+  blueSleepShirts,
   piecesToOrder,
   PROFIT_STATUSES,
   type ProfitOrder,
@@ -42,7 +42,7 @@ describe("computeProfit", () => {
       products: [],
       orders: {},
       toOrder: [],
-      sleepToOrder: [],
+      sleepItems: [],
       wholesaleItems: [],
     });
   });
@@ -222,34 +222,28 @@ describe("computeProfit", () => {
     expect(toOrder).toEqual([{ orderId: "mixed", pieces: 3 }]);
   });
 
-  it("counts the Sleep Shirts to buy apart from the wholesale pieces", () => {
-    const { sleepToOrder } = computeProfit([
+  it("keeps Sleep Shirt lines apart from the wholesale ones", () => {
+    const { sleepItems, wholesaleItems } = computeProfit([
       order({
-        id: "pair",
         items: [
-          line("sleep-shirt", "Sleep Shirts", 1),
-          line("sleep-shirt", "Sleep Shirts", 1),
-          line("dog-tee", "Dog Tee", 1),
+          {
+            ...line("sleep-shirt", "Sleep Shirts", 1, 1250, "L / EX-MODEL"),
+            id: "s",
+          },
+          { ...line("dog-tee", "Dog Tee", 1, 2500, "M"), id: "d" },
         ],
       }),
-      order({ id: "none" }),
-      order({
-        id: "handed",
-        delivered: true,
-        items: [line("sleep-shirt", "Sleep Shirts")],
-      }),
     ]);
-    expect(sleepToOrder).toEqual([
-      { orderId: "pair", pieces: 2, sizes: { M: 2 } },
-    ]);
+    expect(sleepItems).toEqual([{ id: "s", sizes: { L: 1 } }]);
+    expect(wholesaleItems.map((item) => item.id)).toEqual(["d"]);
   });
 
-  it("writes the Sleep Shirts to buy as a count per size", () => {
+  it("counts the blue Sleep Shirts per size, from the lines tapped", () => {
     const shirt = (id: string, size: string, quantity = 1) => ({
       ...line("sleep-shirt", "Sleep Shirts", quantity, 1250, size),
       id,
     });
-    const { sleepToOrder } = computeProfit([
+    const { sleepItems } = computeProfit([
       order({
         id: "a",
         items: [shirt("1", "L / EX-MODEL"), shirt("2", "XL / SWEET DREAMS")],
@@ -261,17 +255,15 @@ describe("computeProfit", () => {
         items: [shirt("4", "XL / EX-MODEL + SWEET DREAMS", 2)],
       }),
     ]);
-    expect(sleepSizesToOrder(sleepToOrder, [])).toBe("2-L/3-XL");
-    expect(sleepSizesToOrder(sleepToOrder, ["a:wholesale_bought"])).toBe(
-      "1-L/2-XL",
-    );
-    expect(
-      sleepSizesToOrder(sleepToOrder, [
-        "a:delivered",
-        "b:delivered",
-        "c:delivered",
-      ]),
-    ).toBe("");
+    expect(blueSleepShirts(sleepItems, ["1", "2", "3", "4"])).toEqual({
+      pieces: 5,
+      sizes: "2-L/3-XL",
+    });
+    expect(blueSleepShirts(sleepItems, ["1", "other"])).toEqual({
+      pieces: 1,
+      sizes: "1-L",
+    });
+    expect(blueSleepShirts(sleepItems, [])).toEqual({ pieces: 0, sizes: "" });
   });
 
   it("leaves out orders whose bought or delivered step is tapped", () => {

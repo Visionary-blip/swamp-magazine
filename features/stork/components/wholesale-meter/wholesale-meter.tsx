@@ -4,10 +4,10 @@ import { dials } from "@/config/dials";
 import { cn } from "@/lib/utils";
 
 import {
-  piecesToOrder,
-  sleepSizesToOrder,
-  type SleepToOrder,
-  type ToOrder,
+  blueSleepShirts,
+  greenWholesaleList,
+  type SleepItem,
+  type WholesaleItem,
 } from "../../lib/profit";
 import { useMarkedIds } from "../../lib/use-marked";
 
@@ -32,7 +32,7 @@ function Circles({
   return (
     <div
       role="img"
-      aria-label={`${Math.min(pieces, circles.length)} of ${circles.length} pieces to order`}
+      aria-label={`${Math.min(pieces, circles.length)} of ${circles.length} pieces tapped`}
       className="flex gap-1.5"
     >
       {circles.map((index) => (
@@ -52,23 +52,25 @@ const PILL =
   "rounded-full border px-6 py-3 font-display text-sm leading-none tracking-[0.1em]";
 
 /**
- * One circle per piece waiting to be bought, filling as they build up: green for
- * the wholesaler's pieces, blue for Sleep Shirts, which are bought elsewhere.
- * With every circle of a row full there are enough to go and buy: green gets a
- * BUY NOW pill that opens the wholesaler, blue a GO TO MICHAEL'S sign. Counted
- * from the founder's own taps, so it only fills once the browser has read them.
+ * One circle per item the founder has tapped: green for the wholesaler's
+ * pieces, blue for Sleep Shirts, which are bought elsewhere. With every circle
+ * of a row full there are enough to go and buy: green gets a BUY NOW pill that
+ * opens the wholesaler, blue a GO TO MICHAEL'S sign. The taps are his own, so it
+ * only fills once the browser has read them.
  */
 export function WholesaleMeter({
-  toOrder,
-  sleepToOrder,
+  wholesaleItems,
+  sleepItems,
 }: {
-  toOrder: ToOrder[];
-  sleepToOrder: SleepToOrder[];
+  wholesaleItems: WholesaleItem[];
+  sleepItems: SleepItem[];
 }) {
   const marked = useMarkedIds();
-  const pieces = piecesToOrder(toOrder, marked ?? []);
-  const sleepPieces = piecesToOrder(sleepToOrder, marked ?? []);
-  const sleepSizes = sleepSizesToOrder(sleepToOrder, marked ?? []);
+  const { pieces } = greenWholesaleList(wholesaleItems, marked ?? []);
+  const { pieces: sleepPieces, sizes: sleepSizes } = blueSleepShirts(
+    sleepItems,
+    marked ?? [],
+  );
   const full = marked !== null && pieces >= dials.wholesaleOrderThreshold;
   const sleepFull =
     marked !== null && sleepPieces >= dials.michaelsOrderThreshold;

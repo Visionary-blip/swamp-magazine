@@ -59,8 +59,8 @@ export type OrderProfit = {
   uncosted: boolean;
 };
 
-/** Sleep Shirts waiting to be bought in one order, and how many of each size. */
-export type SleepToOrder = ToOrder & { sizes: Record<string, number> };
+/** One Sleep Shirt order line, and how many shirts of each size it holds. */
+export type SleepItem = { id: string; sizes: Record<string, number> };
 
 /** One order line that comes from the wholesaler. */
 export type WholesaleItem = {
@@ -86,8 +86,8 @@ export type Profit = {
   orders: Partial<Record<string, OrderProfit>>;
   /** Orders with pieces to buy from the wholesaler, before any marks are applied. */
   toOrder: ToOrder[];
-  /** The same for Sleep Shirts alone, which are bought somewhere else. */
-  sleepToOrder: SleepToOrder[];
+  /** Every Sleep Shirt line sold, which are bought somewhere else. */
+  sleepItems: SleepItem[];
   /** Every wholesaler line sold, for the list of what the green ones add up to. */
   wholesaleItems: WholesaleItem[];
 };
@@ -103,7 +103,7 @@ export function computeProfit(
   let costCents = 0;
   const byOrder: Profit["orders"] = {};
   const toOrder: ToOrder[] = [];
-  const sleepToOrder: SleepToOrder[] = [];
+  const sleepItems: SleepItem[] = [];
   const wholesaleItems: WholesaleItem[] = [];
   const uncosted = new Set<string>();
   // By slug, or by name for a line with no product row.
@@ -155,14 +155,10 @@ export function computeProfit(
       toOrder.push({ orderId: order.id, pieces });
     }
 
-    const sleepSizes = sleepSizesOf(order.items);
-    const sleepPieces = Object.values(sleepSizes).reduce((a, b) => a + b, 0);
-    if (sleepPieces > 0 && !order.delivered) {
-      sleepToOrder.push({
-        orderId: order.id,
-        pieces: sleepPieces,
-        sizes: sleepSizes,
-      });
+    for (const item of order.items) {
+      if (item.slug === SLEEP_SHIRT) {
+        sleepItems.push({ id: item.id, sizes: sleepSizesOf([item]) });
+      }
     }
 
     grossCents += order.amountCents ?? 0;
@@ -180,7 +176,7 @@ export function computeProfit(
     products: productProfits(catalog, sales),
     orders: byOrder,
     toOrder,
-    sleepToOrder,
+    sleepItems,
     wholesaleItems,
   };
 }
@@ -214,34 +210,33 @@ function sleepSizesOf(
 const SIZE_ORDER = ["XS", "S", "M", "L", "XL"];
 
 /**
- * Sleep Shirts still to buy in each size, as the founder reads it: "2-L/1-XL".
- * Orders whose bought or delivered step is tapped are left out, as in
- * `piecesToOrder`. Empty when there are none.
+ * The Sleep Shirt lines the founder has tapped blue: how many shirts, and in
+ * which sizes as he reads them, "2-L/1-XL". Empty when none are tapped.
  */
-export function sleepSizesToOrder(
-  sleepToOrder: SleepToOrder[],
+export function blueSleepShirts(
+  items: SleepItem[],
   marked: string[],
-): string {
+): { pieces: number; sizes: string } {
   const totals: Record<string, number> = {};
-  for (const { orderId, sizes } of sleepToOrder) {
-    if (
-      marked.includes(`${orderId}:wholesale_bought`) ||
-      marked.includes(`${orderId}:delivered`)
-    ) {
-      continue;
-    }
+  let pieces = 0;
+  for (const { id, sizes } of items) {
+    if (!marked.includes(id)) continue;
     for (const [size, count] of Object.entries(sizes)) {
       totals[size] = (totals[size] ?? 0) + count;
+      pieces += count;
     }
   }
   const rank = (size: string) => {
     const at = SIZE_ORDER.indexOf(size);
     return at === -1 ? SIZE_ORDER.length : at;
   };
-  return Object.entries(totals)
-    .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
-    .map(([size, count]) => `${count}-${size}`)
-    .join("/");
+  return {
+    pieces,
+    sizes: Object.entries(totals)
+      .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
+      .map(([size, count]) => `${count}-${size}`)
+      .join("/"),
+  };
 }
 
 /** Whether a line comes from the wholesaler: one with no product row (the

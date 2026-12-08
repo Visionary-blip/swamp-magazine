@@ -57,8 +57,8 @@ export async function StorkScreen() {
 
       {profit ? (
         <WholesaleMeter
-          toOrder={profit.toOrder}
-          sleepToOrder={profit.sleepToOrder}
+          wholesaleItems={profit.wholesaleItems}
+          sleepItems={profit.sleepItems}
         />
       ) : null}
       {profit ? <WholesaleAlert toOrder={profit.toOrder} /> : null}
