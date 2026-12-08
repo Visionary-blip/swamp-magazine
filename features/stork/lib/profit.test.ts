@@ -41,6 +41,7 @@ describe("computeProfit", () => {
       products: [],
       orders: {},
       toOrder: [],
+      sleepToOrder: [],
       wholesaleItems: [],
     });
   });
@@ -218,6 +219,26 @@ describe("computeProfit", () => {
       order({ id: "test", stripeSessionId: "cs_test_1" }),
     ]);
     expect(toOrder).toEqual([{ orderId: "mixed", pieces: 3 }]);
+  });
+
+  it("counts the Sleep Shirts to buy apart from the wholesale pieces", () => {
+    const { sleepToOrder } = computeProfit([
+      order({
+        id: "pair",
+        items: [
+          line("sleep-shirt", "Sleep Shirts", 1),
+          line("sleep-shirt", "Sleep Shirts", 1),
+          line("dog-tee", "Dog Tee", 1),
+        ],
+      }),
+      order({ id: "none" }),
+      order({
+        id: "handed",
+        delivered: true,
+        items: [line("sleep-shirt", "Sleep Shirts")],
+      }),
+    ]);
+    expect(sleepToOrder).toEqual([{ orderId: "pair", pieces: 2 }]);
   });
 
   it("leaves out orders whose bought or delivered step is tapped", () => {

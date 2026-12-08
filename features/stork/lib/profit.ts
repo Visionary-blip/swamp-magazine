@@ -82,6 +82,8 @@ export type Profit = {
   orders: Partial<Record<string, OrderProfit>>;
   /** Orders with pieces to buy from the wholesaler, before any marks are applied. */
   toOrder: ToOrder[];
+  /** The same for Sleep Shirts alone, which are bought somewhere else. */
+  sleepToOrder: ToOrder[];
   /** Every wholesaler line sold, for the list of what the green ones add up to. */
   wholesaleItems: WholesaleItem[];
 };
@@ -97,6 +99,7 @@ export function computeProfit(
   let costCents = 0;
   const byOrder: Profit["orders"] = {};
   const toOrder: ToOrder[] = [];
+  const sleepToOrder: ToOrder[] = [];
   const wholesaleItems: WholesaleItem[] = [];
   const uncosted = new Set<string>();
   // By slug, or by name for a line with no product row.
@@ -148,6 +151,14 @@ export function computeProfit(
       toOrder.push({ orderId: order.id, pieces });
     }
 
+    const sleepPieces = order.items.reduce(
+      (sum, item) => (item.slug === SLEEP_SHIRT ? sum + item.quantity : sum),
+      0,
+    );
+    if (sleepPieces > 0 && !order.delivered) {
+      sleepToOrder.push({ orderId: order.id, pieces: sleepPieces });
+    }
+
     grossCents += order.amountCents ?? 0;
     costCents += orderCostCents;
     byOrder[order.id] = {
@@ -163,9 +174,12 @@ export function computeProfit(
     products: productProfits(catalog, sales),
     orders: byOrder,
     toOrder,
+    sleepToOrder,
     wholesaleItems,
   };
 }
+
+const SLEEP_SHIRT = "sleep-shirt";
 
 const notWholesale: readonly string[] = dials.notBoughtWholesaleSlugs;
 

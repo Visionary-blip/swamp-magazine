@@ -55,7 +55,12 @@ export async function StorkScreen() {
         <ProfitFigures profit={profit} />
       </header>
 
-      {profit ? <WholesaleMeter toOrder={profit.toOrder} /> : null}
+      {profit ? (
+        <WholesaleMeter
+          toOrder={profit.toOrder}
+          sleepToOrder={profit.sleepToOrder}
+        />
+      ) : null}
       {profit ? <WholesaleAlert toOrder={profit.toOrder} /> : null}
 
       <div className="flex flex-col gap-3">
