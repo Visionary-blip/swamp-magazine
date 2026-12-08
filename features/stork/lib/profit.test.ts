@@ -5,6 +5,7 @@ import {
   formatProfit,
   moneyColor,
   greenWholesaleList,
+  sleepSizesToOrder,
   piecesToOrder,
   PROFIT_STATUSES,
   type ProfitOrder,
@@ -238,7 +239,39 @@ describe("computeProfit", () => {
         items: [line("sleep-shirt", "Sleep Shirts")],
       }),
     ]);
-    expect(sleepToOrder).toEqual([{ orderId: "pair", pieces: 2 }]);
+    expect(sleepToOrder).toEqual([
+      { orderId: "pair", pieces: 2, sizes: { M: 2 } },
+    ]);
+  });
+
+  it("writes the Sleep Shirts to buy as a count per size", () => {
+    const shirt = (id: string, size: string, quantity = 1) => ({
+      ...line("sleep-shirt", "Sleep Shirts", quantity, 1250, size),
+      id,
+    });
+    const { sleepToOrder } = computeProfit([
+      order({
+        id: "a",
+        items: [shirt("1", "L / EX-MODEL"), shirt("2", "XL / SWEET DREAMS")],
+      }),
+      order({ id: "b", items: [shirt("3", "L / SWEET DREAMS")] }),
+      // An older line naming a pair, each shirt in the same size.
+      order({
+        id: "c",
+        items: [shirt("4", "XL / EX-MODEL + SWEET DREAMS", 2)],
+      }),
+    ]);
+    expect(sleepSizesToOrder(sleepToOrder, [])).toBe("2-L/3-XL");
+    expect(sleepSizesToOrder(sleepToOrder, ["a:wholesale_bought"])).toBe(
+      "1-L/2-XL",
+    );
+    expect(
+      sleepSizesToOrder(sleepToOrder, [
+        "a:delivered",
+        "b:delivered",
+        "c:delivered",
+      ]),
+    ).toBe("");
   });
 
   it("leaves out orders whose bought or delivered step is tapped", () => {

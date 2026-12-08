@@ -3,7 +3,12 @@
 import { dials } from "@/config/dials";
 import { cn } from "@/lib/utils";
 
-import { piecesToOrder, type ToOrder } from "../../lib/profit";
+import {
+  piecesToOrder,
+  sleepSizesToOrder,
+  type SleepToOrder,
+  type ToOrder,
+} from "../../lib/profit";
 import { useMarkedIds } from "../../lib/use-marked";
 
 const WHOLESALE_CIRCLES = Array.from(
@@ -58,11 +63,12 @@ export function WholesaleMeter({
   sleepToOrder,
 }: {
   toOrder: ToOrder[];
-  sleepToOrder: ToOrder[];
+  sleepToOrder: SleepToOrder[];
 }) {
   const marked = useMarkedIds();
   const pieces = piecesToOrder(toOrder, marked ?? []);
   const sleepPieces = piecesToOrder(sleepToOrder, marked ?? []);
+  const sleepSizes = sleepSizesToOrder(sleepToOrder, marked ?? []);
   const full = marked !== null && pieces >= dials.wholesaleOrderThreshold;
   const sleepFull =
     marked !== null && sleepPieces >= dials.michaelsOrderThreshold;
@@ -74,11 +80,18 @@ export function WholesaleMeter({
         circles={WHOLESALE_CIRCLES}
         filled="border-brand-green bg-brand-green"
       />
-      <Circles
-        pieces={sleepPieces}
-        circles={SLEEP_CIRCLES}
-        filled="border-brand-blue bg-brand-blue"
-      />
+      <div className="flex items-center gap-3">
+        <Circles
+          pieces={sleepPieces}
+          circles={SLEEP_CIRCLES}
+          filled="border-brand-blue bg-brand-blue"
+        />
+        {sleepSizes ? (
+          <p className="font-display text-base leading-none tracking-[0.08em] text-brand-blue">
+            {sleepSizes}
+          </p>
+        ) : null}
+      </div>
       {full || sleepFull ? (
         <div className="flex flex-wrap gap-3">
           {full ? (
