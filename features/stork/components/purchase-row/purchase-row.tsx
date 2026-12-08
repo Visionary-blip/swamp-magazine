@@ -2,7 +2,12 @@ import { deliveryLabel, statusLabel } from "@/features/admin/lib/order-status";
 import { formatUsd } from "@/lib/money";
 
 import { stageOf } from "../../lib/order-stage";
-import { formatProfit, moneyColor, type OrderProfit } from "../../lib/profit";
+import {
+  formatProfit,
+  moneyColor,
+  SLEEP_SHIRT,
+  type OrderProfit,
+} from "../../lib/profit";
 import type { Purchase } from "../../lib/purchases";
 import { OrderItem } from "../order-item/order-item";
 import { StageButtons } from "../stage-buttons/stage-buttons";
@@ -39,7 +44,11 @@ export function PurchaseRow({
           </p>
         ) : null}
         {purchase.items.map((item) => (
-          <OrderItem key={item.id} id={item.id}>
+          <OrderItem
+            key={item.id}
+            id={item.id}
+            tone={item.slug === SLEEP_SHIRT ? "blue" : "green"}
+          >
             {item.quantity} &times; {item.name} ({item.size})
           </OrderItem>
         ))}

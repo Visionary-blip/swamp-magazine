@@ -179,7 +179,7 @@ export function computeProfit(
   };
 }
 
-const SLEEP_SHIRT = "sleep-shirt";
+export const SLEEP_SHIRT = "sleep-shirt";
 
 const notWholesale: readonly string[] = dials.notBoughtWholesaleSlugs;
 

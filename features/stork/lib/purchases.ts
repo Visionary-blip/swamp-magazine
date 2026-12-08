@@ -28,7 +28,14 @@ export type Purchase = {
   shipTo: string | null;
   amountCents: number | null;
   createdAt: string;
-  items: { id: string; name: string; size: string; quantity: number }[];
+  items: {
+    id: string;
+    name: string;
+    size: string;
+    quantity: number;
+    /** Null when the product row is gone. */
+    slug: string | null;
+  }[];
 };
 
 export type PurchaseLog = {
@@ -38,9 +45,9 @@ export type PurchaseLog = {
 };
 
 const SELECT =
-  "id, status, delivery_method, customer_name, customer_email, shipping_address, amount_total_cents, created_at, order_items(id, product_name, size, quantity)";
+  "id, status, delivery_method, customer_name, customer_email, shipping_address, amount_total_cents, created_at, order_items(id, product_name, size, quantity, products(slug))";
 const STAGED_SELECT =
-  "id, status, production_stage, delivery_method, customer_name, customer_email, shipping_address, amount_total_cents, created_at, order_items(id, product_name, size, quantity)";
+  "id, status, production_stage, delivery_method, customer_name, customer_email, shipping_address, amount_total_cents, created_at, order_items(id, product_name, size, quantity, products(slug))";
 
 // Postgres "undefined column": the production_stage migration has not been run.
 // The log still has to load, so it is read without the column.
@@ -73,7 +80,13 @@ type Row = {
   amount_total_cents: number | null;
   created_at: string;
   order_items:
-    | { id: string; product_name: string; size: string; quantity: number }[]
+    | {
+        id: string;
+        product_name: string;
+        size: string;
+        quantity: number;
+        products: { slug: string } | null;
+      }[]
     | null;
 };
 
@@ -271,6 +284,7 @@ function toPurchase(row: Row): Purchase {
       name: item.product_name,
       size: item.size,
       quantity: item.quantity,
+      slug: item.products?.slug ?? null,
     })),
   };
 }
