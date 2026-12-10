@@ -6,6 +6,8 @@ import type { OrderStatus } from "@/features/admin/lib/order-status";
 import { splitDesign } from "@/lib/checkout/designs";
 import { formatUsd } from "@/lib/money";
 
+import { boughtMark } from "./marked-items";
+
 /** Money taken and kept: unpaid, refunded and canceled orders are not profit. */
 export const PROFIT_STATUSES: OrderStatus[] = [
   "paid",
@@ -70,8 +72,8 @@ export type WholesaleItem = {
   quantity: number;
 };
 
-/** An order's garments still to be ordered from the wholesaler. */
-export type ToOrder = { orderId: string; pieces: number };
+/** A line of an undelivered order that comes from the wholesaler. */
+export type ToOrder = { orderId: string; itemId: string; pieces: number };
 
 export type Profit = {
   /** What buyers paid, shipping included. */
@@ -84,7 +86,7 @@ export type Profit = {
   products: ProductProfit[];
   /** By order id. A test-mode order has no entry: it made nothing. */
   orders: Partial<Record<string, OrderProfit>>;
-  /** Orders with pieces to buy from the wholesaler, before any marks are applied. */
+  /** Lines to buy from the wholesaler, before any marks are applied. */
   toOrder: ToOrder[];
   /** Every Sleep Shirt line sold, which are bought somewhere else. */
   sleepItems: SleepItem[];
@@ -150,9 +152,14 @@ export function computeProfit(
       sales.set(key, sale);
     }
 
-    const pieces = wholesalePieces(order);
-    if (pieces > 0 && !order.delivered) {
-      toOrder.push({ orderId: order.id, pieces });
+    if (!order.delivered) {
+      for (const item of order.items.filter(isWholesale)) {
+        toOrder.push({
+          orderId: order.id,
+          itemId: item.id,
+          pieces: item.quantity,
+        });
+      }
     }
 
     for (const item of order.items) {
@@ -245,14 +252,6 @@ function isWholesale(item: { slug: string | null }): boolean {
   return item.slug !== null && !notWholesale.includes(item.slug);
 }
 
-/** Garments in an order that come from the wholesaler. */
-export function wholesalePieces(order: Pick<ProfitOrder, "items">): number {
-  return order.items.reduce(
-    (sum, item) => (isWholesale(item) ? sum + item.quantity : sum),
-    0,
-  );
-}
-
 /**
  * The wholesaler lines the founder has tapped green, added up by product and
  * size: what to put in the cart. `pieces` is the total.
@@ -286,13 +285,15 @@ export function greenWholesaleList(
 }
 
 /**
- * Pieces still to order: those of orders whose bought and delivered steps have
- * not been tapped. The taps are the founder's own (see marked-items.ts), so this
- * runs where they are kept, with their ids.
+ * Pieces still to order: those not checked off as bought, in orders not tapped
+ * delivered. An order tapped bought before that button was removed still counts
+ * as bought. The taps are the founder's own (see marked-items.ts), so this runs
+ * where they are kept, with their ids.
  */
 export function piecesToOrder(toOrder: ToOrder[], marked: string[]): number {
   return toOrder.reduce(
-    (sum, { orderId, pieces }) =>
+    (sum, { orderId, itemId, pieces }) =>
+      marked.includes(boughtMark(itemId)) ||
       marked.includes(`${orderId}:wholesale_bought`) ||
       marked.includes(`${orderId}:delivered`)
         ? sum

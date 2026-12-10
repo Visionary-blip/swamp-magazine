@@ -1,6 +1,12 @@
 import { useMemo, useSyncExternalStore } from "react";
 
-import { MARKED_ITEMS_KEY, parseMarked, toggleMarked } from "./marked-items";
+import {
+  boughtMark,
+  MARKED_ITEMS_KEY,
+  markBought,
+  parseMarked,
+  toggleMarked,
+} from "./marked-items";
 
 // localStorage does not tell its own tab about a write, so one is announced.
 const CHANGED = "stork-marked-items-changed";
@@ -23,16 +29,30 @@ function read(): string | null {
   }
 }
 
-function toggle(id: string) {
+function save(change: (marked: string[]) => string[]) {
   try {
     window.localStorage.setItem(
       MARKED_ITEMS_KEY,
-      JSON.stringify(toggleMarked(parseMarked(read()), id)),
+      JSON.stringify(change(parseMarked(read()))),
     );
     window.dispatchEvent(new Event(CHANGED));
   } catch {
     // Nothing to save to.
   }
+}
+
+/** Checks off whichever of these items are tapped. */
+export function buy(ids: string[]) {
+  save((marked) => markBought(marked, ids));
+}
+
+/** Whether this item has been checked off as bought. */
+export function useBought(id: string): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => parseMarked(read()).includes(boughtMark(id)),
+    () => false,
+  );
 }
 
 /** Every mark at once, or null until the browser has been asked (the server
@@ -57,5 +77,5 @@ export function useMarked(id: string): [boolean, () => void] {
     () => parseMarked(read()).includes(id),
     () => false,
   );
-  return [marked, () => toggle(id)];
+  return [marked, () => save((all) => toggleMarked(all, id))];
 }

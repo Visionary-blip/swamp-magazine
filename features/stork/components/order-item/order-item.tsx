@@ -1,8 +1,12 @@
 "use client";
 
-import { useMarked } from "../../lib/use-marked";
+import { useBought, useMarked } from "../../lib/use-marked";
 
-/** One line of an order. Tap it to mark it, green or blue, tap again to undo. */
+/**
+ * One line of an order. Tap it to mark it, green or blue, tap again to undo.
+ * Once bought it keeps its color and gets a check; tapping then takes the check
+ * back.
+ */
 export function OrderItem({
   id,
   tone = "green",
@@ -12,7 +16,9 @@ export function OrderItem({
   tone?: "green" | "blue";
   children: React.ReactNode;
 }) {
-  const [marked, toggle] = useMarked(id);
+  const [tapped, toggle] = useMarked(id);
+  const bought = useBought(id);
+  const marked = tapped || bought;
 
   return (
     <button
@@ -28,6 +34,7 @@ export function OrderItem({
       }`}
     >
       {children}
+      {bought ? <span aria-label="bought"> &#10003;</span> : null}
     </button>
   );
 }

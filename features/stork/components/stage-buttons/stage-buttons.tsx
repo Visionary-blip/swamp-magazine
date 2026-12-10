@@ -5,8 +5,11 @@ import { cn } from "@/lib/utils";
 import { ORDER_STAGES, stageLabel } from "../../lib/order-stage";
 import { useMarked } from "../../lib/use-marked";
 
-// "to_do" is the state before any step, so it has no button of its own.
-const STEPS = ORDER_STAGES.filter((stage) => stage !== "to_do");
+// "to_do" is the state before any step, so it has no button of its own. Buying
+// is checked off item by item with BOUGHT THIS at the top of the page.
+const STEPS = ORDER_STAGES.filter(
+  (stage) => stage !== "to_do" && stage !== "wholesale_bought",
+);
 
 function StageButton({ orderId, step }: { orderId: string; step: string }) {
   const [marked, toggle] = useMarked(`${orderId}:${step}`);
@@ -29,13 +32,13 @@ function StageButton({ orderId, step }: { orderId: string; step: string }) {
 }
 
 /**
- * The three steps of a purchase, each tapped green by hand, in any order, and
+ * The steps of a purchase after buying, each tapped green by hand, in any order, and
  * tapped again to undo. They are marks for the founder's own tracking, kept on
  * this device: they do not touch the order itself.
  */
 export function StageButtons({ orderId }: { orderId: string }) {
   return (
-    <ol className="grid grid-cols-3 gap-2">
+    <ol className="grid grid-cols-2 gap-2">
       {STEPS.map((step) => (
         <li key={step} className="flex">
           <StageButton orderId={orderId} step={step} />

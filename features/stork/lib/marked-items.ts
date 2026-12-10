@@ -17,7 +17,25 @@ export function parseMarked(raw: string | null): string[] {
   }
 }
 
+/** What an item is saved as once bought: checked off, no longer counted. */
+export function boughtMark(id: string): string {
+  return `bought:${id}`;
+}
+
+/** Turns whichever of `ids` are tapped into bought ones. */
+export function markBought(marked: string[], ids: string[]): string[] {
+  const buying = ids.filter((id) => marked.includes(id));
+  return [
+    ...marked.filter((id) => !buying.includes(id)),
+    ...buying.map(boughtMark),
+  ];
+}
+
+/** A tap. On a bought item it takes the check back, leaving the item tapped. */
 export function toggleMarked(marked: string[], id: string): string[] {
+  if (marked.includes(boughtMark(id))) {
+    return [...marked.filter((other) => other !== boughtMark(id)), id];
+  }
   return marked.includes(id)
     ? marked.filter((other) => other !== id)
     : [...marked, id];

@@ -219,7 +219,10 @@ describe("computeProfit", () => {
       order({ id: "handed", delivered: true }),
       order({ id: "test", stripeSessionId: "cs_test_1" }),
     ]);
-    expect(toOrder).toEqual([{ orderId: "mixed", pieces: 3 }]);
+    expect(toOrder.map(({ orderId, pieces }) => [orderId, pieces])).toEqual([
+      ["mixed", 2],
+      ["mixed", 1],
+    ]);
   });
 
   it("keeps Sleep Shirt lines apart from the wholesale ones", () => {
@@ -266,12 +269,12 @@ describe("computeProfit", () => {
     expect(blueSleepShirts(sleepItems, [])).toEqual({ pieces: 0, sizes: "" });
   });
 
-  it("leaves out orders whose bought or delivered step is tapped", () => {
+  it("leaves out bought lines and delivered orders", () => {
     const toOrder = [
-      { orderId: "a", pieces: 4 },
-      { orderId: "b", pieces: 3 },
-      { orderId: "c", pieces: 2 },
-      { orderId: "d", pieces: 1 },
+      { orderId: "a", itemId: "1", pieces: 4 },
+      { orderId: "b", itemId: "2", pieces: 3 },
+      { orderId: "c", itemId: "3", pieces: 2 },
+      { orderId: "d", itemId: "4", pieces: 1 },
     ];
     expect(piecesToOrder(toOrder, [])).toBe(10);
     expect(
@@ -279,9 +282,9 @@ describe("computeProfit", () => {
         "a:wholesale_bought",
         "b:delivered",
         "c:printed",
-        "other:wholesale_bought",
+        "bought:4",
       ]),
-    ).toBe(3);
+    ).toBe(2);
   });
 
   it("adds the green wholesaler lines up by product and size", () => {
