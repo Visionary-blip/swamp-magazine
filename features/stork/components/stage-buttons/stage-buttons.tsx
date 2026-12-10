@@ -6,7 +6,7 @@ import { ORDER_STAGES, stageLabel } from "../../lib/order-stage";
 import { useMarked } from "../../lib/use-marked";
 
 // "to_do" is the state before any step, so it has no button of its own. Buying
-// is checked off item by item with BOUGHT THIS at the top of the page.
+// is checked off item by item with each line's ACQUIRED button.
 const STEPS = ORDER_STAGES.filter(
   (stage) => stage !== "to_do" && stage !== "wholesale_bought",
 );

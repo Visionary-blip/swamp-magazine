@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { markBought, parseMarked, toggleMarked } from "./marked-items";
+import { parseMarked, toggleBought, toggleMarked } from "./marked-items";
 
 describe("parseMarked", () => {
   it("reads a stored list", () => {
@@ -26,9 +26,11 @@ describe("toggleMarked", () => {
   });
 });
 
-describe("markBought", () => {
-  it("checks off the tapped items among those given, and no others", () => {
-    expect(markBought(["a", "b"], ["a", "c"])).toEqual(["b", "bought:a"]);
+describe("toggleBought", () => {
+  it("checks an item off, tapped or not, and takes it back", () => {
+    expect(toggleBought(["a", "b"], "a")).toEqual(["b", "bought:a"]);
+    expect(toggleBought([], "a")).toEqual(["bought:a"]);
+    expect(toggleBought(["bought:a"], "a")).toEqual([]);
   });
 
   it("is undone by tapping the item, which leaves it tapped", () => {

@@ -3,8 +3,8 @@ import { useMemo, useSyncExternalStore } from "react";
 import {
   boughtMark,
   MARKED_ITEMS_KEY,
-  markBought,
   parseMarked,
+  toggleBought,
   toggleMarked,
 } from "./marked-items";
 
@@ -41,18 +41,14 @@ function save(change: (marked: string[]) => string[]) {
   }
 }
 
-/** Checks off whichever of these items are tapped. */
-export function buy(ids: string[]) {
-  save((marked) => markBought(marked, ids));
-}
-
-/** Whether this item has been checked off as bought. */
-export function useBought(id: string): boolean {
-  return useSyncExternalStore(
+/** Whether this item has been checked off as acquired, and how to flip it. */
+export function useBought(id: string): [boolean, () => void] {
+  const bought = useSyncExternalStore(
     subscribe,
     () => parseMarked(read()).includes(boughtMark(id)),
     () => false,
   );
+  return [bought, () => save((all) => toggleBought(all, id))];
 }
 
 /** Every mark at once, or null until the browser has been asked (the server
