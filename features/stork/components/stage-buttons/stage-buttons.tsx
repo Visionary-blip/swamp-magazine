@@ -21,9 +21,11 @@ function StageButton({ orderId, step }: { orderId: string; step: string }) {
       onClick={toggle}
       className={cn(
         "min-h-12 w-full rounded-full border px-2 py-2 font-display text-sm leading-tight tracking-[0.08em] transition-colors duration-200 focus-visible:border-brand-yellow focus-visible:outline-none",
-        marked
-          ? "border-brand-green bg-brand-green text-ink"
-          : "border-brand-red/35 text-brand-red/50",
+        !marked
+          ? "border-brand-red/35 text-brand-red/50"
+          : step === "delivered"
+            ? "border-brand-green text-brand-green"
+            : "border-brand-green bg-brand-green text-ink",
       )}
     >
       {stageLabel[step as keyof typeof stageLabel]}

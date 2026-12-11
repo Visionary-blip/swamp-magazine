@@ -24,7 +24,7 @@ export function PurchaseRow({
   const stage = stageOf(purchase.status, purchase.productionStage);
 
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border border-brand-red/70 p-4">
+    <div className="flex flex-col gap-3 rounded-2xl border border-brand-red/70 p-4">
       <div className="flex min-w-0 flex-col gap-1">
         <div className="flex items-start justify-between gap-3">
           <p className="min-w-0 font-display text-2xl leading-none tracking-[0.03em] break-words">
@@ -78,6 +78,6 @@ export function PurchaseRow({
           {statusLabel[purchase.status]}
         </p>
       )}
-    </li>
+    </div>
   );
 }

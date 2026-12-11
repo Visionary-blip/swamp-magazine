@@ -1,9 +1,11 @@
 import { signOutStork } from "@/actions/stork-sign-out";
 import { AdminSignInForm, resolveAdminAccess } from "@/features/admin";
 
+import { stageOf } from "../../lib/order-stage";
 import { getProfit, getPurchaseLog } from "../../lib/purchases";
 import { ProductProfits } from "../product-profits/product-profits";
 import { ProfitFigures } from "../profit-figures/profit-figures";
+import { PurchaseLog } from "../purchase-log/purchase-log";
 import { PurchaseRow } from "../purchase-row/purchase-row";
 import { WholesaleAlert } from "../wholesale-alert/wholesale-alert";
 import { WholesaleList } from "../wholesale-list/wholesale-list";
@@ -78,15 +80,20 @@ export async function StorkScreen() {
           {log.purchases.length === 0 ? (
             <p className="font-body text-xs tracking-widest">NO PURCHASES YET.</p>
           ) : (
-            <ul className="flex flex-col gap-3">
-              {log.purchases.map((purchase) => (
-                <PurchaseRow
-                  key={purchase.id}
-                  purchase={purchase}
-                  profit={profit?.orders[purchase.id]}
-                />
-              ))}
-            </ul>
+            <PurchaseLog
+              rows={log.purchases.map((purchase) => ({
+                id: purchase.id,
+                delivered:
+                  stageOf(purchase.status, purchase.productionStage) ===
+                  "delivered",
+                row: (
+                  <PurchaseRow
+                    purchase={purchase}
+                    profit={profit?.orders[purchase.id]}
+                  />
+                ),
+              }))}
+            />
           )}
         </>
       )}
