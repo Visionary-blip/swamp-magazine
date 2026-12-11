@@ -51,7 +51,7 @@ export function OrderItem({
             ? blue
               ? "text-brand-blue"
               : "text-brand-green"
-            : "text-cream",
+            : "text-cream group-data-[done]/log:text-brand-green",
         )}
       >
         {children}
@@ -67,7 +67,7 @@ export function OrderItem({
             ? blue
               ? "border-brand-blue bg-brand-blue text-ink"
               : "border-brand-green bg-brand-green text-ink"
-            : "border-brand-red/35 text-brand-red/50",
+            : "border-brand-red/35 text-brand-red/50 group-data-[done]/log:border-brand-green/35 group-data-[done]/log:text-brand-green/50",
         )}
       >
         ACQUIRED

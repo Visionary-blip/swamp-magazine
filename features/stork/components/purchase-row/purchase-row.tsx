@@ -24,10 +24,10 @@ export function PurchaseRow({
   const stage = stageOf(purchase.status, purchase.productionStage);
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-brand-red/70 p-4">
+    <div className="flex flex-col gap-3 rounded-2xl border border-brand-red/70 p-4 group-data-[done]/log:border-brand-green">
       <div className="flex min-w-0 flex-col gap-1">
         <div className="flex items-start justify-between gap-3">
-          <p className="min-w-0 font-display text-2xl leading-none tracking-[0.03em] break-words">
+          <p className="min-w-0 font-display text-2xl leading-none tracking-[0.03em] break-words group-data-[done]/log:text-brand-green">
             {purchase.customerName?.toUpperCase() ?? "NO NAME"}
           </p>
           {profit ? (
@@ -39,7 +39,7 @@ export function PurchaseRow({
           ) : null}
         </div>
         {profit?.uncosted ? (
-          <p className="font-body text-[10px] tracking-widest text-cream/60">
+          <p className="font-body text-[10px] tracking-widest text-cream/60 group-data-[done]/log:text-brand-green/70">
             PROFIT IS MISSING A COST.
           </p>
         ) : null}
@@ -52,7 +52,7 @@ export function PurchaseRow({
             {item.quantity} &times; {item.name} ({item.size})
           </OrderItem>
         ))}
-        <p className="font-body text-[10px] tracking-widest text-cream/60">
+        <p className="font-body text-[10px] tracking-widest text-cream/60 group-data-[done]/log:text-brand-green/70">
           {purchase.createdAt.slice(0, 10)} &middot;{" "}
           {deliveryLabel[purchase.deliveryMethod]} &middot;{" "}
           {purchase.amountCents === null
@@ -62,13 +62,15 @@ export function PurchaseRow({
         {purchase.customerEmail ? (
           <a
             href={`mailto:${purchase.customerEmail}`}
-            className="font-body text-xs break-all text-cream/80 underline underline-offset-2"
+            className="font-body text-xs break-all text-cream/80 underline underline-offset-2 group-data-[done]/log:text-brand-green"
           >
             {purchase.customerEmail}
           </a>
         ) : null}
         {purchase.shipTo ? (
-          <p className="font-body text-xs text-cream/80">{purchase.shipTo}</p>
+          <p className="font-body text-xs text-cream/80 group-data-[done]/log:text-brand-green">
+            {purchase.shipTo}
+          </p>
         ) : null}
       </div>
       {stage ? (

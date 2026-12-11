@@ -22,7 +22,7 @@ function StageButton({ orderId, step }: { orderId: string; step: string }) {
       className={cn(
         "min-h-12 w-full rounded-full border px-2 py-2 font-display text-sm leading-tight tracking-[0.08em] transition-colors duration-200 focus-visible:border-brand-yellow focus-visible:outline-none",
         !marked
-          ? "border-brand-red/35 text-brand-red/50"
+          ? "border-brand-red/35 text-brand-red/50 group-data-[done]/log:border-brand-green/35 group-data-[done]/log:text-brand-green/50"
           : step === "delivered"
             ? "border-brand-green text-brand-green"
             : "border-brand-green bg-brand-green text-ink",
