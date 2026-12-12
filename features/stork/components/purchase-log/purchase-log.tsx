@@ -6,7 +6,7 @@ import { useMarkedIds } from "../../lib/use-marked";
  * The log with unfinished orders on top and delivered ones below a COMPLETED
  * divider, which turns their lines green (through the `done` attribute their
  * rows' styles key on). An
- * order is delivered once its PIECE DELIVERED is tapped (kept on this device) or
+ * order is delivered once its ORDER DELIVERED is tapped (kept on this device) or
  * the order itself is already fulfilled. Each keeps its place in the log's own
  * order within its half.
  */

@@ -21,10 +21,40 @@ function Check() {
   );
 }
 
+function StepButton({
+  pressed,
+  onClick,
+  blue,
+  children,
+}: {
+  pressed: boolean;
+  onClick: () => void;
+  blue: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      onClick={onClick}
+      className={cn(
+        "rounded-full border px-3 py-1.5 font-display text-xs leading-none tracking-[0.1em] transition-colors duration-200 focus-visible:border-brand-yellow focus-visible:outline-none",
+        pressed
+          ? blue
+            ? "border-brand-blue bg-brand-blue text-ink"
+            : "border-brand-green bg-brand-green text-ink"
+          : "border-brand-red/35 text-brand-red/50 group-data-[done]/log:border-brand-green/35 group-data-[done]/log:text-brand-green/50",
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
 /**
  * One line of an order. Tap it to mark it, green or blue, tap again to undo.
  * ACQUIRED beside it says the piece is in hand: the line keeps its color and
- * gets a check, until either one is tapped again.
+ * gets a check, until either one is tapped again. PRINTED is its own mark.
  */
 export function OrderItem({
   id,
@@ -37,6 +67,7 @@ export function OrderItem({
 }) {
   const [tapped, toggle] = useMarked(id);
   const [bought, toggleAcquired] = useBought(id);
+  const [printed, togglePrinted] = useMarked(`printed:${id}`);
   const blue = tone === "blue";
 
   return (
@@ -57,21 +88,14 @@ export function OrderItem({
         {children}
         {bought ? <Check /> : null}
       </button>
-      <button
-        type="button"
-        aria-pressed={bought}
-        onClick={toggleAcquired}
-        className={cn(
-          "rounded-full border px-3 py-1.5 font-display text-xs leading-none tracking-[0.1em] transition-colors duration-200 focus-visible:border-brand-yellow focus-visible:outline-none",
-          bought
-            ? blue
-              ? "border-brand-blue bg-brand-blue text-ink"
-              : "border-brand-green bg-brand-green text-ink"
-            : "border-brand-red/35 text-brand-red/50 group-data-[done]/log:border-brand-green/35 group-data-[done]/log:text-brand-green/50",
-        )}
-      >
-        ACQUIRED
-      </button>
+      <div className="flex gap-2">
+        <StepButton pressed={bought} onClick={toggleAcquired} blue={blue}>
+          ACQUIRED
+        </StepButton>
+        <StepButton pressed={printed} onClick={togglePrinted} blue={blue}>
+          PRINTED
+        </StepButton>
+      </div>
     </div>
   );
 }
