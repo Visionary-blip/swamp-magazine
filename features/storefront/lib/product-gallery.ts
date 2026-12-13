@@ -93,14 +93,13 @@ const GALLERIES: Record<string, GalleryImage[]> = {
   }),
   "fc-hoodie": shots("fc-hoodie", 7, "FC Hoodie lifestyle shot"),
   // All 2:3, kept whole (grass, then the beach); each frame shows the part that
-  // keeps the faces in view with as much of the outfit as fits. The founder
-  // chose these five; the fourth is also the page background.
-  "fc-shirt": shotsFramed("fc-shirt", 5, "FC Tee lifestyle shot", {
+  // keeps the faces in view with as much of the outfit as fits. The wide
+  // standing beach shot is the page background, so it is not repeated here.
+  "fc-shirt": shotsFramed("fc-shirt", 4, "FC Tee lifestyle shot", {
     1: 100,
     2: 75,
     3: 70,
-    4: 100,
-    5: 70,
+    4: 70,
   }),
   // All 2:3, kept whole. The landscape chair-on-leaves photograph is the page
   // background instead, so it is not listed here.
