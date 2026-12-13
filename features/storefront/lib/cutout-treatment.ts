@@ -58,7 +58,7 @@ const BACKGROUND_POSITION: Record<string, string> = {
   // screen zooms a little too, around the faces: the founder wanted them
   // closer.
   "fc-shirt":
-    "object-[50%_46%] max-md:origin-top max-md:[transform:scale(1.55)] md:origin-[50%_30%] md:[transform:scale(1.3)]",
+    "object-[50%_52%] max-md:origin-top max-md:[transform:scale(1.55)] md:origin-[50%_30%] md:[transform:scale(1.3)]",
   // A landscape shot with the model right of centre: slid sideways so a narrow
   // phone frame keeps him in view, then zoomed in on his face (the origin is
   // where he sits) because the wide original leaves him small.
