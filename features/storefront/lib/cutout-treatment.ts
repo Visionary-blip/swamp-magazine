@@ -50,14 +50,15 @@ const BACKGROUND_POSITION: Record<string, string> = {
   // A tall two-person shot: slid up so both heads stay in the wide frame (the
   // taller girl's sits higher, so it is what sets the limit).
   "croc-crop": "object-[50%_21%]",
-  // A tall shot with a lot of sky: the two stand in its lower half, so the
-  // wide frame sits low enough to hold their heads and as much of them as fits.
+  // A tall shot with a lot of sky: the two stand in its lower half. The wide
+  // frame's position is set by the widest screens, which see the thinnest
+  // slice: any lower and the taller model's head is cut off there.
   // A phone shows the whole height, which puts both faces behind the cutout,
   // so there it zooms from the top edge to drop them below the shirt. A wide
   // screen zooms a little too, around the faces: the founder wanted them
   // closer.
   "fc-shirt":
-    "object-[50%_62%] max-md:origin-top max-md:[transform:scale(1.55)] md:origin-[50%_30%] md:[transform:scale(1.3)]",
+    "object-[50%_46%] max-md:origin-top max-md:[transform:scale(1.55)] md:origin-[50%_30%] md:[transform:scale(1.3)]",
   // A landscape shot with the model right of centre: slid sideways so a narrow
   // phone frame keeps him in view, then zoomed in on his face (the origin is
   // where he sits) because the wide original leaves him small.
