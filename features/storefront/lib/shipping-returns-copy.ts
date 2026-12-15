@@ -36,9 +36,10 @@ export const shippingReturnsCopy: { email: string; sections: PolicySection[] } =
             label: "Flat shipping, US only",
           },
           { value: "3–5 DAYS", label: "To pack and ship" },
-          { value: "2–5 DAYS", label: "Delivery" },
         ],
         bullets: [
+          // The founder's wording, in place of a delivery-time figure.
+          "Shipping is currently subject to change based on wholesale purchases, finals schedules, and printing times.",
           "Pickup: we email you when your order is ready.",
           "Shipping: tracking comes by email once it goes out.",
           "Check your address. If a package comes back because of it, we re-send at your cost.",
