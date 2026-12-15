@@ -25,6 +25,14 @@ const COMMIT_PX = 56;
 // How far the page follows a finger that is pulling past the first or last
 // product, as a fraction of the drag.
 const RUBBER = 0.3;
+// A trackpad swipe has to travel this far sideways to turn the page.
+const TRACKPAD_COMMIT_PX = 80;
+// A trackpad keeps reporting as a swipe coasts; a gap this long ends it.
+const TRACKPAD_QUIET_MS = 200;
+
+// Module state for the same reason as `arrival`: a swipe that turned the page
+// is still coasting when the next page mounts, and must not turn that one too.
+const trackpad = { at: 0, across: 0, spent: false };
 
 // Which way the page now arriving slides in from (1: from the right, as the
 // next product does), set by the page that is leaving. Module state, because
@@ -37,9 +45,11 @@ let arrival: 1 | -1 | null = null;
 // scrolling page.
 //
 // A swipe to the side steps to the neighbouring product, left for the next and
-// right for the previous. The page follows the finger, and on release it eases
-// off the screen while the next one eases in. Inside the landing's overlay the
-// open page is swapped in place; on a page of its own it is a navigation.
+// right for the previous. On a phone the page follows the finger, and on release
+// it eases off the screen while the next one eases in; wider screens do the same
+// for a tablet's finger or a trackpad, without the following. Inside the
+// landing's overlay the open page is swapped in place; on a page of its own it
+// is a navigation.
 export function ProductFeed({
   children,
   neighbors,
@@ -64,7 +74,7 @@ export function ProductFeed({
   const nextSlug = neighbors.next?.slug;
   const previousSlug = neighbors.previous?.slug;
   useEffect(() => {
-    if (inOverlay || !window.matchMedia(PHONE).matches) return;
+    if (inOverlay) return;
     if (nextSlug) router.prefetch(`/product/${nextSlug}`);
     if (previousSlug) router.prefetch(`/product/${previousSlug}`);
   }, [inOverlay, nextSlug, previousSlug, router]);
@@ -170,6 +180,57 @@ export function ProductFeed({
     }
     window.addEventListener(PRODUCT_STEP_EVENT, onStep);
 
+    // From md up the pager stands down, so the sideways gestures are read here.
+    const phone = window.matchMedia(PHONE);
+    function takesGestures(target: EventTarget | null) {
+      return (
+        !phone.matches &&
+        visible() &&
+        !document.querySelector('[role="dialog"]') &&
+        !(
+          target instanceof Element && target.closest("input, textarea, select")
+        )
+      );
+    }
+
+    function onWheel(event: WheelEvent) {
+      if (!takesGestures(event.target) || event.ctrlKey) return;
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      // Otherwise the browser reads the same swipe as BACK or FORWARD.
+      event.preventDefault();
+      if (event.timeStamp - trackpad.at > TRACKPAD_QUIET_MS) {
+        trackpad.across = 0;
+        trackpad.spent = false;
+      }
+      trackpad.at = event.timeStamp;
+      if (trackpad.spent) return;
+      trackpad.across += event.deltaX;
+      if (Math.abs(trackpad.across) < TRACKPAD_COMMIT_PX) return;
+      trackpad.spent = true;
+      step(trackpad.across > 0 ? 1 : -1);
+    }
+
+    let touch: { x: number; y: number } | null = null;
+    function onTouchStart(event: TouchEvent) {
+      touch =
+        takesGestures(event.target) && event.touches.length === 1
+          ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
+          : null;
+    }
+    function onTouchEnd(event: TouchEvent) {
+      if (!touch) return;
+      const across = event.changedTouches[0].clientX - touch.x;
+      const along = event.changedTouches[0].clientY - touch.y;
+      touch = null;
+      if (Math.abs(across) < COMMIT_PX || Math.abs(across) <= Math.abs(along)) {
+        return;
+      }
+      step(across < 0 ? 1 : -1);
+    }
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+
     const stop = createFeedPager(track.current, {
       side: {
         drag(dx) {
@@ -190,6 +251,9 @@ export function ProductFeed({
     return () => {
       stop();
       window.removeEventListener(PRODUCT_STEP_EVENT, onStep);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchend", onTouchEnd);
     };
   }, []);
 
