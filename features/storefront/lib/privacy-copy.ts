@@ -19,6 +19,7 @@ export const privacyCopy: {
         "Orders: your name, email address, what you bought and, if we ship it, your shipping address.",
         "Payments: your card or wallet details go straight to Stripe. We never see or store your card number.",
         "The mailing list: your email address and, if you give it, your phone number.",
+        "The waitlist: your email address, so we can tell you about open spots.",
         "Get Involved forms: your name, contact details, location and whatever else you send us, including photos. The model form also asks for your gender.",
         "Visits: our hosting provider records standard technical information, such as your IP address and browser.",
       ],

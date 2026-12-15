@@ -48,6 +48,7 @@ import { markExModelUsed, useExModelUsed } from "../../lib/ex-model-used";
 import { useSetDesignView } from "../pair-view/pair-view";
 import { scrollIntoViewOnMount } from "../../lib/scroll";
 import { stripePromise } from "../../lib/stripe-client";
+import { WaitlistSignup } from "../waitlist-signup/waitlist-signup";
 
 /** Structurally the storefront's `ProductVariant`, declared here so the order
  * form doesn't depend on the catalog lane's file. */
@@ -766,9 +767,18 @@ export function CheckoutForm({
         </p>
       ) : null}
 
-      {allGone ? (
+      {waitlist && waitlist.spotsLeft === 0 ? (
+        <>
+          <p className="brat text-brand-red max-md:px-5">
+            {orderCopy.waitlistFull}
+          </p>
+          <WaitlistSignup slug={slug} />
+        </>
+      ) : null}
+
+      {waitlist && waitlist.spotsLeft === 0 ? null : allGone ? (
         <p className="brat text-brand-red max-md:px-5 max-md:py-3">
-          {waitlist ? orderCopy.waitlistFull : orderCopy.soldOut}
+          {orderCopy.soldOut}
         </p>
       ) : selected && deliveryChosen ? (
         <>
