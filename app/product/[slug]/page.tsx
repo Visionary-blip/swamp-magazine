@@ -8,7 +8,7 @@ import {
   getProduct,
   getProductNeighbors,
 } from "@/features/storefront";
-import { isAtOrderCapacity } from "@/lib/order-capacity.server";
+import { isOrderingClosed } from "@/lib/order-capacity.server";
 
 // Same gate as "/": product pages must not leak an unreleased drop, and
 // inventory-driven sold-out states need per-request reads.
@@ -30,7 +30,7 @@ export default async function ProductPage({
   params,
 }: PageProps<"/product/[slug]">) {
   const mode = await getStorefrontMode();
-  if (mode !== "live" || (await isAtOrderCapacity())) redirect("/");
+  if (mode !== "live" || (await isOrderingClosed())) redirect("/");
 
   const { slug } = await params;
   const [product, catalog] = await Promise.all([

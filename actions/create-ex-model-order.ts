@@ -8,7 +8,7 @@ import { dials } from "@/config/dials";
 import { adminRoutes } from "@/features/admin/lib/admin-routes";
 import { resolveOrderDraft, type ProductRow } from "@/lib/checkout/order-draft";
 import { serverEnv } from "@/lib/env/server";
-import { isAtOrderCapacity } from "@/lib/order-capacity.server";
+import { isOrderingClosed } from "@/lib/order-capacity.server";
 import { getSiteMode } from "@/lib/site-mode.server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -75,7 +75,7 @@ export async function createExModelOrder(
   if ((await getSiteMode()) !== "live") {
     return { status: "error", reason: "not-found" };
   }
-  if (await isAtOrderCapacity()) {
+  if (await isOrderingClosed()) {
     return { status: "error", reason: "at-capacity" };
   }
 

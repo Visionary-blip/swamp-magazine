@@ -23,7 +23,7 @@ export const orderErrorLines: Record<OrderErrorReason, string> = {
   // INVENTED.
   "sold-out": "THAT SIZE IS GONE. PICK ANOTHER",
   // INVENTED -- the founder asked for "we have reached order capacity".
-  "at-capacity": "WE'VE REACHED ORDER CAPACITY FOR RIGHT NOW",
+  "at-capacity": "ORDERS ARE CLOSED FOR RIGHT NOW",
   // INVENTED -- named in the P3 brief; the quiet state when keys aren't live yet.
   "stripe-unconfigured": "ORDERS OPEN SOON",
   // LIFTED from actions/subscribe's failure map, already shipped in P1.

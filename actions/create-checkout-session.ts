@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { dials } from "@/config/dials";
 import { resolveOrderDraft, type ProductRow } from "@/lib/checkout/order-draft";
-import { isAtOrderCapacity } from "@/lib/order-capacity.server";
+import { isOrderingClosed } from "@/lib/order-capacity.server";
 import { getSiteMode } from "@/lib/site-mode.server";
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -82,7 +82,7 @@ export async function createCheckoutSession(
 
   // Same reasoning as the mode gate: the pages close at capacity, but the
   // action is reachable directly.
-  if (await isAtOrderCapacity()) {
+  if (await isOrderingClosed()) {
     return { status: "error", reason: "at-capacity" };
   }
 

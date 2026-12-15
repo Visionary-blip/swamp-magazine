@@ -42,7 +42,7 @@ export const shippingReturnsCopy: { email: string; sections: PolicySection[] } =
           "Pickup: we email you when your order is ready.",
           "Shipping: tracking comes by email once it goes out.",
           "Check your address. If a package comes back because of it, we re-send at your cost.",
-          "Stock is limited. If a size sells out while you pay, you are refunded in full.",
+          "Every piece is made to order. If we cannot make yours, you are refunded in full.",
         ],
       },
       {

@@ -16,7 +16,7 @@ const errorLines: Record<Reason, string> = {
   "invalid-input": "CHECK YOUR NAME AND EMAIL",
   "not-found": "CAN'T FIND THAT ONE ANYMORE",
   "sold-out": "THAT SIZE IS GONE. PICK ANOTHER",
-  "at-capacity": "WE'VE REACHED ORDER CAPACITY FOR RIGHT NOW",
+  "at-capacity": "ORDERS ARE CLOSED FOR RIGHT NOW",
   "server-error": "SOMETHING BROKE. TRY AGAIN",
 };
 

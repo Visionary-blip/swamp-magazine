@@ -132,8 +132,14 @@ export const dials = {
   oversellPolicy: "refund_and_apologize" as const,
 
   /**
-   * Paid orders after which the storefront closes itself and shows "order
-   * capacity reached". The founder can only fulfil so many by hand per drop.
+   * How long an ordering window stays open, from the drop time. Pieces are made
+   * to order, so the window is the batch. It closes early at `orderCapacity`.
+   */
+  orderWindowDays: 7,
+
+  /**
+   * Paid orders in one window after which the storefront closes itself. The
+   * founder can only fulfil so many by hand per drop.
    * Counts orders (not garments) in paid / fulfilled / picked_up; refunded and
    * canceled ones free their slot. Checked when a session is created, so a few
    * buyers already mid-payment at the 20th can still land a 21st -- acceptable

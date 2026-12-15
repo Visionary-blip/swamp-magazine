@@ -67,6 +67,9 @@ export type SiteModeWrite = { disarmedDropAt: boolean };
  * sits in -- so a mode-only write is read straight back as `live` on the next
  * request and the founder's toggle looks broken.
  *
+ * Going live stamps `drop_at` with now: that starts the week-long order window
+ * and its order count (see lib/order-window.ts).
+ *
  * A countdown still in the future is left alone. It is not holding the site
  * open, and closing the shop until Friday's drop is a real thing to want; a
  * blanket clear would quietly cancel Friday.
@@ -79,9 +82,12 @@ export async function writeSiteMode(
 
   // Annotated so the two branches agree on one patch shape rather than
   // inferring `drop_at?: undefined` on the way past.
-  const patch: Record<string, string | null> = disarmDropAt
-    ? { mode, drop_at: null }
-    : { mode };
+  const patch: Record<string, string | null> =
+    mode === "live"
+      ? { mode, drop_at: new Date().toISOString() }
+      : disarmDropAt
+        ? { mode, drop_at: null }
+        : { mode };
 
   return (await writeSettings(patch)) ? { disarmedDropAt: disarmDropAt } : null;
 }

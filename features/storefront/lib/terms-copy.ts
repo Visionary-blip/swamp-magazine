@@ -24,7 +24,9 @@ export const termsCopy: {
       heading: "Orders and payment",
       bullets: [
         "Prices are in US dollars. Payment is taken when you place your order.",
-        "Stock is limited. We may cancel and refund an order if an item sells out or if there is an error in its price or description.",
+        "Every piece is made to order.",
+        `Ordering opens for ${dials.orderWindowDays} days at a time. It closes at the end of those ${dials.orderWindowDays} days or after ${dials.orderCapacity} orders, whichever comes first.`,
+        "We may cancel and refund an order if we cannot make it or if there is an error in its price or description.",
         "Pieces are printed by hand, so each one may differ slightly from its photos.",
       ],
     },
