@@ -1,11 +1,11 @@
 // The lines under a product's model sizing in its SPECS panel: what it is made
 // of, then how it was printed. The wording is the founder's.
-const HANDPRINTED = "Handprinted by one guy in a bed room";
+const HANDPRINTED = "Handprinted by one guy in a bedroom";
 
 // The cloth, by slug. Anything not listed is a cotton shirt. A product listed as
 // null has no fabric line (the founder has not given one), only the printing.
 const FABRIC: Record<string, string | null> = {
-  "fc-hoodie": "80/20% Cotton/Polyester blend for structure",
+  "fc-hoodie": "80/20 Cotton/Polyester blend for structure",
   "croc-crop": "50/50 Cotton/Polyester blend for stretch",
   "star-shorts": null,
 };

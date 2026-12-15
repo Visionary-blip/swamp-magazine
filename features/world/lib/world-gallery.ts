@@ -21,13 +21,13 @@ export const worldGallery: readonly WorldGallerySection[] = [
   {
     heading: "DREGS S/S 24",
     // The founder's words.
-    note: "“Dregs”, defined as a residue found at the bottom of a body of water or the least desirable aspect of something, is Swamp’s ongoing loungewear collection. Each piece is thrifted and hand-printed. I additionally encourage customers to bring in their own pieces for print. This has helped build a small community rooted in sustainability and creativity.",
+    note: "“Dregs,” defined as a residue found at the bottom of a body of water or the least desirable aspect of something, is Swamp’s ongoing loungewear collection. Each piece is thrifted and hand-printed. I additionally encourage customers to bring in their own pieces for print. This has helped build a small community rooted in sustainability and creativity.",
     images: shots(1, 10),
   },
   // The pink-and-maroon shirt shoot, then the stoop and couch shoot.
   {
     heading: "STANDARD ISSUE S/S 25",
-    note: "Standard Issue: Swamp’s second official collection. While I was studying abroad, all designs were relayed to Jason Bourne. All pieces were printed by Jason. All Pictures were taken By Jason and Jonathan",
+    note: "Standard Issue: Swamp’s second official collection. While I was studying abroad, all designs were relayed to Jason Bourne. All pieces were printed by Jason. All pictures were taken by Jason and Jonathan.",
     images: shots(11, 27),
   },
 ];

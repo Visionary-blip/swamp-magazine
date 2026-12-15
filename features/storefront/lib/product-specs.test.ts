@@ -6,7 +6,7 @@ describe("getProductSpecs", () => {
   it("says 100% cotton for a shirt", () => {
     expect(getProductSpecs("dog-tee")).toEqual([
       "100% Cotton",
-      "Handprinted by one guy in a bed room",
+      "Handprinted by one guy in a bedroom",
     ]);
   });
 
@@ -31,13 +31,13 @@ describe("getProductSpecs", () => {
 
   it("gives the hoodie its structured blend", () => {
     expect(getProductSpecs("fc-hoodie")[0]).toBe(
-      "80/20% Cotton/Polyester blend for structure",
+      "80/20 Cotton/Polyester blend for structure",
     );
   });
 
   it("keeps the printing line on a product with no fabric line", () => {
     expect(getProductSpecs("star-shorts")).toEqual([
-      "Handprinted by one guy in a bed room",
+      "Handprinted by one guy in a bedroom",
     ]);
   });
 });

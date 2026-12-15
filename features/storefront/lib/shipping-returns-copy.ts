@@ -17,7 +17,7 @@ export type PolicySection = {
 // INVENTED wording, drafted for the founder (docs/drafts/shipping-and-returns-policy.md)
 // from how the shop is built: free campus pickup, the flat shipping dial, refund
 // on oversell. The founder confirmed the terms: 14-day returns, buyer pays return
-// shipping, pickup at Sadler Terrace, US-only for now, no
+// shipping, pickup at Sadler Terrace, continental United States only for now, no
 // exchanges for now. The refund time (5-10 days) and the 7-day damaged-item window
 // are still my defaults. Not legal advice.
 //
@@ -33,7 +33,7 @@ export const shippingReturnsCopy: { email: string; sections: PolicySection[] } =
           { value: "FREE", label: "Campus pickup, Sadler Terrace" },
           {
             value: formatUsd(dials.shippingFlatRateCents),
-            label: "Flat shipping, US only",
+            label: "Flat shipping, continental United States only",
           },
         ],
         bullets: [
@@ -53,7 +53,7 @@ export const shippingReturnsCopy: { email: string; sections: PolicySection[] } =
         ],
         bullets: [
           "Unworn, unwashed, tags on.",
-          "Email us first and we will say where to send it.",
+          "Email us first, and we will say where to send it.",
           "You pay return shipping. The original shipping is not refunded.",
           "Pickup orders can be returned in person.",
           "No exchanges right now.",
@@ -64,13 +64,13 @@ export const shippingReturnsCopy: { email: string; sections: PolicySection[] } =
         heading: "Wrong or damaged",
         facts: [{ value: "7 DAYS", label: "To tell us" }],
         bullets: [
-          "Email a photo. We replace it or refund you, and cover the shipping.",
+          "Email a photo. We will replace it or refund you and cover the shipping.",
         ],
       },
       {
         heading: "Cancel",
         bullets: [
-          "Email us before it ships and we will cancel and refund you.",
+          "Email us before it ships, and we will cancel and refund you.",
         ],
       },
     ],
