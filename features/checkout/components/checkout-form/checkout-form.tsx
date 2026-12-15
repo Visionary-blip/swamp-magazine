@@ -48,7 +48,6 @@ import { markExModelUsed, useExModelUsed } from "../../lib/ex-model-used";
 import { useSetDesignView } from "../pair-view/pair-view";
 import { scrollIntoViewOnMount } from "../../lib/scroll";
 import { stripePromise } from "../../lib/stripe-client";
-import { WaitlistSignup } from "../waitlist-signup/waitlist-signup";
 
 /** Structurally the storefront's `ProductVariant`, declared here so the order
  * form doesn't depend on the catalog lane's file. */
@@ -409,43 +408,47 @@ export function CheckoutForm({
       className="flex flex-col items-center gap-3 text-center max-md:-mx-5 max-md:gap-0"
     >
       <h1 className="brat text-brand-red max-md:mb-4">{name}</h1>
-      {/* A waitlist garment reads: title, spots, then the waitlist button. */}
       {waitlist ? (
-        <>
-          <div className="flex flex-col items-center gap-2 font-display leading-none tracking-[0.05em] text-brand-red uppercase max-md:pb-3">
-            <p className="text-lg md:text-xl">
-              {orderCopy.waitlistSlots(waitlist.slots)}
-            </p>
+        // Title, circles and count are evenly spaced, with the arrow under them.
+        // The hidden copy of the arrow and size row holds the height those take
+        // on other pages, so the title and shirt sit where theirs do.
+        <div className="relative flex flex-col items-center max-md:w-full md:gap-3">
+          <div aria-hidden className="size-8" />
+          <div
+            aria-hidden
+            className="brat invisible max-md:border-y max-md:border-transparent"
+          >
+            <span className="block py-2 max-md:flex max-md:min-h-16 max-md:items-center">
+              M
+            </span>
+          </div>
+          <div className="absolute inset-0 flex flex-col items-center gap-4 text-brand-red md:gap-3">
             <div aria-hidden className="flex gap-3">
               {Array.from({ length: waitlist.slots }, (_, index) => (
                 <span
                   key={index}
                   className={cn(
-                    "size-5 rounded-full border-2 border-brand-red",
+                    "size-4 rounded-full border-2 border-brand-red",
                     index < waitlist.slots - waitlist.spotsLeft &&
                       "bg-brand-red",
                   )}
                 />
               ))}
             </div>
-            <p className="text-sm">
+            <p className="font-display text-[clamp(1rem,4.8vw,1.375rem)] leading-none tracking-[0.05em] whitespace-nowrap">
               {orderCopy.waitlistCount(
                 waitlist.slots - waitlist.spotsLeft,
                 waitlist.slots,
               )}
             </p>
+            <div className="mt-auto">{scrollCue}</div>
           </div>
-          {waitlistFull ? (
-            <WaitlistSignup
-              slug={slug}
-              name={name}
-              priceCents={priceCents}
-              sizes={plainSizes.map((option) => option.size)}
-            />
-          ) : null}
-        </>
-      ) : null}
-      {scrollCue}
+        </div>
+      ) : (
+        // A garment with no photographs keeps the arrow's space, so its title
+        // does not drop below everyone else's.
+        (scrollCue ?? <div aria-hidden className="size-8" />)
+      )}
 
       {/* How many: one shirt, or two (the two-pack price). */}
       {designs.length > 0 ? (
@@ -655,9 +658,7 @@ export function CheckoutForm({
       ) : null}
       {/* On a garment with designs, the design comes first and the sizes only
           show once it is chosen. */}
-      {!waitlistFull &&
-      mode !== "BOTH" &&
-      (designs.length === 0 || design) ? (
+      {!waitlistFull && mode !== "BOTH" && (designs.length === 0 || design) ? (
         <fieldset disabled={isPending} className="max-md:w-full">
           <legend className="sr-only">{orderCopy.size}</legend>
           <div className="brat flex flex-wrap justify-center gap-x-6 max-md:flex-nowrap max-md:gap-x-0 max-md:divide-x max-md:divide-brand-red/40 max-md:border-y max-md:border-brand-red/40 max-md:bg-ink/55">

@@ -101,10 +101,9 @@ export const orderCopy = {
   pickSize: "PICK A SIZE",
   /** The founder's words, for a waitlist garment. */
   waitlist: "WAITLIST",
-  waitlistSlots: (slots: number) => `${slots} SLOTS PER WEBSITE OPENING`,
-  /** The founder's form of the tally ("2/2 filled"). */
+  /** The founder's words, under the circles. */
   waitlistCount: (filled: number, slots: number) =>
-    `${filled}/${slots} FILLED`,
+    `${filled}/${slots} WAITLIST SLOTS FILLED FOR THIS DROP`,
   /** INVENTED -- the signup under a full waitlist. */
   waitlistJoin: "JOIN WAITLIST",
   waitlistDone: "YOU'RE ON THE WAITLIST",

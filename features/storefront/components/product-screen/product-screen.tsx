@@ -101,7 +101,9 @@ export function ProductScreen({
                 mockup shorthand -- `products.model_credits` is the source. */}
               {product.modelCredits ? (
                 <div className="flex w-fit flex-col">
-                  <ul className="brat flex flex-col items-end gap-1.5 text-right text-brand-red">
+                  {/* Always two lines tall: the shirt is centred in what is left
+                    below, so a single credit would otherwise lift it. */}
+                  <ul className="brat flex min-h-[calc(1.84em+0.375rem)] flex-col items-end gap-1.5 text-right text-brand-red">
                     {parseModelCredits(product.modelCredits).map((credit) => (
                       <li key={credit.text}>
                         {credit.href ? (
