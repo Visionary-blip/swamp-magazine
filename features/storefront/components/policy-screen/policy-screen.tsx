@@ -2,18 +2,20 @@ import type { PolicySection } from "../../lib/shipping-returns-copy";
 import { MastheadLink } from "../masthead-link/masthead-link";
 import { SiteFooter } from "../site-footer/site-footer";
 
-// A page of plain written terms (shipping & returns; terms and privacy can use it
-// when they are written): the masthead, a title, then headed sections in a
+// A page of plain written terms (shipping & returns, privacy, terms): the masthead, a title, then headed sections in a
 // narrow column of cream type on ink.
 export function PolicyScreen({
   title,
   sections,
   email,
+  updated,
 }: {
   title: string;
   sections: PolicySection[];
   /** Where questions go; shown at the foot as a mail link. */
   email: string;
+  /** The date the wording last changed, shown under the title. */
+  updated?: string;
 }) {
   return (
     <main className="flex min-h-dvh flex-col bg-ink">
@@ -22,9 +24,16 @@ export function PolicyScreen({
       </header>
 
       <article className="mx-auto w-full max-w-2xl grow px-5 pt-8 pb-24 md:pt-16">
-        <h1 className="mb-12 text-center font-display text-[11vw] leading-none tracking-[0.03em] text-cream uppercase sm:text-[56px]">
-          {title}
-        </h1>
+        <header className="mb-12 text-center">
+          <h1 className="font-display text-[11vw] leading-none tracking-[0.03em] text-cream uppercase sm:text-[56px]">
+            {title}
+          </h1>
+          {updated ? (
+            <p className="mt-3 font-body text-sm tracking-[0.08em] text-cream/50 uppercase">
+              Last updated {updated}
+            </p>
+          ) : null}
+        </header>
 
         {sections.map((section) => (
           <section key={section.heading} className="mb-10">
