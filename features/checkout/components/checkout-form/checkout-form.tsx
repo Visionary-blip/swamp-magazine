@@ -185,6 +185,7 @@ export function CheckoutForm({
           ? withDesign(pickedSize, design)
           : null;
   const deliveryChosen = cart.items.length > 0 || deliveryPicked;
+  const waitlistFull = waitlist !== undefined && waitlist.spotsLeft === 0;
   const allGone =
     plainSizes.length === 0 || plainSizes.every((option) => option.soldOut);
 
@@ -408,6 +409,42 @@ export function CheckoutForm({
       className="flex flex-col items-center gap-3 text-center max-md:-mx-5 max-md:gap-0"
     >
       <h1 className="brat text-brand-red max-md:mb-4">{name}</h1>
+      {/* A waitlist garment reads: title, spots, then the waitlist button. */}
+      {waitlist ? (
+        <>
+          <div className="flex flex-col items-center gap-2 font-display leading-none tracking-[0.05em] text-brand-red uppercase max-md:pb-3">
+            <p className="text-lg md:text-xl">
+              {orderCopy.waitlistSlots(waitlist.slots)}
+            </p>
+            <div aria-hidden className="flex gap-3">
+              {Array.from({ length: waitlist.slots }, (_, index) => (
+                <span
+                  key={index}
+                  className={cn(
+                    "size-5 rounded-full border-2 border-brand-red",
+                    index < waitlist.slots - waitlist.spotsLeft &&
+                      "bg-brand-red",
+                  )}
+                />
+              ))}
+            </div>
+            <p className="text-sm">
+              {orderCopy.waitlistCount(
+                waitlist.slots - waitlist.spotsLeft,
+                waitlist.slots,
+              )}
+            </p>
+          </div>
+          {waitlistFull ? (
+            <WaitlistSignup
+              slug={slug}
+              name={name}
+              priceCents={priceCents}
+              sizes={plainSizes.map((option) => option.size)}
+            />
+          ) : null}
+        </>
+      ) : null}
       {scrollCue}
 
       {/* How many: one shirt, or two (the two-pack price). */}
@@ -618,7 +655,9 @@ export function CheckoutForm({
       ) : null}
       {/* On a garment with designs, the design comes first and the sizes only
           show once it is chosen. */}
-      {mode !== "BOTH" && (designs.length === 0 || design) ? (
+      {!waitlistFull &&
+      mode !== "BOTH" &&
+      (designs.length === 0 || design) ? (
         <fieldset disabled={isPending} className="max-md:w-full">
           <legend className="sr-only">{orderCopy.size}</legend>
           <div className="brat flex flex-wrap justify-center gap-x-6 max-md:flex-nowrap max-md:gap-x-0 max-md:divide-x max-md:divide-brand-red/40 max-md:border-y max-md:border-brand-red/40 max-md:bg-ink/55">
@@ -682,15 +721,6 @@ export function CheckoutForm({
       >
         WHY NOT?
       </p>
-
-      {waitlist ? (
-        <div className="brat flex flex-col items-center gap-2 text-brand-red max-md:px-5 max-md:py-2">
-          <p>
-            {orderCopy.waitlist} · {formatUsd(priceCents)}
-          </p>
-          <p className="text-[0.6em]">{orderCopy.waitlistSlots(waitlist.slots)}</p>
-        </div>
-      ) : null}
 
       {size === BOTCHED_SIZE ? (
         <>
@@ -767,16 +797,7 @@ export function CheckoutForm({
         </p>
       ) : null}
 
-      {waitlist && waitlist.spotsLeft === 0 ? (
-        <>
-          <p className="brat text-brand-red max-md:px-5">
-            {orderCopy.waitlistFull}
-          </p>
-          <WaitlistSignup slug={slug} />
-        </>
-      ) : null}
-
-      {waitlist && waitlist.spotsLeft === 0 ? null : allGone ? (
+      {waitlistFull ? null : allGone ? (
         <p className="brat text-brand-red max-md:px-5 max-md:py-3">
           {orderCopy.soldOut}
         </p>

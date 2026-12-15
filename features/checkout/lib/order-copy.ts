@@ -102,10 +102,11 @@ export const orderCopy = {
   /** The founder's words, for a waitlist garment. */
   waitlist: "WAITLIST",
   waitlistSlots: (slots: number) => `${slots} SLOTS PER WEBSITE OPENING`,
-  /** INVENTED -- every spot in this opening is taken. */
-  waitlistFull: "BOTH SPOTS ARE FILLED",
+  /** The founder's form of the tally ("2/2 filled"). */
+  waitlistCount: (filled: number, slots: number) =>
+    `${filled}/${slots} FILLED`,
   /** INVENTED -- the signup under a full waitlist. */
-  waitlistJoin: "JOIN THE WAITLIST",
+  waitlistJoin: "JOIN WAITLIST",
   waitlistDone: "YOU'RE ON THE WAITLIST",
   waitlistDisclosure: "WE'LL ONLY EMAIL YOU ABOUT THIS PIECE.",
   /** INVENTED -- when every size is gone. */

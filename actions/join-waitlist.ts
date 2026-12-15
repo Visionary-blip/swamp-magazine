@@ -1,10 +1,12 @@
 "use server";
 
+import { z } from "zod";
+
 import { subscribeSchema } from "@/features/coming-soon/lib/subscribe-schema";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getWaitlistRule } from "@/lib/waitlist";
 
-const DUPLICATE_KEY_VIOLATION = "23505";
+const sizeSchema = z.enum(["XS", "S", "M", "L", "XL"]);
 
 export type JoinWaitlistResult =
   | { status: "success" }
@@ -13,19 +15,26 @@ export type JoinWaitlistResult =
 export async function joinWaitlist(
   slug: string,
   email: string,
+  size: string,
 ): Promise<JoinWaitlistResult> {
   const parsed = subscribeSchema.shape.email.safeParse(email);
   if (!parsed.success) return { status: "error", reason: "invalid-email" };
-  // The slug crosses the network too: only real waitlist garments get rows.
-  if (!getWaitlistRule(slug)) {
+  // The slug and size cross the network too: only real waitlist garments, in
+  // a real size, get rows.
+  const parsedSize = sizeSchema.safeParse(size);
+  if (!getWaitlistRule(slug) || !parsedSize.success) {
     return { status: "error", reason: "server-error" };
   }
 
   try {
+    // Signing up again keeps one place in line and takes the newer size.
     const { error } = await createAdminClient()
       .from("waitlist_signups")
-      .insert({ product_slug: slug, email: parsed.data });
-    if (error && error.code !== DUPLICATE_KEY_VIOLATION) {
+      .upsert(
+        { product_slug: slug, email: parsed.data, size: parsedSize.data },
+        { onConflict: "product_slug,email" },
+      );
+    if (error) {
       console.error("[WAITLIST_SIGNUP]", error.code, error.message);
       return { status: "error", reason: "server-error" };
     }
