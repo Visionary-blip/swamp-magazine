@@ -99,6 +99,11 @@ export const orderCopy = {
   size: "SIZE",
   /** INVENTED -- the nudge the static mockups had no need for. */
   pickSize: "PICK A SIZE",
+  /** The founder's words, for a waitlist garment. */
+  waitlist: "WAITLIST",
+  waitlistSlots: (slots: number) => `${slots} SLOTS PER WEBSITE OPENING`,
+  /** INVENTED -- every spot in this opening is taken. */
+  waitlistFull: "BOTH SPOTS ARE FILLED",
   /** INVENTED -- when every size is gone. */
   soldOut: "SOLD OUT",
   /** INVENTED -- delivery choice (D2 pickup/ship) is absent from the mockups. */

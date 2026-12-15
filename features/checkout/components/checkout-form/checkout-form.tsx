@@ -62,6 +62,8 @@ export type CheckoutFormProps = {
   cutout: { url: string; alt: string } | null;
   /** Drawn between the title and the size bars (the page's "more below" arrow). */
   scrollCue?: ReactNode;
+  /** Set on a waitlist garment: how many spots each opening has, and are left. */
+  waitlist?: { slots: number; spotsLeft: number };
 };
 
 // The poster's bottom block (the founder's order mockups): red Anton set
@@ -78,6 +80,7 @@ export function CheckoutForm({
   variants,
   cutout,
   scrollCue,
+  waitlist,
 }: CheckoutFormProps) {
   const router = useRouter();
   const overlay = useProductOverlay();
@@ -679,6 +682,15 @@ export function CheckoutForm({
         WHY NOT?
       </p>
 
+      {waitlist ? (
+        <div className="brat flex flex-col items-center gap-2 text-brand-red max-md:px-5 max-md:py-2">
+          <p>
+            {orderCopy.waitlist} · {formatUsd(priceCents)}
+          </p>
+          <p className="text-[0.6em]">{orderCopy.waitlistSlots(waitlist.slots)}</p>
+        </div>
+      ) : null}
+
       {size === BOTCHED_SIZE ? (
         <>
           {/* Once the height is in, it stays on show and reopens the pop-up. */}
@@ -756,7 +768,7 @@ export function CheckoutForm({
 
       {allGone ? (
         <p className="brat text-brand-red max-md:px-5 max-md:py-3">
-          {orderCopy.soldOut}
+          {waitlist ? orderCopy.waitlistFull : orderCopy.soldOut}
         </p>
       ) : selected && deliveryChosen ? (
         <>

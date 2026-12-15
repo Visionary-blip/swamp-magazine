@@ -132,6 +132,18 @@ export const dials = {
   oversellPolicy: "refund_and_apologize" as const,
 
   /**
+   * Garments sold as a waitlist: `slots` per website opening. Openings that
+   * started before `filledForOpeningsBefore` are already full -- the founder
+   * filled both Triple Croc spots himself (2026-12-14).
+   */
+  waitlists: {
+    "triple-croc-tee": {
+      slots: 2,
+      filledForOpeningsBefore: "2026-12-22T00:00:00-05:00",
+    },
+  },
+
+  /**
    * How long an ordering window stays open, from the drop time. Pieces are made
    * to order, so the window is the batch. It closes early at `orderCapacity`.
    */

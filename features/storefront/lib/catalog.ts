@@ -1,6 +1,8 @@
 import { dials } from "@/config/dials";
 import { CODE_ADD_ONS } from "@/lib/checkout/code-add-ons";
 import { createClient } from "@/lib/supabase/server";
+import type { Waitlist } from "@/lib/waitlist";
+import { getWaitlist } from "@/lib/waitlist.server";
 
 // Storefront data layer. Reads go through the anon server client, so RLS is
 // the source of truth for what's visible (active products only). All lookups
@@ -19,6 +21,8 @@ export type CatalogProduct = {
   cutout: SlotImage | null;
   background: SlotImage | null;
   variants: ProductVariant[];
+  /** Set on a waitlist garment; absent on everything else. */
+  waitlist?: Waitlist;
 };
 
 /** A small extra sold only alongside a garment (see the add_ons migration):
@@ -87,9 +91,11 @@ export async function getCatalog(): Promise<CatalogProduct[]> {
       console.error("[CATALOG]", products.error.code, products.error.message);
       return [];
     }
-    return products.rows
-      .filter((row) => !row.is_add_on)
-      .map((row) => toCatalogProduct(row, slots));
+    return await Promise.all(
+      products.rows
+        .filter((row) => !row.is_add_on)
+        .map((row) => withWaitlist(toCatalogProduct(row, slots))),
+    );
   } catch (error) {
     console.error("[CATALOG]", error);
     return [];
@@ -170,7 +176,9 @@ export async function getProduct(slug: string): Promise<ProductDetail | null> {
     if (!product.data) return null;
     // An add-on has no page of its own: it is only ever sold from the cart.
     if ((product.data as ProductRow).is_add_on) return null;
-    return toCatalogProduct(product.data as ProductRow, slots);
+    return await withWaitlist(
+      toCatalogProduct(product.data as ProductRow, slots),
+    );
   } catch (error) {
     console.error("[PRODUCT]", error);
     return null;
@@ -257,6 +265,20 @@ async function getSlotMap(
     map.set(row.slot_key, { url: publicUrl.publicUrl, alt: row.alt ?? "" });
   }
   return map;
+}
+
+// A full waitlist reads as every size gone, so no surface can offer to sell it.
+async function withWaitlist(product: CatalogProduct): Promise<CatalogProduct> {
+  const waitlist = await getWaitlist(product.slug);
+  if (!waitlist) return product;
+  return {
+    ...product,
+    waitlist,
+    variants:
+      waitlist.spotsLeft > 0
+        ? product.variants
+        : product.variants.map((variant) => ({ ...variant, soldOut: true })),
+  };
 }
 
 function toCatalogProduct(

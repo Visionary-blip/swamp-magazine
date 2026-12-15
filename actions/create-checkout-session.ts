@@ -7,6 +7,7 @@ import { dials } from "@/config/dials";
 import { resolveOrderDraft, type ProductRow } from "@/lib/checkout/order-draft";
 import { isOrderingClosed } from "@/lib/order-capacity.server";
 import { getSiteMode } from "@/lib/site-mode.server";
+import { getWaitlist } from "@/lib/waitlist.server";
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -126,6 +127,21 @@ export async function createCheckoutSession(
       return drafted;
     }
     const { draft } = drafted;
+
+    // A waitlist garment has a few spots per opening, across all its sizes.
+    for (const slug of slugs) {
+      const waitlist = await getWaitlist(slug);
+      if (!waitlist) continue;
+      const wanted = items.filter((item) => item.slug === slug);
+      const quantity = wanted.reduce((sum, item) => sum + item.quantity, 0);
+      if (quantity > waitlist.spotsLeft) {
+        return {
+          status: "error",
+          reason: "sold-out",
+          item: { slug, size: wanted[0].size },
+        };
+      }
+    }
 
     // The order row is written before the Stripe session so a crash in between
     // leaves an abandoned pending order (harmless, sweepable) rather than a

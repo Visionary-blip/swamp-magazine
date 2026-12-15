@@ -172,10 +172,14 @@ export function CatalogIndex({ products }: { products: CatalogProduct[] }) {
                         <span className="font-display text-lg text-cream/70 transition-opacity duration-300 max-md:group-data-[view=grid]/landing:text-xs md:text-xl md:group-data-[piled=true]/issue:opacity-0 max-md:group-data-[spread=false]/landing:group-data-[view=grid]/landing:opacity-0">
                           {/* Every size gone reads as the price's replacement, not a
                               price on something that cannot be bought. */}
-                          {product.variants.length > 0 &&
-                          product.variants.every((variant) => variant.soldOut)
-                            ? "Out of stock"
-                            : formatUsd(product.priceCents)}
+                          {product.waitlist
+                            ? `${formatUsd(product.priceCents)} · Waitlist`
+                            : product.variants.length > 0 &&
+                                product.variants.every(
+                                  (variant) => variant.soldOut,
+                                )
+                              ? "Out of stock"
+                              : formatUsd(product.priceCents)}
                         </span>
                       </HandoffLink>
                     </Reveal>

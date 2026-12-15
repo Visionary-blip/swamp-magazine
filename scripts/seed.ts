@@ -139,12 +139,12 @@ const CATALOG: SeedProduct[] = [
   // The Triple Croc Tee, added 2026-11-14 with a dark bluish-grey stand-in for the
   // cutout until the real product shot exists (swap it in the admin). Treated like
   // any other tee: the lurker tee's sizes, the first issue's row, Botched on
-  // offer. The $35 price is the founder's; the stock is a placeholder. Asher
+  // offer. The $30 price is the founder's; the stock is a placeholder. Asher
   // models it (credited 2026-12-06).
   {
     slug: "triple-croc-tee",
     name: "Triple Croc",
-    priceCents: 3500,
+    priceCents: 3000,
     sizes: ["XS", "S", "M", "L", "XL"],
     modelCredits: "ASHER",
     cutoutFile: "swamp-images/TRIPLE CROC TEE GRID.webp",

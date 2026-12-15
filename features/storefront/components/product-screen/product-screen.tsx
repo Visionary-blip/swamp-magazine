@@ -178,6 +178,7 @@ export function ProductScreen({
             name={product.name}
             priceCents={product.priceCents}
             variants={product.variants}
+            waitlist={product.waitlist}
             cutout={product.cutout}
             // A small arrow to the photographs below, between the title and the
             // size bars (a tap steps the phone feed).
