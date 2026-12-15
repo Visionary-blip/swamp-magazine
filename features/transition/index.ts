@@ -13,3 +13,4 @@ export {
   FEED_STEP_EVENT,
   PHONE,
 } from "./lib/feed-pager-core";
+export { setPageSlide } from "./lib/page-slide";

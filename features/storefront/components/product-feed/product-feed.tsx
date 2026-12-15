@@ -7,6 +7,7 @@ import {
   createFeedPager,
   OPEN_PRODUCT_EVENT,
   PHONE,
+  setPageSlide,
   useProductOverlay,
 } from "@/features/transition";
 
@@ -18,8 +19,10 @@ export const PRODUCT_STEP_EVENT = "swamp:product-step";
 
 // The same easing as the rows' vertical paging (see createFeedPager).
 const EASE_CURVE = "cubic-bezier(0.22, 0.8, 0.3, 1)";
-const SLIDE_OUT = `transform 300ms ${EASE_CURVE}`;
-const SLIDE_IN_MS = 380;
+const SLIDE_BACK = `transform 300ms ${EASE_CURVE}`;
+const SLIDE_MS = 380;
+// How long the old page waits for the next one before giving up on it.
+const ARRIVAL_TIMEOUT_MS = 8000;
 // A swipe that travels this far turns the page; a shorter one settles back.
 const COMMIT_PX = 56;
 // How far the page follows a finger that is pulling past the first or last
@@ -34,10 +37,40 @@ const TRACKPAD_QUIET_MS = 200;
 // is still coasting when the next page mounts, and must not turn that one too.
 const trackpad = { at: 0, across: 0, spent: false };
 
-// Which way the page now arriving slides in from (1: from the right, as the
-// next product does), set by the page that is leaving. Module state, because
-// the page that picks it up is a different component instance.
-let arrival: 1 | -1 | null = null;
+// The page being left, held on screen as a copy until the next one is ready, so
+// the two can slide together with no bare background between them. Module state,
+// because the page that picks it up is a different component instance.
+type Departure = {
+  copy: HTMLElement;
+  // 1: the next product, arriving from the right.
+  direction: 1 | -1;
+  // Where a finger had already dragged the old page.
+  offset: number;
+  done: () => void;
+};
+let departure: Departure | null = null;
+
+// A still of the page, pinned where the page is now.
+function copyPage(page: HTMLElement, offset: number): HTMLElement {
+  const box = page.getBoundingClientRect();
+  const copy = page.cloneNode(true) as HTMLElement;
+  copy.inert = true;
+  copy.setAttribute("aria-hidden", "true");
+  Object.assign(copy.style, {
+    position: "fixed",
+    top: `${box.top}px`,
+    left: `${box.left - offset}px`,
+    width: `${box.width}px`,
+    height: `${box.height}px`,
+    margin: "0",
+    overflow: "hidden",
+    zIndex: "95",
+    transition: "none",
+    transform: `translate3d(${offset}px, 0, 0)`,
+  });
+  document.body.append(copy);
+  return copy;
+}
 
 // A product page, paged the way the landing grid is on a phone: the screen is
 // pinned to the window and its poster and photographs are stops a swipe moves
@@ -45,9 +78,9 @@ let arrival: 1 | -1 | null = null;
 // scrolling page.
 //
 // A swipe to the side steps to the neighbouring product, left for the next and
-// right for the previous. On a phone the page follows the finger, and on release
-// it eases off the screen while the next one eases in; wider screens do the same
-// for a tablet's finger or a trackpad, without the following. Inside the
+// right for the previous. On a phone the page follows the finger, and once the
+// next one is ready the two slide across together; wider screens do the same for
+// a tablet's finger or a trackpad, without the following. Inside the
 // landing's overlay the open page is swapped in place; on a page of its own it
 // is a navigation.
 export function ProductFeed({
@@ -70,31 +103,38 @@ export function ProductFeed({
   // A page already moving off the screen takes no further gesture.
   const leaving = useRef(false);
 
-  // The next product's page, ready before the swipe asks for it.
-  const nextSlug = neighbors.next?.slug;
-  const previousSlug = neighbors.previous?.slug;
-  useEffect(() => {
-    if (inOverlay) return;
-    if (nextSlug) router.prefetch(`/product/${nextSlug}`);
-    if (previousSlug) router.prefetch(`/product/${previousSlug}`);
-  }, [inOverlay, nextSlug, previousSlug, router]);
-
-  // Slides this page in from the side the last one left towards.
+  // Slides this page in beside the one that was left.
   useLayoutEffect(() => {
     const element = frame.current;
     if (!element) return;
 
     function slideIn() {
-      if (arrival === null || !element) return;
-      const from = arrival;
-      arrival = null;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (departure === null || !element) return;
+      const { copy, direction, offset, done } = departure;
+      departure = null;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        done();
+        return;
+      }
+      const width = copy.offsetWidth;
+      const timing = {
+        duration: SLIDE_MS,
+        easing: EASE_CURVE,
+        fill: "forwards" as const,
+      };
+      copy.animate(
+        [
+          { transform: `translate3d(${offset}px, 0, 0)` },
+          { transform: `translate3d(${-direction * width}px, 0, 0)` },
+        ],
+        timing,
+      ).onfinish = done;
       element.animate(
         [
-          { transform: `translate3d(${from * 100}%, 0, 0)` },
+          { transform: `translate3d(${offset + direction * width}px, 0, 0)` },
           { transform: "translate3d(0, 0, 0)" },
         ],
-        { duration: SLIDE_IN_MS, easing: EASE_CURVE },
+        { duration: SLIDE_MS, easing: EASE_CURVE },
       );
     }
 
@@ -123,7 +163,7 @@ export function ProductFeed({
     }
 
     function rest() {
-      page.style.transition = SLIDE_OUT;
+      page.style.transition = SLIDE_BACK;
       page.style.transform = "translate3d(0, 0, 0)";
       setTimeout(() => {
         page.style.transition = "";
@@ -131,44 +171,42 @@ export function ProductFeed({
       }, 320);
     }
 
-    // Carries the page off the screen, then brings up the neighbour.
-    function step(direction: 1 | -1) {
+    // Holds a copy of this page on screen and brings up the neighbour under it;
+    // whichever page arrives slides them both.
+    function step(direction: 1 | -1, offset = 0) {
       const target = neighbor(direction);
       if (!target || leaving.current) return;
       const { router: nav, inOverlay: overlaid } = latest.current;
       leaving.current = true;
-      const reduced = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
 
-      function go() {
-        if (!target) return;
-        arrival = direction;
-        // Not left standing if the page never arrives.
-        setTimeout(() => (arrival = null), 2000);
-        if (overlaid) {
-          window.dispatchEvent(
-            new CustomEvent(OPEN_PRODUCT_EVENT, { detail: target.slug }),
-          );
-        } else {
-          nav.push(`/product/${target.slug}`);
-        }
-        // Back in place for the next time this page is shown (it is hidden by
-        // now, or gone).
-        setTimeout(() => {
-          page.style.transition = "";
-          page.style.transform = "";
-          leaving.current = false;
-        }, 600);
+      const copy = copyPage(page, offset);
+      // Out of the way, so it does not show beside a dragged copy.
+      page.style.visibility = "hidden";
+      let finished = false;
+      function done() {
+        if (finished) return;
+        finished = true;
+        clearTimeout(giveUp);
+        setPageSlide(false);
+        copy.remove();
+        if (departure?.copy === copy) departure = null;
+        // Back in place for the next time this page is shown.
+        page.style.visibility = "";
+        page.style.transition = "";
+        page.style.transform = "";
+        leaving.current = false;
       }
+      const giveUp = setTimeout(done, ARRIVAL_TIMEOUT_MS);
+      departure = { copy, direction, offset, done };
+      setPageSlide(true);
 
-      if (reduced) {
-        go();
-        return;
+      if (overlaid) {
+        window.dispatchEvent(
+          new CustomEvent(OPEN_PRODUCT_EVENT, { detail: target.slug }),
+        );
+      } else {
+        nav.push(`/product/${target.slug}`);
       }
-      page.style.transition = SLIDE_OUT;
-      page.style.transform = `translate3d(${-direction * 100}%, 0, 0)`;
-      setTimeout(go, 280);
     }
 
     function visible() {
@@ -243,8 +281,11 @@ export function ProductFeed({
         release(dx) {
           if (leaving.current) return;
           const direction = dx < 0 ? 1 : -1;
-          if (Math.abs(dx) >= COMMIT_PX && neighbor(direction)) step(direction);
-          else rest();
+          if (Math.abs(dx) >= COMMIT_PX && neighbor(direction)) {
+            step(direction, dx);
+          } else {
+            rest();
+          }
         },
       },
     });
@@ -260,6 +301,7 @@ export function ProductFeed({
   return (
     <main
       ref={frame}
+      data-product-feed
       className="bg-ink max-md:fixed max-md:inset-0 max-md:overflow-hidden"
     >
       <div ref={track}>{children}</div>

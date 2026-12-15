@@ -252,3 +252,9 @@
 .animate-marquee {
   animation: marquee 24s linear infinite;
 }
+
+/* Pulling past the first or last product shows what is behind the page: keep it
+   the page's own dark, not the site's cream. */
+body:has([data-product-feed]) {
+  background-color: var(--ink);
+}

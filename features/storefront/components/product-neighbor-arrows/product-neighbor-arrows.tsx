@@ -44,6 +44,8 @@ function Arrow({
   return (
     <Link
       href={`/product/${neighbor.slug}`}
+      // The whole page, not just its shell, so a swipe or tap has no wait.
+      prefetch
       aria-label={`${previous ? "Previous" : "Next"} product: ${neighbor.name}`}
       title={neighbor.name}
       onClick={(event) => {

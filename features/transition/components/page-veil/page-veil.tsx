@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
 import { handoffPending } from "../../lib/image-handoff";
+import { pageSlidePending } from "../../lib/page-slide";
 
 // Every route change goes through a quick fade to dark brown: the page being
 // left dims to brown as a link is pressed, and the new page fades up out of it
@@ -69,6 +70,9 @@ export function PageVeil() {
   }, []);
 
   const covering = coveredOn === pathname;
+
+  // Two product pages are sliding past each other: nothing goes over them.
+  if (!covering && pageSlidePending()) return null;
 
   return (
     <div
