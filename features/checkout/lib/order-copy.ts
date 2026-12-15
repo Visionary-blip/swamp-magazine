@@ -65,6 +65,8 @@ export const orderCopy = {
   changePayment: "CHANGE PAYMENT METHOD",
   /** LIFTED -- the mockups' first field, verbatim. */
   name: "NAME",
+  /** INVENTED -- a shipping address outside the 48 states and DC. */
+  continentalOnly: "WE ONLY SHIP WITHIN THE CONTINENTAL UNITED STATES",
   /** INVENTED -- shown when SUBMIT is pressed with the name still blank. */
   nameMissing: "WE NEED A NAME FOR THE ORDER",
   /** INVENTED -- the mockups collect NAME/PHONE/ADDRESS but never an email;

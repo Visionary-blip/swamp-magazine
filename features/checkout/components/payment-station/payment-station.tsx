@@ -10,13 +10,20 @@ import type {
   StripeExpressCheckoutElementConfirmEvent,
   StripeExpressCheckoutElementReadyEvent,
 } from "@stripe/stripe-js";
-import { useState, useTransition, type FormEvent, type ReactNode } from "react";
+import {
+  useRef,
+  useState,
+  useTransition,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 
 import type { DeliveryMethod } from "@/actions/create-checkout-session";
 import { subscribeFromCheckout } from "@/actions/subscribe-from-checkout";
 
 import { OrderLedger, type LedgerLine } from "../order-ledger/order-ledger";
 import { formatUsd, orderCopy, paymentErrorLine } from "../../lib/order-copy";
+import { isOutsideContinentalUs } from "../../lib/shipping-region";
 import {
   buildCheckoutAppearance,
   checkoutFonts,
@@ -103,6 +110,8 @@ function PaymentFields({
   const [isPaying, setIsPaying] = useState(false);
   const [pulse, setPulse] = useState<"idle" | "done" | string>("idle");
   const [isSubscribing, startSubscribe] = useTransition();
+  // The state typed into the shipping fields, read only when SUBMIT is pressed.
+  const shippingState = useRef("");
 
   if (checkoutState.type === "loading") {
     return (
@@ -149,6 +158,13 @@ function PaymentFields({
       setErrorLine(orderCopy.nameMissing);
       return;
     }
+    if (
+      delivery === "shipping" &&
+      isOutsideContinentalUs(shippingState.current)
+    ) {
+      setErrorLine(orderCopy.continentalOnly);
+      return;
+    }
     setErrorLine(null);
     setIsPaying(true);
 
@@ -190,6 +206,18 @@ function PaymentFields({
   async function handleWalletConfirm(
     event: StripeExpressCheckoutElementConfirmEvent,
   ) {
+    // Failing the event closes the wallet sheet without charging.
+    if (
+      delivery === "shipping" &&
+      isOutsideContinentalUs(event.shippingAddress?.address.state)
+    ) {
+      event.paymentFailed({
+        reason: "invalid_shipping_address",
+        message: orderCopy.continentalOnly,
+      });
+      setErrorLine(orderCopy.continentalOnly);
+      return;
+    }
     setErrorLine(null);
     setIsPaying(true);
     // Nothing is passed here on purpose: the wallet sheet is the only place
@@ -315,7 +343,13 @@ function PaymentFields({
 
             <ContactDetailsElement />
 
-            {delivery === "shipping" ? <ShippingAddressElement /> : null}
+            {delivery === "shipping" ? (
+              <ShippingAddressElement
+                onChange={(event) => {
+                  shippingState.current = event.value.address.state;
+                }}
+              />
+            ) : null}
 
             <PaymentElement
               options={{
