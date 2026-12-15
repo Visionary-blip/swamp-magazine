@@ -17,7 +17,7 @@ export type PolicySection = {
 // INVENTED wording, drafted for the founder (docs/drafts/shipping-and-returns-policy.md)
 // from how the shop is built: free campus pickup, the flat shipping dial, refund
 // on oversell. The founder confirmed the terms: 14-day returns, buyer pays return
-// shipping, 3-5 day processing, pickup at Sadler Terrace, US-only for now, no
+// shipping, pickup at Sadler Terrace, US-only for now, no
 // exchanges for now. The refund time (5-10 days) and the 7-day damaged-item window
 // are still my defaults. Not legal advice.
 //
@@ -35,7 +35,6 @@ export const shippingReturnsCopy: { email: string; sections: PolicySection[] } =
             value: formatUsd(dials.shippingFlatRateCents),
             label: "Flat shipping, US only",
           },
-          { value: "3–5 DAYS", label: "To pack and ship" },
         ],
         bullets: [
           // The founder's wording, in place of a delivery-time figure.
