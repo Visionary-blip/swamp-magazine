@@ -27,6 +27,7 @@ describe("computeStats", () => {
     expect(stats.shippingBuyers).toBe(1);
     expect(stats.states).toEqual([
       { code: "CA", name: "California", buyers: 1 },
+      { code: "VA", name: "Virginia", buyers: 1 },
     ]);
   });
 

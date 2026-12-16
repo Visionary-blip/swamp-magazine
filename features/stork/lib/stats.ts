@@ -20,6 +20,9 @@ export type StatsOrder = {
   }[];
 };
 
+// Pickup is handed over in person, so a buyer with no address counts here.
+const PICKUP_STATE = "VA";
+
 // Smallest first; anything else (a one-size piece) follows.
 const SIZE_ORDER = ["XS", "S", "M", "L", "XL"];
 
@@ -31,7 +34,7 @@ export type Stats = {
   repeatBuyers: number;
   /** Pieces bought in each size, smallest size first. */
   sizes: { size: string; pieces: number }[];
-  /** Two-letter codes of the states something has shipped to, with buyers. */
+  /** The states buyers are in, pickup counting as Virginia. */
   states: { code: string; name: string; buyers: number }[];
   products: {
     name: string;
@@ -75,11 +78,9 @@ export function computeStats(orders: StatsOrder[]): Stats {
       .toLowerCase();
     if (buyers.has(who)) repeat.add(who);
     buyers.add(who);
-    if (order.shipped) {
-      shipping.add(who);
-      const code = stateCode(order.state);
-      if (code) byState.set(code, (byState.get(code) ?? new Set()).add(who));
-    }
+    if (order.shipped) shipping.add(who);
+    const code = order.shipped ? stateCode(order.state) : PICKUP_STATE;
+    if (code) byState.set(code, (byState.get(code) ?? new Set()).add(who));
     const counted = new Set<string>();
     for (const item of order.items) {
       // A designed garment's size text also names the design, and a pair line
