@@ -7,7 +7,7 @@ const order = (over: Partial<StatsOrder>): StatsOrder => ({
   name: "Elliot",
   shipped: true,
   state: "CA",
-  items: [{ name: "FC Tee", quantity: 1 }],
+  items: [{ name: "FC Tee", slug: null, size: "M", quantity: 1 }],
   ...over,
 });
 
@@ -25,13 +25,43 @@ describe("computeStats", () => {
     ]);
   });
 
+  it("counts repeat buyers and lists sizes smallest first", () => {
+    const stats = computeStats([
+      order({
+        items: [{ name: "FC Tee", slug: null, size: "L", quantity: 2 }],
+      }),
+      order({
+        items: [{ name: "Dog Tee", slug: null, size: "XS", quantity: 1 }],
+      }),
+      order({ email: "b@example.com", items: [] }),
+    ]);
+    expect(stats.repeatBuyers).toBe(1);
+    expect(stats.sizes).toEqual([
+      { size: "XS", pieces: 1 },
+      { size: "L", pieces: 2 },
+    ]);
+  });
+
+  it("counts each shirt of a Sleep Shirt pair in its own size", () => {
+    const item = {
+      name: "Sleep Shirt",
+      slug: "sleep-shirt",
+      size: "L / EX-MODEL + XL / SWEET DREAMS",
+      quantity: 2,
+    };
+    expect(computeStats([order({ items: [item] })]).sizes).toEqual([
+      { size: "L", pieces: 1 },
+      { size: "XL", pieces: 1 },
+    ]);
+  });
+
   it("ranks products by pieces, counting each order once", () => {
     const stats = computeStats([
       order({
         items: [
-          { name: "FC Tee", quantity: 1 },
-          { name: "FC Tee", quantity: 1 },
-          { name: "Dog Tee", quantity: 3 },
+          { name: "FC Tee", slug: null, size: "M", quantity: 1 },
+          { name: "FC Tee", slug: null, size: "M", quantity: 1 },
+          { name: "Dog Tee", slug: null, size: "M", quantity: 3 },
         ],
       }),
     ]);

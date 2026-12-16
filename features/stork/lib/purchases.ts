@@ -206,7 +206,14 @@ type StatsRow = {
   customer_email: string | null;
   shipping_address: unknown;
   stripe_checkout_session_id: string | null;
-  order_items: { product_name: string; quantity: number }[] | null;
+  order_items:
+    | {
+        product_name: string;
+        size: string;
+        quantity: number;
+        products: { slug: string } | null;
+      }[]
+    | null;
 };
 
 /** Over every sale, hidden and test orders left out. `null` means the read failed. */
@@ -215,7 +222,7 @@ export async function getStats(): Promise<Stats | null> {
     const { data, error } = await createAdminClient()
       .from("orders")
       .select(
-        "id, delivery_method, customer_name, customer_email, shipping_address, stripe_checkout_session_id, order_items(product_name, quantity)",
+        "id, delivery_method, customer_name, customer_email, shipping_address, stripe_checkout_session_id, order_items(product_name, size, quantity, products(slug))",
       )
       .in("status", PROFIT_STATUSES);
     if (error) {
@@ -237,6 +244,8 @@ export async function getStats(): Promise<Stats | null> {
           state: toState(row.shipping_address),
           items: (row.order_items ?? []).map((item) => ({
             name: item.product_name,
+            slug: item.products?.slug ?? null,
+            size: item.size,
             quantity: item.quantity,
           })),
         })),

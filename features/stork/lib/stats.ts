@@ -1,6 +1,8 @@
 // Who has bought, where it went and what sold, as Stork's stats page shows it.
 // Pure, so the counting is testable without a database.
 
+import { splitDesign } from "@/lib/checkout/designs";
+
 import { US_STATES } from "./us-states";
 
 export type StatsOrder = {
@@ -9,13 +11,26 @@ export type StatsOrder = {
   shipped: boolean;
   /** The shipping address's state, however the wallet spelled it. */
   state: string | null;
-  items: { name: string; quantity: number }[];
+  items: {
+    name: string;
+    /** Null when the product row is gone. */
+    slug: string | null;
+    size: string;
+    quantity: number;
+  }[];
 };
+
+// Smallest first; anything else (a one-size piece) follows.
+const SIZE_ORDER = ["XS", "S", "M", "L", "XL"];
 
 export type Stats = {
   buyers: number;
   /** Buyers with at least one shipped order. */
   shippingBuyers: number;
+  /** Buyers with more than one order. */
+  repeatBuyers: number;
+  /** Pieces bought in each size, smallest size first. */
+  sizes: { size: string; pieces: number }[];
   /** Two-letter codes of the states something has shipped to, with buyers. */
   states: { code: string; name: string; buyers: number }[];
   products: { name: string; pieces: number; orders: number }[];
@@ -30,10 +45,17 @@ function stateCode(value: string | null): string | null {
   );
 }
 
+function sizeRank(size: string): number {
+  const rank = SIZE_ORDER.indexOf(size);
+  return rank === -1 ? SIZE_ORDER.length : rank;
+}
+
 /** Expects paid orders only, with test purchases already left out. */
 export function computeStats(orders: StatsOrder[]): Stats {
   const buyers = new Set<string>();
   const shipping = new Set<string>();
+  const repeat = new Set<string>();
+  const bySize = new Map<string, number>();
   const byState = new Map<string, Set<string>>();
   const byProduct = new Map<string, { pieces: number; orders: number }>();
 
@@ -42,6 +64,7 @@ export function computeStats(orders: StatsOrder[]): Stats {
     const who = (order.email ?? order.name ?? `order ${index}`)
       .trim()
       .toLowerCase();
+    if (buyers.has(who)) repeat.add(who);
     buyers.add(who);
     if (order.shipped) {
       shipping.add(who);
@@ -50,6 +73,17 @@ export function computeStats(orders: StatsOrder[]): Stats {
     }
     const counted = new Set<string>();
     for (const item of order.items) {
+      // A designed garment's size text also names the design, and a pair line
+      // holds two shirts, which may differ in size.
+      const shirts = splitDesign(item.slug ?? "", item.size)?.shirts ?? [
+        { size: item.size.split(" / ")[0] },
+      ];
+      for (const { size } of shirts) {
+        bySize.set(
+          size,
+          (bySize.get(size) ?? 0) + item.quantity / shirts.length,
+        );
+      }
       const total = byProduct.get(item.name) ?? { pieces: 0, orders: 0 };
       total.pieces += item.quantity;
       // Two sizes of one product in an order are still one order of it.
@@ -62,6 +96,10 @@ export function computeStats(orders: StatsOrder[]): Stats {
   return {
     buyers: buyers.size,
     shippingBuyers: shipping.size,
+    repeatBuyers: repeat.size,
+    sizes: [...bySize]
+      .map(([size, pieces]) => ({ size, pieces }))
+      .sort((a, b) => sizeRank(a.size) - sizeRank(b.size)),
     states: US_STATES.filter((state) => byState.has(state.code))
       .map(({ code, name }) => ({
         code,

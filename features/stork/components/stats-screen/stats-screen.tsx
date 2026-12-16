@@ -49,9 +49,10 @@ export async function StatsScreen() {
         </p>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-3 gap-3">
             <Figure value={stats.buyers} label="PEOPLE HAVE BOUGHT" />
             <Figure value={stats.shippingBuyers} label="OF THEM SHIP" />
+            <Figure value={stats.repeatBuyers} label="CAME BACK" />
           </div>
 
           <section className={CARD}>
@@ -85,6 +86,18 @@ export async function StatsScreen() {
                 </li>
               ))}
             </ol>
+          </section>
+
+          <section className={CARD}>
+            <h2 className={HEADING}>SIZES</h2>
+            <ul className="flex flex-col gap-1">
+              {stats.sizes.map((size) => (
+                <li key={size.size} className={ROW}>
+                  <span>{size.size}</span>
+                  <span className="tabular-nums">{size.pieces} bought</span>
+                </li>
+              ))}
+            </ul>
           </section>
         </>
       )}
