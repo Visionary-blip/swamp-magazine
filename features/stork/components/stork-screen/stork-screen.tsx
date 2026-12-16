@@ -86,6 +86,9 @@ export async function StorkScreen() {
                 delivered:
                   stageOf(purchase.status, purchase.productionStage) ===
                   "delivered",
+                itemIds: stageOf(purchase.status, purchase.productionStage)
+                  ? purchase.items.map((item) => item.id)
+                  : [],
                 row: (
                   <PurchaseRow
                     purchase={purchase}

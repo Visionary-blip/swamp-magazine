@@ -21,24 +21,43 @@ function Check() {
   );
 }
 
+function Flame() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      className="size-3.5"
+    >
+      <path d="M8 1.5C9 4.5 13 6 13 10a5 4.5 0 0 1-10 0c0-2 1-3.5 2.5-4.5C5.5 7 6.5 8 7.5 8 8.5 6 7 4 8 1.5Z" />
+    </svg>
+  );
+}
+
 function StepButton({
   pressed,
   onClick,
   blue,
+  label,
   children,
 }: {
   pressed: boolean;
   onClick: () => void;
   blue: boolean;
+  /** The name of a button that shows only an icon. */
+  label?: string;
   children: React.ReactNode;
 }) {
   return (
     <button
       type="button"
+      aria-label={label}
       aria-pressed={pressed}
       onClick={onClick}
       className={cn(
-        "rounded-full border px-3 py-1.5 font-display text-xs leading-none tracking-[0.1em] transition-colors duration-200 focus-visible:border-brand-yellow focus-visible:outline-none",
+        "flex items-center justify-center rounded-full border px-3 py-1.5 font-display text-xs leading-none tracking-[0.1em] transition-colors duration-200 focus-visible:border-brand-yellow focus-visible:outline-none",
         pressed
           ? blue
             ? "border-brand-blue bg-brand-blue text-ink"
@@ -54,7 +73,8 @@ function StepButton({
 /**
  * One line of an order. Tap it to mark it, green or blue, tap again to undo.
  * ACQUIRED beside it says the piece is in hand: the line keeps its color and
- * gets a check, until either one is tapped again. PRINTED is its own mark.
+ * gets a check, until either one is tapped again. PRINTED is its own mark, and
+ * so is the flame: the piece has been heat set.
  */
 export function OrderItem({
   id,
@@ -68,6 +88,7 @@ export function OrderItem({
   const [tapped, toggle] = useMarked(id);
   const [bought, toggleAcquired] = useBought(id);
   const [printed, togglePrinted] = useMarked(`printed:${id}`);
+  const [heatSet, toggleHeatSet] = useMarked(`heat:${id}`);
   const blue = tone === "blue";
 
   return (
@@ -94,6 +115,14 @@ export function OrderItem({
         </StepButton>
         <StepButton pressed={printed} onClick={togglePrinted} blue={blue}>
           PRINTED
+        </StepButton>
+        <StepButton
+          pressed={heatSet}
+          onClick={toggleHeatSet}
+          blue={blue}
+          label="HEAT SET"
+        >
+          <Flame />
         </StepButton>
       </div>
     </div>

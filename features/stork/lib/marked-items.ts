@@ -22,6 +22,17 @@ export function boughtMark(id: string): string {
   return `bought:${id}`;
 }
 
+/** Whether every one of these items is both acquired and printed. */
+export function allReady(marked: string[], itemIds: string[]): boolean {
+  return (
+    itemIds.length > 0 &&
+    itemIds.every(
+      (id) =>
+        marked.includes(boughtMark(id)) && marked.includes(`printed:${id}`),
+    )
+  );
+}
+
 /** The ACQUIRED button: checks an item off, tapped or not, or takes that back. */
 export function toggleBought(marked: string[], id: string): string[] {
   const bought = boughtMark(id);

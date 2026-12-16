@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { parseMarked, toggleBought, toggleMarked } from "./marked-items";
+import {
+  allReady,
+  parseMarked,
+  toggleBought,
+  toggleMarked,
+} from "./marked-items";
 
 describe("parseMarked", () => {
   it("reads a stored list", () => {
@@ -35,5 +40,18 @@ describe("toggleBought", () => {
 
   it("is undone by tapping the item, which leaves it tapped", () => {
     expect(toggleMarked(["bought:a"], "a")).toEqual(["a"]);
+  });
+});
+
+describe("allReady", () => {
+  it("needs every item both acquired and printed", () => {
+    const marked = ["bought:a", "printed:a", "bought:b"];
+    expect(allReady(marked, ["a"])).toBe(true);
+    expect(allReady(marked, ["a", "b"])).toBe(false);
+    expect(allReady([...marked, "printed:b"], ["a", "b"])).toBe(true);
+  });
+
+  it("is never true of an order with no items", () => {
+    expect(allReady([], [])).toBe(false);
   });
 });
