@@ -11,7 +11,7 @@ export const privacyCopy: {
   sections: PolicySection[];
 } = {
   email: dials.contactEmail,
-  updated: "December 14, 2026",
+  updated: "December 16, 2026",
   sections: [
     {
       heading: "What we collect",
@@ -21,6 +21,7 @@ export const privacyCopy: {
         "The mailing list: your email address and, if you give it, your phone number.",
         "The waitlist: your email address and size, so we can tell you about open spots.",
         "Get Involved forms: your name, contact details, location and whatever else you send us, including photos. The model form also asks for your gender.",
+        "Time on the site: which pages are viewed and for how long, under a random number that lasts until you close the tab. It is not linked to your name or orders.",
         "Visits: our hosting provider records standard technical information, such as your IP address and browser.",
       ],
     },
@@ -46,7 +47,7 @@ export const privacyCopy: {
       bullets: [
         "Your browser stores your cart and display settings on your device.",
         "Stripe may set cookies at checkout to prevent fraud.",
-        "We do not use advertising or analytics trackers.",
+        "We do not use advertising trackers or outside analytics services.",
       ],
     },
     {

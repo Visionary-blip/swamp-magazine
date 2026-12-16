@@ -10,7 +10,7 @@ import { PurchaseRow } from "../purchase-row/purchase-row";
 import { WholesaleAlert } from "../wholesale-alert/wholesale-alert";
 import { WholesaleList } from "../wholesale-list/wholesale-list";
 import { WholesaleMeter } from "../wholesale-meter/wholesale-meter";
-import { WholesaleLink } from "../wholesale-link/wholesale-link";
+import { StatsLink } from "../stats-link/stats-link";
 import { RefreshOnReturn } from "../refresh-on-return/refresh-on-return";
 
 // Stork is one page: signed out it is the sign-in button, signed in it is the
@@ -25,7 +25,10 @@ export async function StorkScreen() {
           STORK
         </h1>
         {access.reason === "signed-out" ? null : (
-          <p role="alert" className="font-body text-xs tracking-widest text-cream">
+          <p
+            role="alert"
+            className="font-body text-xs tracking-widest text-cream"
+          >
             THAT GOOGLE ACCOUNT CAN&apos;T OPEN STORK.
           </p>
         )}
@@ -67,7 +70,7 @@ export async function StorkScreen() {
 
       <div className="flex flex-col gap-3">
         {profit ? <ProductProfits products={profit.products} /> : null}
-        <WholesaleLink />
+        <StatsLink />
         {profit ? <WholesaleList items={profit.wholesaleItems} /> : null}
       </div>
 
@@ -78,7 +81,9 @@ export async function StorkScreen() {
       ) : (
         <>
           {log.purchases.length === 0 ? (
-            <p className="font-body text-xs tracking-widest">NO PURCHASES YET.</p>
+            <p className="font-body text-xs tracking-widest">
+              NO PURCHASES YET.
+            </p>
           ) : (
             <PurchaseLog
               rows={log.purchases.map((purchase) => ({

@@ -16,6 +16,7 @@ import {
   type ProductionStage,
 } from "./order-stage";
 import { computeProfit, PROFIT_STATUSES, type Profit } from "./profit";
+import { computeStats, type Stats } from "./stats";
 
 export type Purchase = {
   id: string;
@@ -196,6 +197,109 @@ export async function getProfit(): Promise<Profit | null> {
     console.error("[STORK_PROFIT]", error);
     return null;
   }
+}
+
+type StatsRow = {
+  id: string;
+  delivery_method: string;
+  customer_name: string | null;
+  customer_email: string | null;
+  shipping_address: unknown;
+  stripe_checkout_session_id: string | null;
+  order_items: { product_name: string; quantity: number }[] | null;
+};
+
+/** Over every sale, hidden and test orders left out. `null` means the read failed. */
+export async function getStats(): Promise<Stats | null> {
+  try {
+    const { data, error } = await createAdminClient()
+      .from("orders")
+      .select(
+        "id, delivery_method, customer_name, customer_email, shipping_address, stripe_checkout_session_id, order_items(product_name, quantity)",
+      )
+      .in("status", PROFIT_STATUSES);
+    if (error) {
+      console.error("[STORK_STATS]", error.code, error.message);
+      return null;
+    }
+
+    return computeStats(
+      ((data ?? []) as unknown as StatsRow[])
+        .filter(
+          (row) =>
+            !HIDDEN_ORDER_IDS.has(row.id) &&
+            !row.stripe_checkout_session_id?.startsWith("cs_test_"),
+        )
+        .map((row) => ({
+          email: row.customer_email,
+          name: row.customer_name,
+          shipped: row.delivery_method === "shipping",
+          state: toState(row.shipping_address),
+          items: (row.order_items ?? []).map((item) => ({
+            name: item.product_name,
+            quantity: item.quantity,
+          })),
+        })),
+    );
+  } catch (error) {
+    console.error("[STORK_STATS]", error);
+    return null;
+  }
+}
+
+export type VisitStats = {
+  visits: number;
+  /** Seconds one person spends on the site in one sitting, on average. */
+  averageSitting: number;
+  pages: { path: string; visits: number; averageSeconds: number }[];
+};
+
+/** `null` until the page_visits migration has been run, or if the read fails. */
+export async function getVisitStats(): Promise<VisitStats | null> {
+  try {
+    const supabase = createAdminClient();
+    const [pages, sittings] = await Promise.all([
+      supabase.rpc("page_time_stats"),
+      supabase.rpc("sitting_stats").single(),
+    ]);
+    const failure = pages.error ?? sittings.error;
+    if (failure) {
+      console.error("[STORK_VISITS]", failure.code, failure.message);
+      return null;
+    }
+    const total = sittings.data as {
+      sittings: number;
+      average_seconds: number;
+    };
+    return {
+      visits: Number(total.sittings),
+      averageSitting: Number(total.average_seconds),
+      pages: (
+        (pages.data ?? []) as {
+          path: string;
+          visits: number;
+          average_seconds: number;
+        }[]
+      ).map((row) => ({
+        path: row.path,
+        visits: Number(row.visits),
+        averageSeconds: Number(row.average_seconds),
+      })),
+    };
+  } catch (error) {
+    console.error("[STORK_VISITS]", error);
+    return null;
+  }
+}
+
+// The same two shapes toAddressLine reads.
+function toState(value: unknown): string | null {
+  if (!value || typeof value !== "object") return null;
+  const outer = value as Record<string, unknown>;
+  const source = (
+    outer.address && typeof outer.address === "object" ? outer.address : outer
+  ) as Record<string, unknown>;
+  return typeof source.state === "string" ? source.state : null;
 }
 
 export async function getPurchase(id: string): Promise<Purchase | null> {

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Anton, Archivo } from "next/font/google";
 
 import { dials } from "@/config/dials";
+import { VisitTracker } from "@/features/analytics";
 import { AudioPlayer } from "@/features/audio-player";
 import { CartProvider } from "@/features/cart";
 import { ThemeSwitch, themeBootScript } from "@/features/storefront";
@@ -66,6 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {dials.musicPlayerVisible ? <AudioPlayer /> : null}
         <ThemeSwitch />
         <PageVeil />
+        <VisitTracker />
       </body>
     </html>
   );
