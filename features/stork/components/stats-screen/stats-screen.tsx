@@ -44,7 +44,7 @@ export async function StatsScreen() {
         </h1>
         <Link
           href="/stork"
-          className="font-display text-sm leading-none tracking-[0.1em] hover:text-brand-yellow focus-visible:text-brand-yellow focus-visible:outline-none"
+          className="font-display text-[1.3125rem] leading-none tracking-[0.1em] hover:text-brand-yellow focus-visible:text-brand-yellow focus-visible:outline-none"
         >
           BACK
         </Link>
