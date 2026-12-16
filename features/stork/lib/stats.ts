@@ -33,7 +33,13 @@ export type Stats = {
   sizes: { size: string; pieces: number }[];
   /** Two-letter codes of the states something has shipped to, with buyers. */
   states: { code: string; name: string; buyers: number }[];
-  products: { name: string; pieces: number; orders: number }[];
+  products: {
+    name: string;
+    pieces: number;
+    orders: number;
+    /** Pieces by size; a size never bought is absent. */
+    sizes: Record<string, number>;
+  }[];
 };
 
 function stateCode(value: string | null): string | null {
@@ -57,7 +63,10 @@ export function computeStats(orders: StatsOrder[]): Stats {
   const repeat = new Set<string>();
   const bySize = new Map<string, number>();
   const byState = new Map<string, Set<string>>();
-  const byProduct = new Map<string, { pieces: number; orders: number }>();
+  const byProduct = new Map<
+    string,
+    { pieces: number; orders: number; sizes: Record<string, number> }
+  >();
 
   orders.forEach((order, index) => {
     // One person is one email; an order with neither counts on its own.
@@ -78,13 +87,16 @@ export function computeStats(orders: StatsOrder[]): Stats {
       const shirts = splitDesign(item.slug ?? "", item.size)?.shirts ?? [
         { size: item.size.split(" / ")[0] },
       ];
+      const total = byProduct.get(item.name) ?? {
+        pieces: 0,
+        orders: 0,
+        sizes: {},
+      };
       for (const { size } of shirts) {
-        bySize.set(
-          size,
-          (bySize.get(size) ?? 0) + item.quantity / shirts.length,
-        );
+        const pieces = item.quantity / shirts.length;
+        bySize.set(size, (bySize.get(size) ?? 0) + pieces);
+        total.sizes[size] = (total.sizes[size] ?? 0) + pieces;
       }
-      const total = byProduct.get(item.name) ?? { pieces: 0, orders: 0 };
       total.pieces += item.quantity;
       // Two sizes of one product in an order are still one order of it.
       if (!counted.has(item.name)) total.orders += 1;
@@ -118,4 +130,20 @@ export function formatDuration(seconds: number): string {
   const whole = Math.round(seconds);
   if (whole < 60) return `${whole}s`;
   return `${Math.floor(whole / 60)}m ${String(whole % 60).padStart(2, "0")}s`;
+}
+
+/** The orders' states with the founder's own entries added on. */
+export function addStates(
+  fromOrders: Stats["states"],
+  added: Record<string, number>,
+): Stats["states"] {
+  return US_STATES.map(({ code, name }) => ({
+    code,
+    name,
+    buyers:
+      (fromOrders.find((state) => state.code === code)?.buyers ?? 0) +
+      (added[code] ?? 0),
+  }))
+    .filter((state) => state.buyers > 0)
+    .sort((a, b) => b.buyers - a.buyers);
 }

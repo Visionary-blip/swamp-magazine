@@ -3,8 +3,10 @@ import { redirect } from "next/navigation";
 
 import { resolveAdminAccess } from "@/features/admin";
 
-import { getStats, getVisitStats } from "../../lib/purchases";
-import { formatDuration } from "../../lib/stats";
+import { getAddedStates, getStats, getVisitStats } from "../../lib/purchases";
+import { addStates, formatDuration } from "../../lib/stats";
+import { PopularTable } from "../popular-table/popular-table";
+import { StateEntry } from "../state-entry/state-entry";
 import { UsMap } from "../us-map/us-map";
 
 const CARD = "flex flex-col gap-3 rounded-2xl border border-brand-red/70 p-4";
@@ -27,7 +29,12 @@ export async function StatsScreen() {
   const access = await resolveAdminAccess();
   if (access.status !== "ok") redirect("/stork");
 
-  const [stats, visits] = await Promise.all([getStats(), getVisitStats()]);
+  const [stats, visits, added] = await Promise.all([
+    getStats(),
+    getVisitStats(),
+    getAddedStates(),
+  ]);
+  const states = stats ? addStates(stats.states, added ?? {}) : [];
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-4 bg-ink px-4 py-6 pb-16 text-brand-red">
@@ -56,15 +63,22 @@ export async function StatsScreen() {
           </div>
 
           <section className={CARD}>
-            <h2 className={HEADING}>WHERE IT SHIPS</h2>
-            <UsMap filled={stats.states.map((state) => state.code)} />
-            {stats.states.length === 0 ? (
+            <h2 className={HEADING}>WHERE PEOPLE BUY</h2>
+            <UsMap filled={states.map((state) => state.code)} />
+            {added ? (
+              <StateEntry added={added} />
+            ) : (
               <p className="font-body text-xs tracking-widest text-cream/60">
-                NOTHING SHIPPED YET.
+                ADDING STATES ISN&apos;T SET UP YET.
+              </p>
+            )}
+            {states.length === 0 ? (
+              <p className="font-body text-xs tracking-widest text-cream/60">
+                NO STATES YET.
               </p>
             ) : (
               <ul className="flex flex-col gap-1">
-                {stats.states.map((state) => (
+                {states.map((state) => (
                   <li key={state.code} className={ROW}>
                     <span>{state.name}</span>
                     <span className="tabular-nums">{state.buyers}</span>
@@ -76,28 +90,7 @@ export async function StatsScreen() {
 
           <section className={CARD}>
             <h2 className={HEADING}>MOST POPULAR</h2>
-            <ol className="flex flex-col gap-1">
-              {stats.products.map((product, index) => (
-                <li key={product.name} className={ROW}>
-                  <span>
-                    {index + 1}. {product.name}
-                  </span>
-                  <span className="tabular-nums">{product.pieces} bought</span>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          <section className={CARD}>
-            <h2 className={HEADING}>SIZES</h2>
-            <ul className="flex flex-col gap-1">
-              {stats.sizes.map((size) => (
-                <li key={size.size} className={ROW}>
-                  <span>{size.size}</span>
-                  <span className="tabular-nums">{size.pieces} bought</span>
-                </li>
-              ))}
-            </ul>
+            <PopularTable products={stats.products} sizes={stats.sizes} />
           </section>
         </>
       )}

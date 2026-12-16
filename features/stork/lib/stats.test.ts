@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { computeStats, formatDuration, type StatsOrder } from "./stats";
+import {
+  addStates,
+  computeStats,
+  formatDuration,
+  type StatsOrder,
+} from "./stats";
 
 const order = (over: Partial<StatsOrder>): StatsOrder => ({
   email: "elliot@example.com",
@@ -66,13 +71,23 @@ describe("computeStats", () => {
       }),
     ]);
     expect(stats.products).toEqual([
-      { name: "Dog Tee", pieces: 3, orders: 1 },
-      { name: "FC Tee", pieces: 2, orders: 1 },
+      { name: "Dog Tee", pieces: 3, orders: 1, sizes: { M: 3 } },
+      { name: "FC Tee", pieces: 2, orders: 1, sizes: { M: 2 } },
     ]);
   });
 
   it("leaves a state off the map when it is not on it", () => {
     expect(computeStats([order({ state: "HI" })]).states).toEqual([]);
+  });
+});
+
+describe("addStates", () => {
+  it("adds typed-in people to the orders' states, largest first", () => {
+    const fromOrders = computeStats([order({})]).states;
+    expect(addStates(fromOrders, { CA: 1, TX: 5 })).toEqual([
+      { code: "TX", name: "Texas", buyers: 5 },
+      { code: "CA", name: "California", buyers: 2 },
+    ]);
   });
 });
 

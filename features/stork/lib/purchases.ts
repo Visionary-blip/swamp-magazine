@@ -301,6 +301,49 @@ export async function getVisitStats(): Promise<VisitStats | null> {
   }
 }
 
+/** The people typed in by state. `null` until the state_buyers migration has
+ * been run, or if the read fails. */
+export async function getAddedStates(): Promise<Record<string, number> | null> {
+  try {
+    const { data, error } = await createAdminClient()
+      .from("state_buyers")
+      .select("code, people");
+    if (error) {
+      console.error("[STORK_STATES]", error.code, error.message);
+      return null;
+    }
+    return Object.fromEntries(
+      (data ?? []).map((row) => [row.code as string, row.people as number]),
+    );
+  } catch (error) {
+    console.error("[STORK_STATES]", error);
+    return null;
+  }
+}
+
+/** Sets a state's typed-in number; zero takes the entry away. */
+export async function saveAddedState(
+  code: string,
+  people: number,
+): Promise<boolean> {
+  try {
+    const table = createAdminClient().from("state_buyers");
+    const { error } =
+      people === 0
+        ? await table.delete().eq("code", code)
+        : await table.upsert({
+            code,
+            people,
+            updated_at: new Date().toISOString(),
+          });
+    if (error) console.error("[STORK_STATES]", error.code, error.message);
+    return !error;
+  } catch (error) {
+    console.error("[STORK_STATES]", error);
+    return false;
+  }
+}
+
 // The same two shapes toAddressLine reads.
 function toState(value: unknown): string | null {
   if (!value || typeof value !== "object") return null;
