@@ -11,6 +11,7 @@ import { WholesaleAlert } from "../wholesale-alert/wholesale-alert";
 import { WholesaleList } from "../wholesale-list/wholesale-list";
 import { WholesaleMeter } from "../wholesale-meter/wholesale-meter";
 import { StatsLink } from "../stats-link/stats-link";
+import { ToBuy } from "../to-buy/to-buy";
 import { RefreshOnReturn } from "../refresh-on-return/refresh-on-return";
 
 // Stork is one page: signed out it is the sign-in button, signed in it is the
@@ -71,6 +72,23 @@ export async function StorkScreen() {
       <div className="flex flex-col gap-3">
         {profit ? <ProductProfits products={profit.products} /> : null}
         <StatsLink />
+        {log ? (
+          <ToBuy
+            items={log.purchases.flatMap((purchase) => {
+              // Only a paid order with nothing bought for it yet.
+              const stage = stageOf(purchase.status, purchase.productionStage);
+              return stage === "to_do"
+                ? purchase.items.map((item) => ({
+                    orderId: purchase.id,
+                    itemId: item.id,
+                    name: item.name,
+                    size: item.size,
+                    pieces: item.quantity,
+                  }))
+                : [];
+            })}
+          />
+        ) : null}
         {profit ? <WholesaleList items={profit.wholesaleItems} /> : null}
       </div>
 

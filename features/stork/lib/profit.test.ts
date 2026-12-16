@@ -9,6 +9,7 @@ import {
   piecesToOrder,
   PROFIT_STATUSES,
   type ProfitOrder,
+  toBuyList,
 } from "./profit";
 
 function line(
@@ -330,5 +331,26 @@ describe("computeProfit", () => {
 
   it("counts only orders whose money was kept", () => {
     expect(PROFIT_STATUSES).toEqual(["paid", "fulfilled", "picked_up"]);
+  });
+});
+
+describe("toBuyList", () => {
+  const item = (itemId: string, orderId = "o") => ({
+    orderId,
+    itemId,
+    name: "FC Tee",
+    size: "M",
+    pieces: 1,
+  });
+
+  it("adds up what is not acquired, leaving out delivered orders", () => {
+    const list = toBuyList(
+      [item("a"), item("b"), item("c"), item("d", "gone")],
+      ["bought:a", "gone:delivered"],
+    );
+    expect(list).toEqual({
+      lines: [{ name: "FC Tee", size: "M", quantity: 2 }],
+      pieces: 2,
+    });
   });
 });

@@ -302,6 +302,31 @@ export function piecesToOrder(toOrder: ToOrder[], marked: string[]): number {
   );
 }
 
+/** A line of an order still to be handed over. */
+export type BuyItem = ToOrder & { name: string; size: string };
+
+/**
+ * Everything not yet checked off as acquired, added up by product and size. The
+ * same taps count as bought here as in `piecesToOrder`.
+ */
+export function toBuyList(
+  items: BuyItem[],
+  marked: string[],
+): { lines: Omit<WholesaleItem, "id">[]; pieces: number } {
+  const waiting = items
+    .filter((item) => piecesToOrder([item], marked) > 0)
+    .map(({ itemId, name, size, pieces }) => ({
+      id: itemId,
+      name,
+      size,
+      quantity: pieces,
+    }));
+  return greenWholesaleList(
+    waiting,
+    waiting.map((item) => item.id),
+  );
+}
+
 /** A profit as Stork writes it: "+$26", "-$8". */
 export function formatProfit(cents: number): string {
   return `${cents < 0 ? "" : "+"}${formatUsd(cents)}`;
