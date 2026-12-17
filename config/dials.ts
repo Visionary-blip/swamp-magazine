@@ -53,9 +53,9 @@ export const dials = {
   /**
    * What each garment costs the founder to make, in cents, keyed by product
    * slug. Stork takes it off gross to get net, per unit sold. A slug missing
-   * here (vamp-tee, triple-croc-tee, lighter: no cost given yet) counts as
+   * here (vamp-tee, lighter: no cost given yet) counts as
    * costing nothing, and Stork says so under the figures. Founder's numbers,
-   * 2026-11-28; croc-crop and lurker-longsleeve corrected 2026-12-08. Applied to past orders too: changing one re-prices history.
+   * 2026-11-28; croc-crop and lurker-longsleeve corrected 2026-12-08; triple-croc-tee added 2026-12-17 (the FC shirt's plus a dollar). Applied to past orders too: changing one re-prices history.
    */
   itemCostCents: {
     "fc-shirt": 800,
@@ -67,6 +67,7 @@ export const dials = {
     "dog-tee": 700,
     "star-shorts": 1600,
     "sleep-shirt": 400,
+    "triple-croc-tee": 900,
   },
 
   /**

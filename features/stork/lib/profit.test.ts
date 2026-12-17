@@ -113,16 +113,13 @@ describe("computeProfit", () => {
     const profit = computeProfit([
       order({
         amountCents: 4000,
-        items: [
-          line("triple-croc-tee", "Triple Croc"),
-          line(null, "LIL LIGHTER"),
-        ],
+        items: [line("vamp-tee", "Vamp Tee"), line(null, "LIL LIGHTER")],
       }),
     ]);
     expect(profit).toMatchObject({
       grossCents: 4000,
       netCents: 4000,
-      uncosted: ["LIL LIGHTER", "Triple Croc"],
+      uncosted: ["LIL LIGHTER", "Vamp Tee"],
     });
   });
 
@@ -182,7 +179,7 @@ describe("computeProfit", () => {
         items: [line("fc-hoodie", "FC Hoodie", 1, 5000)],
       }),
       order({ id: "shipped", deliveryMethod: "shipping", amountCents: 3000 }),
-      order({ id: "croc", items: [line("triple-croc-tee", "Triple Croc")] }),
+      order({ id: "croc", items: [line("vamp-tee", "Vamp Tee")] }),
       order({ id: "test", stripeSessionId: "cs_test_1" }),
     ]);
     expect(orders).toEqual({
