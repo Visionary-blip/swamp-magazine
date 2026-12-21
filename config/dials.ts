@@ -78,6 +78,15 @@ export const dials = {
   shippingCostCents: 500,
 
   /**
+   * Whether the shop is locked: the landing grid stays up with a mosaic over
+   * every product and nothing can be opened or bought. Every order path follows
+   * it (product pages, add-ons and checkout send visitors back to "/", and the
+   * checkout actions refuse), so a lock cannot be got around by a saved link.
+   * Locked at the founder's request, 2026-12-20; set to false to open again.
+   */
+  storeLocked: true,
+
+  /**
    * Whether the lighter is offered on the add-ons page. It is switched off while
    * the founder works on it; its price, picture and server-side pricing are all
    * kept, so setting this to true brings it back as it was.

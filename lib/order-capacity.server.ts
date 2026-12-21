@@ -9,9 +9,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
 // shop on nobody's money); refunded and canceled ones give the slot back.
 const COUNTED_STATUSES = ["paid", "fulfilled", "picked_up"];
 
-// True once the window's week is up or its order cap is reached. Fails open: a
+// True while the shop is locked, once the window's week is up or its order cap is reached. Fails open: a
 // read error must not shut the shop on a transient blip.
 export async function isOrderingClosed(): Promise<boolean> {
+  if (dials.storeLocked) return true;
   try {
     const { dropAt } = await getSiteSettings();
     const window = getOrderWindow(dropAt, dials.orderWindowDays);

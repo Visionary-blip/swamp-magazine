@@ -29,7 +29,11 @@ import { SiteFooter } from "../site-footer/site-footer";
 const hoverYellow =
   "text-brand-red transition-colors duration-200 group-has-[a:hover]/front:text-brand-yellow group-has-[a:focus-visible]/front:text-brand-yellow focus-visible:outline-none";
 
-export async function LiveLandingScreen() {
+export async function LiveLandingScreen({
+  locked = false,
+}: {
+  locked?: boolean;
+}) {
   const [products, imagery] = await Promise.all([
     getCatalog(),
     getLandingImagery(),
@@ -37,8 +41,9 @@ export async function LiveLandingScreen() {
 
   // Every product page rides along so a phone can open one in place with
   // nothing left to fetch (see ProductOverlay).
+  // A locked shop opens none of them.
   const details = await Promise.all(
-    products.map((product) => getProduct(product.slug)),
+    products.map((product) => (locked ? null : getProduct(product.slug))),
   );
   const panels = details.flatMap((detail) =>
     detail
@@ -65,7 +70,7 @@ export async function LiveLandingScreen() {
       className="group/landing bg-ink max-md:fixed max-md:inset-0 max-md:overflow-hidden max-md:data-[view=grid]:overflow-y-auto"
     >
       <FeedPager count={products.length} />
-      <CartCorner placement="fixed" />
+      {locked ? null : <CartCorner placement="fixed" />}
       <ProductOverlay panels={panels} />
       {/* A phone's pile and grid both sit on this photograph, fixed behind the
           scrolling tiles under a scrim so the red type reads. It is sized to the
@@ -145,7 +150,7 @@ export async function LiveLandingScreen() {
           </Reveal>
         </section>
 
-        <CatalogIndex products={products} />
+        <CatalogIndex products={products} locked={locked} />
 
         {/* One red link under the grid: WORLD holds the gallery, cinema, radio
           and the get-involved forms. */}

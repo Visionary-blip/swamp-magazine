@@ -1,3 +1,4 @@
+import { dials } from "@/config/dials";
 import { AdminPreviewBar, getStorefrontMode } from "@/features/admin";
 import { ComingSoonScreen } from "@/features/coming-soon";
 import { CapacityScreen, LiveLandingScreen } from "@/features/storefront";
@@ -17,7 +18,14 @@ export default async function HomePage() {
   return (
     <>
       <AdminPreviewBar />
-      {atCapacity ? <CapacityScreen /> : <LiveLandingScreen />}
+      {dials.storeLocked ? (
+        // The grid stays up, behind a mosaic, rather than the closed notice.
+        <LiveLandingScreen locked />
+      ) : atCapacity ? (
+        <CapacityScreen />
+      ) : (
+        <LiveLandingScreen />
+      )}
     </>
   );
 }

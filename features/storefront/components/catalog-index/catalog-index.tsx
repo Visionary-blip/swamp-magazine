@@ -10,6 +10,7 @@ import { getGridScaleClass } from "../../lib/cutout-treatment";
 import { groupByIssue } from "../../lib/issues";
 import { getScatter } from "../../lib/scatter";
 import { getProductGallery } from "../../lib/product-gallery";
+import { MosaicImage } from "../mosaic-image/mosaic-image";
 import { IssueGrid } from "../issue-grid/issue-grid";
 import { PhonePile } from "../phone-pile/phone-pile";
 import { Reveal } from "../reveal/reveal";
@@ -33,7 +34,14 @@ const MIDDLE_COLUMN_ON_PHONE = "lurker-tee";
 // the founder's request -- the visitor scrolls past the photograph and meets the
 // clothes themselves. A product with no cutout uploaded yet still gets a tile
 // (name and price on an empty square) rather than vanishing from the shop.
-export function CatalogIndex({ products }: { products: CatalogProduct[] }) {
+export function CatalogIndex({
+  products,
+  locked = false,
+}: {
+  products: CatalogProduct[];
+  /** The shop is shut: each garment is under a mosaic and cannot be opened. */
+  locked?: boolean;
+}) {
   if (products.length === 0) return null;
   const groups = groupByIssue(products);
 
@@ -144,44 +152,100 @@ export function CatalogIndex({ products }: { products: CatalogProduct[] }) {
                 tile's square comes out a different size, which is what staggers
                 the titles down the grid. */}
                     <Reveal delay={index * 0.06} className="w-full">
-                      <HandoffLink
-                        href={`/product/${product.slug}`}
-                        overlaySlug={product.slug}
-                        className="group flex w-full flex-col items-center gap-4 text-center max-md:group-data-[view=grid]/landing:gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-red"
-                      >
+                      {locked ? (
                         <div
-                          data-handoff
-                          className="relative aspect-square w-full max-md:w-[78%] max-md:group-data-[view=grid]/landing:w-[88%]"
+                          aria-disabled
+                          className="pointer-events-none flex w-full flex-col items-center gap-4 text-center select-none max-md:group-data-[view=grid]/landing:gap-1.5"
                         >
-                          {product.cutout ? (
-                            <Image
-                              src={product.cutout.url}
-                              alt={product.cutout.alt || product.name}
-                              fill
-                              sizes="(min-width: 768px) 22vw, 90vw"
-                              className={cn(
-                                "object-contain transition-transform duration-300",
-                                getGridScaleClass(product.slug),
-                              )}
-                            />
-                          ) : null}
-                        </div>
-                        <span className="font-display text-2xl leading-none tracking-[0.02em] text-brand-red uppercase transition-[color,opacity] duration-300 md:group-data-[piled=true]/issue:opacity-0 max-md:group-data-[spread=false]/landing:group-data-[view=grid]/landing:opacity-0 group-hover:text-brand-yellow max-md:group-data-[view=grid]/landing:text-sm md:text-2xl lg:text-[30px]">
-                          {product.name}
-                        </span>
-                        <span className="font-display text-lg text-cream/70 transition-opacity duration-300 max-md:group-data-[view=grid]/landing:text-xs md:text-xl md:group-data-[piled=true]/issue:opacity-0 max-md:group-data-[spread=false]/landing:group-data-[view=grid]/landing:opacity-0">
-                          {/* Every size gone reads as the price's replacement, not a
+                          <div
+                            data-handoff
+                            className="relative aspect-square w-full max-md:w-[78%] max-md:group-data-[view=grid]/landing:w-[88%]"
+                          >
+                            {product.cutout && locked ? (
+                              <MosaicImage
+                                src={product.cutout.url}
+                                label={`${product.name}, not available right now`}
+                                className={getGridScaleClass(product.slug)}
+                              />
+                            ) : product.cutout ? (
+                              <Image
+                                src={product.cutout.url}
+                                alt={product.cutout.alt || product.name}
+                                fill
+                                sizes="(min-width: 768px) 22vw, 90vw"
+                                className={cn(
+                                  "object-contain transition-transform duration-300",
+                                  getGridScaleClass(product.slug),
+                                )}
+                              />
+                            ) : null}
+                          </div>
+                          <span className="font-display text-2xl leading-none tracking-[0.02em] text-brand-red uppercase transition-[color,opacity] duration-300 md:group-data-[piled=true]/issue:opacity-0 max-md:group-data-[spread=false]/landing:group-data-[view=grid]/landing:opacity-0 group-hover:text-brand-yellow max-md:group-data-[view=grid]/landing:text-sm md:text-2xl lg:text-[30px]">
+                            {product.name}
+                          </span>
+                          {locked ? null : (
+                            <span className="font-display text-lg text-cream/70 transition-opacity duration-300 max-md:group-data-[view=grid]/landing:text-xs md:text-xl md:group-data-[piled=true]/issue:opacity-0 max-md:group-data-[spread=false]/landing:group-data-[view=grid]/landing:opacity-0">
+                              {/* Every size gone reads as the price's replacement, not a
                               price on something that cannot be bought. */}
-                          {product.waitlist
-                            ? `${formatUsd(product.priceCents)} · Waitlist`
-                            : product.variants.length > 0 &&
-                                product.variants.every(
-                                  (variant) => variant.soldOut,
-                                )
-                              ? "Out of stock"
-                              : formatUsd(product.priceCents)}
-                        </span>
-                      </HandoffLink>
+                              {product.waitlist
+                                ? `${formatUsd(product.priceCents)} · Waitlist`
+                                : product.variants.length > 0 &&
+                                    product.variants.every(
+                                      (variant) => variant.soldOut,
+                                    )
+                                  ? "Out of stock"
+                                  : formatUsd(product.priceCents)}
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <HandoffLink
+                          href={`/product/${product.slug}`}
+                          overlaySlug={product.slug}
+                          className="group flex w-full flex-col items-center gap-4 text-center max-md:group-data-[view=grid]/landing:gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-red"
+                        >
+                          <div
+                            data-handoff
+                            className="relative aspect-square w-full max-md:w-[78%] max-md:group-data-[view=grid]/landing:w-[88%]"
+                          >
+                            {product.cutout && locked ? (
+                              <MosaicImage
+                                src={product.cutout.url}
+                                label={`${product.name}, not available right now`}
+                                className={getGridScaleClass(product.slug)}
+                              />
+                            ) : product.cutout ? (
+                              <Image
+                                src={product.cutout.url}
+                                alt={product.cutout.alt || product.name}
+                                fill
+                                sizes="(min-width: 768px) 22vw, 90vw"
+                                className={cn(
+                                  "object-contain transition-transform duration-300",
+                                  getGridScaleClass(product.slug),
+                                )}
+                              />
+                            ) : null}
+                          </div>
+                          <span className="font-display text-2xl leading-none tracking-[0.02em] text-brand-red uppercase transition-[color,opacity] duration-300 md:group-data-[piled=true]/issue:opacity-0 max-md:group-data-[spread=false]/landing:group-data-[view=grid]/landing:opacity-0 group-hover:text-brand-yellow max-md:group-data-[view=grid]/landing:text-sm md:text-2xl lg:text-[30px]">
+                            {product.name}
+                          </span>
+                          {locked ? null : (
+                            <span className="font-display text-lg text-cream/70 transition-opacity duration-300 max-md:group-data-[view=grid]/landing:text-xs md:text-xl md:group-data-[piled=true]/issue:opacity-0 max-md:group-data-[spread=false]/landing:group-data-[view=grid]/landing:opacity-0">
+                              {/* Every size gone reads as the price's replacement, not a
+                              price on something that cannot be bought. */}
+                              {product.waitlist
+                                ? `${formatUsd(product.priceCents)} · Waitlist`
+                                : product.variants.length > 0 &&
+                                    product.variants.every(
+                                      (variant) => variant.soldOut,
+                                    )
+                                  ? "Out of stock"
+                                  : formatUsd(product.priceCents)}
+                            </span>
+                          )}
+                        </HandoffLink>
+                      )}
                     </Reveal>
                   </li>
                 );
