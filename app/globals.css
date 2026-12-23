@@ -13,6 +13,8 @@
   /* Stork only: the Sleep Shirt meter, to tell it from the wholesale one. */
   --brand-blue: #5aa8e6;
   --cream: #f4eddd;
+  /* The closed site's ground: cream gone slightly brown. */
+  --paper: #e9dcc2;
   /* The site's ground: a very dark brown, not black (230F08). */
   --ink: #230f08;
   /* The page transition fades through the same brown as the ground, so a
@@ -37,9 +39,17 @@
    high and dark specks where it is low, so the brown keeps its average colour. */
 :root {
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='l' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.05' numOctaves='1' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.5 0 0 0 0 0.95 4 0 0 0 -2.3'/%3E%3C/filter%3E%3Cfilter id='d' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.05' numOctaves='1' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -4.5 0 0 0 1.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23l)' opacity='0.3'/%3E%3Crect width='100%25' height='100%25' filter='url(%23d)' opacity='0.6'/%3E%3C/svg%3E");
+  /* A lighter ground for the closed site: a slightly brown paper, grained with
+     brown specks and the odd red one. */
+  --grain-cream: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.05' numOctaves='1' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.17 0 0 0 0 0.08 4 0 0 0 -2.3'/%3E%3C/filter%3E%3Cfilter id='r' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1' seed='19' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.88 0 0 0 0 0.21 0 0 0 0 0.12 20 0 0 0 -13'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)' opacity='0.35'/%3E%3Crect width='100%25' height='100%25' filter='url(%23r)' opacity='1'/%3E%3C/svg%3E");
 }
 
 @layer utilities {
+  .bg-speckled-cream {
+    background-color: var(--paper);
+    background-image: var(--grain-cream);
+    background-size: 300px 300px;
+  }
   .bg-ink,
   .bg-brown {
     background-image: var(--grain);

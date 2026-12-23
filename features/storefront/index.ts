@@ -1,5 +1,5 @@
 export { LiveLandingScreen } from "./components/live-landing-screen/live-landing-screen";
-export { CapacityScreen } from "./components/capacity-screen/capacity-screen";
+export { LockedScreen } from "./components/locked-screen/locked-screen";
 export { ProductScreen } from "./components/product-screen/product-screen";
 export { getProductNeighbors } from "./lib/product-neighbors";
 export { CatalogIndex } from "./components/catalog-index/catalog-index";

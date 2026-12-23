@@ -3,15 +3,19 @@ import "server-only";
 import { dials } from "@/config/dials";
 import { getOrderWindow } from "@/lib/order-window";
 import { getSiteSettings } from "@/lib/site-mode.server";
+import { hasSitePass } from "@/lib/site-pass.server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // Orders that hold a slot. Pending ones do not (abandoned carts would close the
 // shop on nobody's money); refunded and canceled ones give the slot back.
 const COUNTED_STATUSES = ["paid", "fulfilled", "picked_up"];
 
-// True while the shop is locked, once the window's week is up or its order cap is reached. Fails open: a
+// True while the shop is locked, once the window's week is up or its order cap
+// is reached, unless the visitor has the closed site's password. Fails open: a
 // read error must not shut the shop on a transient blip.
 export async function isOrderingClosed(): Promise<boolean> {
+  // Someone who has entered the closed site's password sees it as open.
+  if (await hasSitePass()) return false;
   if (dials.storeLocked) return true;
   try {
     const { dropAt } = await getSiteSettings();

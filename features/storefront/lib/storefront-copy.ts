@@ -6,6 +6,10 @@
 // his: see `issueDate`.
 
 export const storefrontCopy = {
+  /** The founder's own words, 2026-12-23: shown alone under the door while the
+   * shop is closed. */
+  lockedNotice:
+    "Swamp's website is currently locked as we finish printing and delivering products. It will open again.",
   /** LIFTED -- the masthead, verbatim off every mockup. */
   wordmark: "SWAMP MAGAZINE",
   /** The wordmark under the National Issue theme. */
