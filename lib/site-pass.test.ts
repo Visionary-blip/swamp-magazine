@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { passToken, passwordMatches } from "./site-pass";
+import { isPageLoad, passToken, passwordMatches } from "./site-pass";
 
 describe("passwordMatches", () => {
   it("accepts the password however it was typed", () => {
@@ -20,5 +20,19 @@ describe("passToken", () => {
     expect(token).toBe(passToken("delightful", "secret"));
     expect(token).not.toBe(passToken("other", "secret"));
     expect(token).not.toBe(passToken("delightful", "other"));
+  });
+});
+
+describe("isPageLoad", () => {
+  it("is true for a reload or a typed address", () => {
+    expect(isPageLoad(new Headers({ "sec-fetch-dest": "document" }))).toBe(
+      true,
+    );
+    expect(isPageLoad(new Headers({ accept: "text/html,*/*" }))).toBe(true);
+  });
+
+  it("is false for the app's own fetches", () => {
+    const fetched = new Headers({ "sec-fetch-dest": "empty", accept: "*/*" });
+    expect(isPageLoad(fetched)).toBe(false);
   });
 });

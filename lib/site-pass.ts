@@ -3,6 +3,18 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 // The closed site's password. Pure, so the comparison is testable; the cookie
 // side is in site-pass.server.ts.
 
+export const SITE_PASS_COOKIE = "swamp-pass";
+
+/** Whether the browser is loading a whole page (a reload, a typed address), as
+ * opposed to the app fetching the next view inside the page already open. */
+export function isPageLoad(headers: Headers): boolean {
+  return (
+    headers.get("sec-fetch-dest") === "document" ||
+    // Older browsers send no sec-fetch headers, but do ask for HTML.
+    (headers.get("accept")?.includes("text/html") ?? false)
+  );
+}
+
 function digest(value: string): Buffer {
   return createHmac("sha256", "site-pass-compare").update(value).digest();
 }

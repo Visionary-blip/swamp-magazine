@@ -3,13 +3,8 @@
 import { cookies } from "next/headers";
 import { z } from "zod";
 
-import { passwordMatches } from "@/lib/site-pass";
-import {
-  currentPassToken,
-  currentPassword,
-  SITE_PASS_COOKIE,
-  SITE_PASS_MAX_AGE_SECONDS,
-} from "@/lib/site-pass.server";
+import { passwordMatches, SITE_PASS_COOKIE } from "@/lib/site-pass";
+import { currentPassToken, currentPassword } from "@/lib/site-pass.server";
 
 export type UnlockSiteResult =
   | { status: "success" }
@@ -17,7 +12,7 @@ export type UnlockSiteResult =
 
 const inputSchema = z.string().min(1).max(100);
 
-/** Lets this browser into the closed site for a month. */
+/** Lets this browser into the closed site until it next loads a page. */
 export async function unlockSite(password: string): Promise<UnlockSiteResult> {
   const input = inputSchema.safeParse(password);
   if (!input.success) return { status: "error", reason: "invalid-input" };
@@ -33,7 +28,6 @@ export async function unlockSite(password: string): Promise<UnlockSiteResult> {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: SITE_PASS_MAX_AGE_SECONDS,
   });
   return { status: "success" };
 }

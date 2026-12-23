@@ -6,18 +6,15 @@ import { cookies } from "next/headers";
 
 import { serverEnv } from "@/lib/env/server";
 
-import { passToken } from "./site-pass";
+import { passToken, SITE_PASS_COOKIE } from "./site-pass";
 
 /**
  * The password that opens the closed site, set by the founder 2026-12-23. It
  * lives here, not in config/dials.ts, because dials are imported by client code
- * and would carry it to every visitor's browser. Changing it signs out everyone
- * who has already entered it.
+ * and would carry it to every visitor's browser. The pass lasts only until
+ * the next page load (proxy.ts).
  */
 const SITE_PASSWORD = "delightful";
-
-export const SITE_PASS_COOKIE = "swamp-pass";
-export const SITE_PASS_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 
 export function currentPassword(): string {
   return SITE_PASSWORD;
