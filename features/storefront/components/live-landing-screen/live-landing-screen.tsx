@@ -72,24 +72,6 @@ export async function LiveLandingScreen({
       <FeedPager count={products.length} />
       {locked ? null : <CartCorner placement="fixed" />}
       <ProductOverlay panels={panels} />
-      {/* A phone's pile and grid both sit on this photograph, fixed behind the
-          scrolling tiles under a scrim so the red type reads. It is sized to the
-          LARGE viewport (lvh) and drawn a size up, so it neither shifts nor
-          resizes as the browser's toolbar slides away while the visitor scrolls
-          (`inset-0` follows the visible viewport and does both). */}
-      <div
-        aria-hidden
-        className="fixed top-0 left-0 -z-10 hidden h-lvh w-full overflow-hidden max-md:group-data-[view=grid]/landing:block"
-      >
-        <Image
-          src="/world/grid-background.webp"
-          alt=""
-          fill
-          sizes="100vw"
-          className="scale-125 object-cover"
-        />
-        <div className="absolute inset-0 bg-ink/65" />
-      </div>
       {/* On a phone <main> is pinned to the screen and this track is slid up
           and down by the FeedPager, so the page itself never scrolls. */}
       <div data-feed-track className="max-md:pb-[4.5rem]">
@@ -157,7 +139,7 @@ export async function LiveLandingScreen({
         <div
           data-feed-stop
           data-feed-world
-          className="flex min-h-dvh items-center justify-center bg-ink max-md:group-data-[view=grid]/landing:bg-transparent max-md:group-data-[view=grid]/landing:bg-none px-5 max-md:group-data-[view=grid]/landing:min-h-0 max-md:group-data-[view=grid]/landing:py-12 md:min-h-0 md:items-start md:pb-[88px]"
+          className="flex min-h-dvh items-center justify-center bg-ink px-5 max-md:group-data-[view=grid]/landing:min-h-0 max-md:group-data-[view=grid]/landing:py-12 md:min-h-0 md:items-start md:pb-[88px]"
         >
           <Link
             href="/world"

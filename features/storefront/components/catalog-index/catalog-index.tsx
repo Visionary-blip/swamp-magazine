@@ -28,8 +28,9 @@ const SECOND_ROW_ON_PHONE = "fc-hoodie";
 const MIDDLE_COLUMN_ON_PHONE = "lurker-tee";
 
 // The product grid under the hero (six across from md up, three across in a
-// phone's grid view): each garment's cutout on ink, name and price
-// beneath, the whole tile the link. A phone opens on it, as a pile (PhonePile)
+// phone's grid view): each garment's cutout on ink, the whole tile the link,
+// with name and price beneath (the phone's grid keeps them for screen
+// readers only). A phone opens on it, as a pile (PhonePile)
 // and has no issue headings. It replaces the film-credits index list at
 // the founder's request -- the visitor scrolls past the photograph and meets the
 // clothes themselves. A product with no cutout uploaded yet still gets a tile
@@ -48,7 +49,7 @@ export function CatalogIndex({
   return (
     <section
       id="products"
-      className="relative bg-ink max-md:group-data-[view=grid]/landing:min-h-dvh max-md:group-data-[view=grid]/landing:bg-transparent max-md:group-data-[view=grid]/landing:bg-none max-md:group-data-[view=grid]/landing:px-2 max-md:group-data-[view=grid]/landing:pt-14 md:px-16 md:py-[88px]"
+      className="relative bg-ink max-md:group-data-[view=grid]/landing:min-h-dvh max-md:group-data-[view=grid]/landing:px-2 max-md:group-data-[view=grid]/landing:pt-14 md:px-16 md:py-[88px]"
     >
       {groups.map((group, groupIndex) => {
         // Where this issue's tiles start in the whole run, so the entrance
@@ -180,11 +181,11 @@ export function CatalogIndex({
                               />
                             ) : null}
                           </div>
-                          <span className="font-display text-2xl leading-none tracking-[0.02em] text-brand-red uppercase transition-[color,opacity] duration-300 md:group-data-[piled=true]/issue:opacity-0 max-md:group-data-[spread=false]/landing:group-data-[view=grid]/landing:opacity-0 group-hover:text-brand-yellow max-md:group-data-[view=grid]/landing:text-sm md:text-2xl lg:text-[30px]">
+                          <span className="max-md:group-data-[view=grid]/landing:sr-only font-display text-2xl leading-none tracking-[0.02em] text-brand-red uppercase transition-[color,opacity] duration-300 md:group-data-[piled=true]/issue:opacity-0 max-md:group-data-[spread=false]/landing:group-data-[view=grid]/landing:opacity-0 group-hover:text-brand-yellow max-md:group-data-[view=grid]/landing:text-sm md:text-2xl lg:text-[30px]">
                             {product.name}
                           </span>
                           {locked ? null : (
-                            <span className="font-display text-lg text-cream/70 transition-opacity duration-300 max-md:group-data-[view=grid]/landing:text-xs md:text-xl md:group-data-[piled=true]/issue:opacity-0 max-md:group-data-[spread=false]/landing:group-data-[view=grid]/landing:opacity-0">
+                            <span className="max-md:group-data-[view=grid]/landing:sr-only font-display text-lg text-cream/70 transition-opacity duration-300 max-md:group-data-[view=grid]/landing:text-xs md:text-xl md:group-data-[piled=true]/issue:opacity-0 max-md:group-data-[spread=false]/landing:group-data-[view=grid]/landing:opacity-0">
                               {/* Every size gone reads as the price's replacement, not a
                               price on something that cannot be bought. */}
                               {product.waitlist
@@ -227,11 +228,11 @@ export function CatalogIndex({
                               />
                             ) : null}
                           </div>
-                          <span className="font-display text-2xl leading-none tracking-[0.02em] text-brand-red uppercase transition-[color,opacity] duration-300 md:group-data-[piled=true]/issue:opacity-0 max-md:group-data-[spread=false]/landing:group-data-[view=grid]/landing:opacity-0 group-hover:text-brand-yellow max-md:group-data-[view=grid]/landing:text-sm md:text-2xl lg:text-[30px]">
+                          <span className="max-md:group-data-[view=grid]/landing:sr-only font-display text-2xl leading-none tracking-[0.02em] text-brand-red uppercase transition-[color,opacity] duration-300 md:group-data-[piled=true]/issue:opacity-0 max-md:group-data-[spread=false]/landing:group-data-[view=grid]/landing:opacity-0 group-hover:text-brand-yellow max-md:group-data-[view=grid]/landing:text-sm md:text-2xl lg:text-[30px]">
                             {product.name}
                           </span>
                           {locked ? null : (
-                            <span className="font-display text-lg text-cream/70 transition-opacity duration-300 max-md:group-data-[view=grid]/landing:text-xs md:text-xl md:group-data-[piled=true]/issue:opacity-0 max-md:group-data-[spread=false]/landing:group-data-[view=grid]/landing:opacity-0">
+                            <span className="max-md:group-data-[view=grid]/landing:sr-only font-display text-lg text-cream/70 transition-opacity duration-300 max-md:group-data-[view=grid]/landing:text-xs md:text-xl md:group-data-[piled=true]/issue:opacity-0 max-md:group-data-[spread=false]/landing:group-data-[view=grid]/landing:opacity-0">
                               {/* Every size gone reads as the price's replacement, not a
                               price on something that cannot be bought. */}
                               {product.waitlist
