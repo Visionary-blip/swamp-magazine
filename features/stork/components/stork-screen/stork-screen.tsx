@@ -44,7 +44,7 @@ export async function StorkScreen() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-4 bg-ink px-4 py-6 pb-16 text-brand-red">
       <RefreshOnReturn />
-      <header className="flex flex-wrap items-start justify-between gap-4">
+      <header className="flex items-start justify-between gap-4">
         <div className="flex flex-col items-start gap-3">
           <h1 className="font-display text-5xl leading-none tracking-[0.03em]">
             STORK

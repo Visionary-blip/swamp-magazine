@@ -11,26 +11,28 @@ export function ProfitFigures({ profit }: { profit: Profit | null }) {
       label: "NET AFTER SHIPPING",
       cents: profit?.netShippedCents,
       color: "text-brand-teal",
-      // The one that counts, so it is bigger.
-      big: true,
+      // On a line of its own.
+      ownLine: true,
     },
   ];
 
   return (
-    <div className="ml-auto flex min-w-0 flex-col items-end gap-2 text-right">
-      <dl className="flex flex-wrap items-end justify-end gap-x-3 gap-y-3 sm:gap-x-4">
-        {figures.map(({ label, cents, color, big }) => (
-          <div key={label} className="flex flex-col items-end gap-1">
+    <div className="flex min-w-0 flex-col items-end gap-2 text-right">
+      <dl className="flex flex-wrap justify-end gap-x-5 gap-y-3">
+        {figures.map(({ label, cents, color, ownLine }) => (
+          <div
+            key={label}
+            className={cn(
+              "flex flex-col items-end gap-1",
+              ownLine && "basis-full",
+            )}
+          >
             <dt className="font-body text-[10px] leading-none tracking-widest text-cream/60">
               + {label}
             </dt>
             <dd
               className={cn(
-                "font-display leading-none tracking-[0.03em] tabular-nums",
-                // Small enough on a phone for all three to share a line.
-                big
-                  ? "text-[2.25rem] sm:text-[2.75rem]"
-                  : "text-[1.625rem] sm:text-[2rem]",
+                "font-display text-[2.8125rem] leading-none tracking-[0.03em] tabular-nums",
                 moneyColor(cents ?? 0, color),
               )}
             >
