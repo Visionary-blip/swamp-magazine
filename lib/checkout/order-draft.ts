@@ -2,10 +2,10 @@ import type {
   CreateCheckoutSessionResult,
   DeliveryMethod,
 } from "@/actions/create-checkout-session";
-import { dials } from "@/config/dials";
 
 import { botchedBaseSize, botchedOffered, parseBotchedSize } from "./botched";
 import { findCodeAddOn } from "./code-add-ons";
+import { shippingRateCents } from "./shipping";
 import { splitDesign, withDesign } from "./designs";
 import { priceLines, twoPackCents } from "./packs";
 
@@ -77,7 +77,7 @@ export type OrderDraftResult =
       item?: { slug: string; size: string };
     };
 
-// One shipping charge per order, however many lines it has: the flat rate is the
+// One shipping charge per order, however many lines it has: the rate is the
 // cost of sending the parcel, not of each garment in it.
 export function resolveOrderDraft(
   products: ProductRow[],
@@ -225,7 +225,7 @@ export function resolveOrderDraft(
     0,
   );
   const shippingCents =
-    delivery === "shipping" ? dials.shippingFlatRateCents : 0;
+    delivery === "shipping" ? shippingRateCents(subtotalCents) : 0;
 
   return {
     status: "success",

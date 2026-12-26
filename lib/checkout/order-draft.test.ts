@@ -237,6 +237,23 @@ describe("resolveOrderDraft code add-ons", () => {
     });
   });
 
+  it.each(["red-square", "green-square", "blue-square"])(
+    "prices %s from the server's list",
+    (slug) => {
+      const result = resolveOrderDraft(
+        [shorts],
+        [line("star-shorts", "M"), line(slug, "ONE SIZE")],
+        "pickup",
+      );
+      expect(result.status).toBe("success");
+      if (result.status !== "success") return;
+      expect(result.draft.lines[1]).toMatchObject({
+        productId: null,
+        unitPriceCents: dials.squarePriceCents,
+      });
+    },
+  );
+
   it("refuses the lighter on its own", () => {
     const result = resolveOrderDraft(
       [],

@@ -8,13 +8,23 @@ import { useEffect, useSyncExternalStore } from "react";
 import { CartCorner, useCart } from "@/features/cart";
 import type { AddOn } from "@/features/storefront";
 
+import { cn } from "@/lib/utils";
+
 import { formatUsd } from "../../lib/order-copy";
 
-// The step between the cart corner and the cart page: each add-on gets the
-// poster a garment gets (the founder's photograph, the cutout dead centre, the
-// name, price and buttons stacked below) and the customer either adds it or goes
-// straight on. Add-ons are only sold with a real garment, so an empty cart has
+// The step between the cart corner and the cart page: the add-ons side by side
+// over the founder's photograph, each with its own ADD ON button, and CHECKOUT
+// below. Add-ons are only sold with a real garment, so an empty cart has
 // nothing to do here and moves on.
+const TILE_WIDTH =
+  "w-[26vw] max-w-[220px] md:w-[min(14vw,22dvh)] md:max-w-none";
+
+const TILE_TEXT =
+  "text-center font-display text-base leading-tight tracking-[0.02em] uppercase md:text-3xl";
+
+const ACTION =
+  "brat text-brand-red transition-colors duration-200 hover:text-brand-yellow focus-visible:text-brand-yellow focus-visible:outline-none";
+
 const subscribeNothing = () => () => {};
 
 export function AddOnsScreen({ addOns }: { addOns: AddOn[] }) {
@@ -28,38 +38,27 @@ export function AddOnsScreen({ addOns }: { addOns: AddOn[] }) {
     () => false,
   );
 
-  // A desktop page: a phone that lands here is sent on to the cart.
   useEffect(() => {
-    if (!mounted) return;
-    const phone = window.matchMedia("(max-width: 767px)").matches;
-    if (phone || items.length === 0) router.replace("/checkout");
+    if (mounted && items.length === 0) router.replace("/checkout");
   }, [mounted, items.length, router]);
 
-  // ADD TO CHECKOUT: whatever add-on is on offer goes into the order, then the
-  // cart page (NO THANKS is a plain link there). One already in the cart is not added twice, and one that has run
-  // out is skipped rather than refused later.
-  function handleCheckout() {
-    for (const addOn of addOns) {
-      if (addOn.soldOut || items.some((item) => item.slug === addOn.slug)) {
-        continue;
-      }
-      cart.addItem({
-        slug: addOn.slug,
-        size: addOn.size,
-        sizes: [],
-        quantity: 1,
-        name: addOn.name,
-        priceCents: addOn.priceCents,
-        cutoutUrl: addOn.cutout?.url ?? null,
-        cutoutAlt: addOn.cutout?.alt ?? "",
-        addOn: true,
-      });
-    }
-    router.push("/checkout");
+  // One of each at most: the button reads ADDED once it is in the cart.
+  function handleAddOn(addOn: AddOn) {
+    cart.addItem({
+      slug: addOn.slug,
+      size: addOn.size,
+      sizes: [],
+      quantity: 1,
+      name: addOn.name,
+      priceCents: addOn.priceCents,
+      cutoutUrl: addOn.cutout?.url ?? null,
+      cutoutAlt: addOn.cutout?.alt ?? "",
+      addOn: true,
+    });
   }
 
   return (
-    <main className="relative isolate flex min-h-dvh flex-col bg-ink max-md:hidden">
+    <main className="relative isolate flex min-h-dvh flex-col bg-ink">
       <Image
         src="/add-ons/background.webp"
         alt=""
@@ -82,39 +81,51 @@ export function AddOnsScreen({ addOns }: { addOns: AddOn[] }) {
       {/* One column with one gap, so the picture, name, price and buttons are
           all the same distance apart; the stack sits low, clear of the music button, with the room above. */}
       <section className="flex grow flex-col items-center justify-end gap-6 px-5 pb-[4.5rem] md:px-16">
-        {addOns.map((addOn) => (
-          <div key={addOn.slug} className="contents">
-            {addOn.cutout ? (
-              <div className="relative mx-auto aspect-square w-[45vw] max-w-[262px] md:w-[min(21.25vw,22.5dvh)] md:max-w-none">
-                <Image
-                  src={addOn.cutout.url}
-                  alt={addOn.cutout.alt || addOn.name}
-                  fill
-                  priority
-                  sizes="(min-width: 768px) 22vw, 45vw"
-                  className="object-contain drop-shadow-2xl"
-                />
-              </div>
-            ) : null}
-            <h1 className="brat text-brand-red">{addOn.name}</h1>
-            <p className="brat text-brand-red">{formatUsd(addOn.priceCents)}</p>
-          </div>
-        ))}
-        <div className="flex justify-center gap-10">
-          <Link
-            href="/checkout"
-            className="brat text-brand-red transition-colors duration-200 hover:text-brand-yellow focus-visible:text-brand-yellow focus-visible:outline-none"
-          >
-            NO THANKS
-          </Link>
-          <button
-            type="button"
-            onClick={handleCheckout}
-            className="brat text-brand-red transition-colors duration-200 hover:text-brand-yellow focus-visible:text-brand-yellow focus-visible:outline-none"
-          >
-            ADD TO CHECKOUT
-          </button>
-        </div>
+        <ul className="flex items-start justify-center gap-4 md:gap-10">
+          {addOns.map((addOn) => {
+            const added = items.some((item) => item.slug === addOn.slug);
+            return (
+              <li
+                key={addOn.slug}
+                className={cn("flex flex-col items-center gap-3", TILE_WIDTH)}
+              >
+                <div className="relative aspect-square w-full">
+                  {addOn.cutout ? (
+                    <Image
+                      src={addOn.cutout.url}
+                      alt={addOn.cutout.alt || addOn.name}
+                      fill
+                      priority
+                      sizes="(min-width: 768px) 15vw, 26vw"
+                      className="object-contain drop-shadow-2xl"
+                    />
+                  ) : null}
+                </div>
+                <h2 className={cn(TILE_TEXT, "text-brand-red")}>
+                  {addOn.name}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => handleAddOn(addOn)}
+                  disabled={added || addOn.soldOut}
+                  aria-label={`Add on ${addOn.name}`}
+                  className={cn(
+                    TILE_TEXT,
+                    "cursor-pointer rounded-full border-2 border-current px-3 py-1 whitespace-nowrap text-brand-yellow transition-colors duration-200 hover:text-cream focus-visible:text-cream focus-visible:outline-none disabled:cursor-default disabled:text-cream/50",
+                  )}
+                >
+                  {addOn.soldOut ? "Sold out" : added ? "Added" : "Add on"}
+                </button>
+                <p className={cn(TILE_TEXT, "text-brand-red")}>
+                  {formatUsd(addOn.priceCents)}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+        <Link href="/checkout" className={ACTION}>
+          CHECKOUT
+        </Link>
       </section>
     </main>
   );

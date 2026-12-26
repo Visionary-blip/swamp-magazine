@@ -6,7 +6,7 @@ import { AddOnsScreen } from "@/features/checkout";
 import { getAddOns } from "@/features/storefront";
 import { isOrderingClosed } from "@/lib/order-capacity.server";
 
-// Same gate as the cart page: an unreleased drop must not be reachable.
+// The step between picking clothes and the cart page. Same gate as the cart page: an unreleased drop must not be reachable.
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
@@ -18,8 +18,6 @@ export default async function AddOnsPage() {
   const mode = await getStorefrontMode();
   if (mode !== "live" || (await isOrderingClosed())) redirect("/");
   const addOns = await getAddOns();
-  // Nothing to offer means the step does not exist: straight on to the cart.
-  if (addOns.length === 0) redirect("/checkout");
   return (
     <>
       <AdminPreviewBar />

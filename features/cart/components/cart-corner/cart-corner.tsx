@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import {
@@ -48,19 +47,7 @@ import { useCart } from "../cart-provider/cart-provider";
 //
 // Renders nothing while the cart is empty, so a first-time visitor never sees an
 // empty widget.
-// The add-ons step is a desktop page: a phone goes straight to the cart.
-function sendPhoneToCart(
-  event: { preventDefault: () => void },
-  router: ReturnType<typeof useRouter>,
-): boolean {
-  if (!window.matchMedia("(max-width: 767px)").matches) return false;
-  event.preventDefault();
-  router.push("/checkout");
-  return true;
-}
-
 export function CartCorner({ placement }: { placement: "fixed" | "inline" }) {
-  const router = useRouter();
   const { items } = useCart();
   if (items.length === 0) return null;
 
@@ -83,9 +70,6 @@ export function CartCorner({ placement }: { placement: "fixed" | "inline" }) {
       <Link
         href="/add-ons"
         aria-label={label}
-        onClick={(event) => {
-          sendPhoneToCart(event, router);
-        }}
         className="absolute inset-0 rounded-[2rem] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-yellow"
       />
       {/* What the cart comes to, left of the garments. Not a target of its
@@ -126,7 +110,6 @@ export function CartCorner({ placement }: { placement: "fixed" | "inline" }) {
 }
 
 function CartThumb({ item, fixed }: { item: CartItem; fixed: boolean }) {
-  const router = useRouter();
   const { removeItem, changeSize } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
   // Switching to B asks for a height and how botched, in the same pop-up the
@@ -196,7 +179,6 @@ function CartThumb({ item, fixed }: { item: CartItem; fixed: boolean }) {
             setTapped(true);
             return;
           }
-          sendPhoneToCart(event, router);
         }}
         className={cn(
           "relative block",
@@ -300,7 +282,6 @@ function ShirtThumb({
   index: 0 | 1;
   fixed: boolean;
 }) {
-  const router = useRouter();
   const { changeShirt, removeShirt } = useCart();
   // Touch only, as on CartThumb: the first tap opens the controls.
   const [tapped, setTapped] = useState(false);
@@ -351,7 +332,6 @@ function ShirtThumb({
             setTapped(true);
             return;
           }
-          sendPhoneToCart(event, router);
         }}
         className={cn(
           "relative block",

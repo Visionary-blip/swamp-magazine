@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useState, useTransition, type FormEvent } from "react";
 
 import { createCheckoutSession } from "@/actions/create-checkout-session";
-import { dials } from "@/config/dials";
 import {
   BotchedDialog,
   cartSubtotalCents,
@@ -20,6 +19,7 @@ import {
   parseBotchedSize,
   sizeMatches,
 } from "@/lib/checkout/botched";
+import { shippingRateCents } from "@/lib/checkout/shipping";
 import { lineTotalCents } from "@/lib/checkout/packs";
 import { cn } from "@/lib/utils";
 
@@ -55,7 +55,7 @@ export function CartCheckout() {
   const subtotalCents = cartSubtotalCents(items);
   const shippingCents =
     delivery === "shipping" && items.length > 0
-      ? dials.shippingFlatRateCents
+      ? shippingRateCents(subtotalCents)
       : 0;
   const totalCents = subtotalCents + shippingCents;
   const deliveryLabel =
@@ -260,7 +260,7 @@ export function CartCheckout() {
           <fieldset disabled={isPending}>
             <legend className="sr-only">DELIVERY</legend>
             <div className="brat flex flex-wrap justify-center gap-x-8">
-              {deliveryOptions.map((option) => (
+              {deliveryOptions(subtotalCents).map((option) => (
                 <label
                   key={option.value}
                   className={cn(

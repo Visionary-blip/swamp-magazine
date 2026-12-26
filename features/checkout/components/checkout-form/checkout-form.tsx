@@ -30,6 +30,7 @@ import {
   pairSize,
   withDesign,
 } from "@/lib/checkout/designs";
+import { shippingRateCents } from "@/lib/checkout/shipping";
 import { lineTotalCents, twoPackCents } from "@/lib/checkout/packs";
 import { cn } from "@/lib/utils";
 
@@ -69,8 +70,8 @@ export type CheckoutFormProps = {
 // The poster's bottom block (the founder's order mockups): red Anton set
 // straight onto the shoot, centred like the YZY store, reading top to bottom as
 // size, delivery, then "+" (put it in the cart and go back to the grid) and
-// place order. PLACE ORDER pays for the whole cart plus whatever size is picked
-// on this page. Every line is the same size -- `brat` owns it. Red is the ink,
+// NEXT, which puts whatever size is picked on this page in the cart and goes on
+// to the add-ons (or, with `dials.addOnsStep` off, pays for it all here). Every line is the same size -- `brat` owns it. Red is the ink,
 // yellow is "this one is live", and the card step sits on a solid panel because
 // Stripe's fields need a flat ground.
 export function CheckoutForm({
@@ -215,7 +216,7 @@ export function CheckoutForm({
   );
   const shippingCents =
     delivery === "shipping" && orderItems.length > 0
-      ? dials.shippingFlatRateCents
+      ? shippingRateCents(subtotalCents)
       : 0;
   const totalCents = subtotalCents + shippingCents;
   const deliveryLabel =
@@ -253,6 +254,17 @@ export function CheckoutForm({
     event.preventDefault();
     if (isPending) return;
     if (!selected || !deliveryChosen) return;
+    // On to the add-ons page, then the cart page, where the whole order is paid.
+    if (dials.addOnsStep) {
+      cart.addItem(selected);
+      setSize(null);
+      setFit(null);
+      setMode(null);
+      setPairPicks([null, null]);
+      setPairSizes([null, null]);
+      router.push("/add-ons");
+      return;
+    }
     setErrorReason(null);
     setGoneLine(null);
     startTransition(async () => {
@@ -762,7 +774,7 @@ export function CheckoutForm({
         <fieldset disabled={isPending} className="max-md:w-full">
           <legend className="sr-only">DELIVERY</legend>
           <div className="brat flex flex-wrap justify-center gap-x-8 max-md:flex-nowrap max-md:gap-x-0 max-md:divide-x max-md:divide-brand-red/40 max-md:border-y max-md:border-brand-red/40 max-md:bg-ink/55">
-            {deliveryOptions.map((option) => (
+            {deliveryOptions(subtotalCents).map((option) => (
               <label
                 key={option.value}
                 className={cn(

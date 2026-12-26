@@ -6,9 +6,18 @@
 export const dials = {
   /**
    * Flat shipping rate in cents, charged when delivery_method is "shipping".
-   * Founder's call; wired into Stripe shipping_options in P3.
+   * Founder's call: raised from $5 on 2026-12-27. Read it through
+   * `shippingRateCents` (lib/checkout/shipping.ts), which applies the discount.
    */
-  shippingFlatRateCents: 500,
+  shippingFlatRateCents: 800,
+
+  /**
+   * The cheaper shipping rate, and the order total (items and add-ons, before
+   * shipping) it takes more than to get it. Exactly $75 pays the full rate.
+   * Founder's call, 2026-12-27.
+   */
+  shippingReducedRateCents: 500,
+  shippingReducedOverCents: 7500,
 
   /**
    * Price in cents of the lighter add-on. It lives in code (lib/checkout/
@@ -16,6 +25,13 @@ export const dials = {
    * is never sold out. Founder's call; $5 is a placeholder.
    */
   lighterPriceCents: 500,
+
+  /**
+   * Price in cents of each of the three square add-ons (red, green, blue). A
+   * stand-in matching the lighter's, set 2026-12-27 until the founder says what
+   * they are and what they cost.
+   */
+  squarePriceCents: 500,
 
   /**
    * The Sleep Shirt's two-pack: the price in cents of two of the same shirt
@@ -102,6 +118,13 @@ export const dials = {
    * kept, so setting this to true brings it back as it was.
    */
   lighterVisible: false,
+
+  /**
+   * Whether NEXT on a product page goes to the add-ons page and then the cart
+   * page to pay (the founder's call, 2026-12-27). False brings back paying on
+   * the product page itself, which is also where the ex-model button lives.
+   */
+  addOnsStep: true,
 
   /**
    * Whether the landing's product grid is scattered, each tile nudged off its cell

@@ -107,8 +107,10 @@ export async function getCatalog(): Promise<CatalogProduct[]> {
 export async function getAddOns(): Promise<AddOn[]> {
   const fromDb = await readDatabaseAddOns();
   // The ones that live in code come after, unless a row already covers the slug.
-  // The lighter is the only one, and it can be switched off (see the dial).
-  const inCode = (dials.lighterVisible ? CODE_ADD_ONS : [])
+  // The lighter can be switched off (see the dial).
+  const inCode = CODE_ADD_ONS.filter(
+    (addOn) => addOn.slug !== "lighter" || dials.lighterVisible,
+  )
     .filter((addOn) => !fromDb.some((row) => row.slug === addOn.slug))
     .map((addOn) => ({
       slug: addOn.slug,

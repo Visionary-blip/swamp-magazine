@@ -12,7 +12,25 @@ export type CodeAddOn = {
   cutout: { url: string; alt: string };
 };
 
+// Stand-ins: each square is a real, buyable line until the founder names what
+// goes in its place. The names are invented.
+function square(color: "red" | "green" | "blue"): CodeAddOn {
+  return {
+    slug: `${color}-square`,
+    name: `${color.toUpperCase()} SQUARE`,
+    priceCents: dials.squarePriceCents,
+    size: "ONE SIZE",
+    cutout: {
+      url: `/add-ons/${color}-square.svg`,
+      alt: `A plain ${color} square`,
+    },
+  };
+}
+
 export const CODE_ADD_ONS: CodeAddOn[] = [
+  square("red"),
+  square("green"),
+  square("blue"),
   {
     slug: "lighter",
     name: "LIL LIGHTER",

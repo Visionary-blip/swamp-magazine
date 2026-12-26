@@ -37,6 +37,8 @@ export const shippingReturnsCopy: { email: string; sections: PolicySection[] } =
           },
         ],
         bullets: [
+          // INVENTED wording, for the founder's review.
+          `Orders over ${formatUsd(dials.shippingReducedOverCents)} ship for ${formatUsd(dials.shippingReducedRateCents)}.`,
           // The founder's wording, in place of a delivery-time figure.
           "Shipping is currently subject to change based on wholesale purchases, finals schedules, and printing times.",
           "Pickup: we email you when your order is ready.",
