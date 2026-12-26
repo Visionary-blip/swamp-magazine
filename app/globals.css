@@ -12,6 +12,8 @@
   --brand-green-light: #b4eaa6;
   /* Stork only: the Sleep Shirt meter, to tell it from the wholesale one. */
   --brand-blue: #5aa8e6;
+  /* Stork's net after shipping: a light greenish blue. */
+  --brand-teal: #86e3d4;
   --cream: #f4eddd;
   /* The closed site's ground: cream gone slightly brown. */
   --paper: #e9dcc2;
@@ -63,6 +65,7 @@
   --color-brand-green: var(--brand-green);
   --color-brand-green-light: var(--brand-green-light);
   --color-brand-blue: var(--brand-blue);
+  --color-brand-teal: var(--brand-teal);
   --color-cream: var(--cream);
   --color-ink: var(--ink);
   --color-brown: var(--brown);

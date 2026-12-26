@@ -39,6 +39,7 @@ describe("computeProfit", () => {
     expect(computeProfit([])).toEqual({
       grossCents: 0,
       netCents: 0,
+      netShippedCents: 0,
       uncosted: [],
       products: [],
       orders: {},
@@ -77,7 +78,7 @@ describe("computeProfit", () => {
     expect(profit.netCents).toBe(5000 - cost);
   });
 
-  it("takes shipping cost off once per shipped order, not per item", () => {
+  it("takes a label off once per shipped order, after net", () => {
     const profit = computeProfit([
       order({
         deliveryMethod: "shipping",
@@ -91,7 +92,8 @@ describe("computeProfit", () => {
     ]);
     expect(profit).toMatchObject({
       grossCents: 3000,
-      netCents: 3000 - 800 - 500,
+      netCents: 3000 - 800,
+      netShippedCents: 3000 - 800 - 820,
       uncosted: [],
     });
   });
@@ -183,9 +185,9 @@ describe("computeProfit", () => {
       order({ id: "test", stripeSessionId: "cs_test_1" }),
     ]);
     expect(orders).toEqual({
-      hoodie: { netCents: 2600, uncosted: false },
-      shipped: { netCents: 3000 - 800 - 500, uncosted: false },
-      croc: { netCents: 2500, uncosted: true },
+      hoodie: { netCents: 2600, labelCents: 0, uncosted: false },
+      shipped: { netCents: 3000 - 800, labelCents: 820, uncosted: false },
+      croc: { netCents: 2500, labelCents: 0, uncosted: true },
     });
   });
 

@@ -55,8 +55,10 @@ export type ProductProfit = {
 };
 
 export type OrderProfit = {
-  /** What was paid less the items' cost and, if shipped, the parcel's. */
+  /** What was paid less the items' cost, before any shipping label. */
   netCents: number;
+  /** The shipping label's cost; 0 for a pickup. */
+  labelCents: number;
   /** True when an item has no cost on record, so the figure is too high. */
   uncosted: boolean;
 };
@@ -78,8 +80,10 @@ export type ToOrder = { orderId: string; itemId: string; pieces: number };
 export type Profit = {
   /** What buyers paid, shipping included. */
   grossCents: number;
-  /** Gross less what the items cost to make and the shipped parcels to send. */
+  /** Gross less what the items cost to make. */
   netCents: number;
+  /** Net less the shipped orders' labels. */
+  netShippedCents: number;
   /** Sold items with no cost on record, so net is too high by what they cost. */
   uncosted: string[];
   /** Every product on sale, and any other that has sold. */
@@ -103,6 +107,7 @@ export function computeProfit(
 ): Profit {
   let grossCents = 0;
   let costCents = 0;
+  let labelCents = 0;
   const byOrder: Profit["orders"] = {};
   const toOrder: ToOrder[] = [];
   const sleepItems: SleepItem[] = [];
@@ -118,8 +123,9 @@ export function computeProfit(
     // A test-mode checkout is marked paid like any other but took no money.
     if (order.stripeSessionId?.startsWith("cs_test_")) continue;
 
-    let orderCostCents =
-      order.deliveryMethod === "shipping" ? dials.shippingCostCents : 0;
+    const orderLabelCents =
+      order.deliveryMethod === "shipping" ? dials.shippingLabelCents : 0;
+    let orderCostCents = 0;
     let orderUncosted = false;
     for (const item of order.items) {
       if (isWholesale(item)) {
@@ -170,8 +176,10 @@ export function computeProfit(
 
     grossCents += order.amountCents ?? 0;
     costCents += orderCostCents;
+    labelCents += orderLabelCents;
     byOrder[order.id] = {
       netCents: (order.amountCents ?? 0) - orderCostCents,
+      labelCents: orderLabelCents,
       uncosted: orderUncosted,
     };
   }
@@ -179,6 +187,7 @@ export function computeProfit(
   return {
     grossCents,
     netCents: grossCents - costCents,
+    netShippedCents: grossCents - costCents - labelCents,
     uncosted: [...uncosted].sort(),
     products: productProfits(catalog, sales),
     orders: byOrder,

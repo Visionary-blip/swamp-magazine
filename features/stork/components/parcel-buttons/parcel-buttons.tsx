@@ -19,20 +19,19 @@ function Envelope() {
   );
 }
 
-/** A rubber stamp: knob, neck, block, and the line it prints. */
+/** A postage stamp: scalloped perforations around a little landscape. */
 function Stamp() {
   return (
     <svg
       aria-hidden="true"
-      viewBox="0 0 16 16"
+      viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.5"
-      className="size-3.5"
+      strokeWidth="1.75"
+      className="-my-0.5 size-[1.125rem]"
     >
-      <path d="M6 9.5V7L5 5V1.5h6V5L10 7v2.5" />
-      <rect x="2.5" y="9.5" width="11" height="2.5" />
-      <line x1="2" y1="14.75" x2="14" y2="14.75" />
+      <path d="M2 2h2.5a2 2 0 0 0 4 0h1.5a2 2 0 0 0 4 0h1.5a2 2 0 0 0 4 0H22v2.5a2 2 0 0 0 0 4v1.5a2 2 0 0 0 0 4v1.5a2 2 0 0 0 0 4V22h-2.5a2 2 0 0 0-4 0H14a2 2 0 0 0-4 0H8.5a2 2 0 0 0-4 0H2v-2.5a2 2 0 0 0 0-4V14a2 2 0 0 0 0-4V8.5a2 2 0 0 0 0-4Z" />
+      <polyline points="7,16 10.5,11 13,14 14.5,12.5 17,16 7,16" />
     </svg>
   );
 }

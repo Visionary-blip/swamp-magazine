@@ -71,11 +71,12 @@ export const dials = {
   },
 
   /**
-   * What shipping one order costs the founder, in cents, taken off Stork's net
-   * once per shipped order. Separate from `shippingFlatRateCents`, which is
-   * what the buyer pays. Founder's number, 2026-11-28.
+   * What the shipping label for one order costs the founder, in cents, taken
+   * off once per shipped order to give Stork's net after shipping. Separate
+   * from `shippingFlatRateCents`, which is what the buyer pays. Founder's
+   * number, 2026-12-26; it replaced a $5 estimate.
    */
-  shippingCostCents: 500,
+  shippingLabelCents: 820,
 
   /**
    * Whether the shop is locked: the landing grid stays up with a mosaic over

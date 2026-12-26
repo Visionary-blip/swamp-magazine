@@ -13,6 +13,30 @@ import { OrderItem } from "../order-item/order-item";
 import { ParcelButtons } from "../parcel-buttons/parcel-buttons";
 import { StageButtons } from "../stage-buttons/stage-buttons";
 
+/** What one order made; a shipped one also shows its label and what is left. */
+function OrderNet({ profit }: { profit: OrderProfit }) {
+  const { netCents, labelCents } = profit;
+  const after = netCents - labelCents;
+
+  return (
+    <div className="flex shrink-0 flex-col items-end gap-1 font-display leading-none tracking-[0.03em] tabular-nums">
+      <p className={`text-2xl ${moneyColor(netCents)}`}>
+        {formatProfit(netCents)}
+      </p>
+      {labelCents > 0 ? (
+        <>
+          <p className={`text-base ${moneyColor(-labelCents)}`}>
+            {formatProfit(-labelCents)}
+          </p>
+          <p className={`text-2xl ${moneyColor(after, "text-brand-teal")}`}>
+            {formatProfit(after)}
+          </p>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
 /** One bar of the log: who bought what, and how far along it is. */
 export function PurchaseRow({
   purchase,
@@ -35,13 +59,7 @@ export function PurchaseRow({
             </p>
             {ships ? <ParcelButtons orderId={purchase.id} /> : null}
           </div>
-          {profit ? (
-            <p
-              className={`shrink-0 font-display text-2xl leading-none tracking-[0.03em] tabular-nums ${moneyColor(profit.netCents)}`}
-            >
-              {formatProfit(profit.netCents)}
-            </p>
-          ) : null}
+          {profit ? <OrderNet profit={profit} /> : null}
         </div>
         {profit?.uncosted ? (
           <p className="font-body text-[10px] tracking-widest text-cream/60 group-data-[done]/log:text-brand-green/70">
