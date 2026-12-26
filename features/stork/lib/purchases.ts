@@ -72,6 +72,14 @@ const HIDDEN_ORDER_IDS = new Set([
   "20b92e49-6dec-49b9-8cc2-99017864cea2",
 ]);
 
+// Paid for as shipping but handed over in person, per the founder: Penelope
+// Arredondo's order. Stork reads these as pickups, so they drop off the label
+// maker and carry no postage cost. The database and the admin still say ship.
+const PICKUP_ORDER_IDS = new Set(["e47a2686-f734-42f3-b84c-f248b83b7caf"]);
+
+const deliveryMethodOf = (row: { id: string; delivery_method: string }) =>
+  PICKUP_ORDER_IDS.has(row.id) ? "pickup" : row.delivery_method;
+
 type Row = {
   id: string;
   status: string;
@@ -176,7 +184,7 @@ export async function getProfit(): Promise<Profit | null> {
         .map((row) => ({
           id: row.id,
           delivered: row.status === "fulfilled" || row.status === "picked_up",
-          deliveryMethod: row.delivery_method,
+          deliveryMethod: deliveryMethodOf(row),
           amountCents: row.amount_total_cents,
           stripeSessionId: row.stripe_checkout_session_id,
           items: (row.order_items ?? []).map((item) => ({
@@ -242,7 +250,7 @@ export async function getStats(): Promise<Stats | null> {
         .map((row) => ({
           email: row.customer_email,
           name: row.customer_name,
-          shipped: row.delivery_method === "shipping",
+          shipped: deliveryMethodOf(row) === "shipping",
           state: toState(row.shipping_address),
           items: (row.order_items ?? []).map((item) => ({
             name: item.product_name,
@@ -419,9 +427,8 @@ export async function moveStage(
 }
 
 function toPurchase(row: Row): Purchase {
-  const deliveryMethod = isDeliveryMethod(row.delivery_method)
-    ? row.delivery_method
-    : "pickup";
+  const method = deliveryMethodOf(row);
+  const deliveryMethod = isDeliveryMethod(method) ? method : "pickup";
   return {
     id: row.id,
     status: isOrderStatus(row.status) ? row.status : "pending",
