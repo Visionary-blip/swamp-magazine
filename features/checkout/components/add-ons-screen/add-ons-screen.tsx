@@ -42,8 +42,13 @@ export function AddOnsScreen({ addOns }: { addOns: AddOn[] }) {
     if (mounted && items.length === 0) router.replace("/checkout");
   }, [mounted, items.length, router]);
 
-  // One of each at most: the button reads ADDED once it is in the cart.
+  // One of each at most: the button reads ADDED once it is in the cart, and a
+  // second press takes it back out.
   function handleAddOn(addOn: AddOn) {
+    if (items.some((item) => item.slug === addOn.slug)) {
+      cart.removeItem(addOn.slug, addOn.size);
+      return;
+    }
     cart.addItem({
       slug: addOn.slug,
       size: addOn.size,
@@ -107,11 +112,15 @@ export function AddOnsScreen({ addOns }: { addOns: AddOn[] }) {
                 <button
                   type="button"
                   onClick={() => handleAddOn(addOn)}
-                  disabled={added || addOn.soldOut}
+                  disabled={addOn.soldOut && !added}
+                  aria-pressed={added}
                   aria-label={`Add on ${addOn.name}`}
                   className={cn(
                     TILE_TEXT,
-                    "cursor-pointer rounded-full border-2 border-current px-3 py-1 whitespace-nowrap text-brand-yellow transition-colors duration-200 hover:text-cream focus-visible:text-cream focus-visible:outline-none disabled:cursor-default disabled:text-cream/50",
+                    "cursor-pointer rounded-full border border-current px-3 py-1 whitespace-nowrap text-brand-red transition-colors duration-200 hover:text-brand-yellow focus-visible:text-brand-yellow focus-visible:outline-none active:text-brand-yellow disabled:cursor-default",
+                    // Yellow once it is in the cart; dim only when there is none.
+                    added && "text-brand-yellow",
+                    addOn.soldOut && "opacity-50",
                   )}
                 >
                   {addOn.soldOut ? "Sold out" : added ? "Added" : "Add on"}

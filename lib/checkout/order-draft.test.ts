@@ -254,6 +254,24 @@ describe("resolveOrderDraft code add-ons", () => {
     },
   );
 
+  it("counts add-ons toward the cheaper shipping", () => {
+    // $75 of garments pays the full rate; one square takes it over.
+    const garments = line("star-shorts", "M", 3);
+    const priced = { ...shorts, price_cents: 2500 };
+    const without = resolveOrderDraft([priced], [garments], "shipping");
+    const withSquare = resolveOrderDraft(
+      [priced],
+      [garments, line("red-square", "ONE SIZE")],
+      "shipping",
+    );
+    expect(without).toMatchObject({
+      draft: { shippingCents: dials.shippingFlatRateCents },
+    });
+    expect(withSquare).toMatchObject({
+      draft: { shippingCents: dials.shippingReducedRateCents },
+    });
+  });
+
   it("refuses the lighter on its own", () => {
     const result = resolveOrderDraft(
       [],

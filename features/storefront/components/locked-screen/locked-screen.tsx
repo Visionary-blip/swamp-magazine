@@ -16,7 +16,7 @@ export function LockedScreen() {
         width={1296}
         height={2000}
         priority
-        className="h-auto max-h-[60dvh] w-auto max-w-full"
+        className="h-auto max-h-[30dvh] w-auto max-w-full"
       />
       <p className="max-w-md text-center font-display text-2xl leading-tight tracking-[0.05em] text-ink uppercase">
         {storefrontCopy.lockedNotice}
