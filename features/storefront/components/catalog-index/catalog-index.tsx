@@ -23,9 +23,9 @@ const TILE_WIDTH = "md:w-[calc((100%-10rem)/6)]";
 // grid. Visual order only: the feed and the desktop row keep the catalog's.
 const SECOND_ROW_ON_PHONE = "fc-hoodie";
 
-// And the Lurker Tee in that grid's middle column, directly under the Star
-// Shorts rather than under the longsleeve.
-const MIDDLE_COLUMN_ON_PHONE = "lurker-tee";
+// And the Lurker Tee between the longsleeve and the College Arch, on their line:
+// the arch gives way by one place.
+const AFTER_LURKER_TEE_ON_PHONE = "college-arch";
 
 // The product grid under the hero (six across from md up, three across in a
 // phone's grid view): each garment's cutout on ink, the whole tile the link,
@@ -123,8 +123,8 @@ export function CatalogIndex({
                       !scatter && TILE_WIDTH,
                       product.slug === SECOND_ROW_ON_PHONE &&
                         "max-md:group-data-[view=grid]/landing:order-1",
-                      product.slug === MIDDLE_COLUMN_ON_PHONE &&
-                        "max-md:group-data-[view=grid]/landing:col-start-2",
+                      product.slug === AFTER_LURKER_TEE_ON_PHONE &&
+                        "max-md:group-data-[view=grid]/landing:order-1",
                       scatter &&
                         "md:[transform:translate(var(--sx),var(--sy))_scale(var(--ss))]",
                     )}

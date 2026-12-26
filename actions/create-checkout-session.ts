@@ -106,13 +106,16 @@ export async function createCheckoutSession(
     const first = await supabase
       .from("products")
       .select(PRODUCT_SELECT)
-      .in("slug", slugs);
+      .in("slug", slugs)
+      // Hidden in the admin is off sale, even for a cart filled before.
+      .eq("active", true);
     const result =
       first.error?.code === "42703"
         ? await supabase
             .from("products")
             .select(LEGACY_PRODUCT_SELECT)
             .in("slug", slugs)
+            .eq("active", true)
         : first;
     const products = result.data as ProductRow[] | null;
     const productError = result.error;
