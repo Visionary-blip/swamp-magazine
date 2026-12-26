@@ -3,6 +3,7 @@
 import { cn } from "@/lib/utils";
 
 import { useBought, useMarked } from "../../lib/use-marked";
+import { StepButton } from "../step-button/step-button";
 
 /** Two straight strokes with square ends; the ✓ character is drawn like a brush. */
 function Check() {
@@ -36,91 +37,18 @@ function Flame() {
   );
 }
 
-function Envelope() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      className="size-3.5"
-    >
-      <rect x="1.5" y="3" width="13" height="10" />
-      <polyline points="1.5,3.5 8,9 14.5,3.5" />
-    </svg>
-  );
-}
-
-/**
- * The order is packaged. One mark for the whole parcel, so the envelope on every
- * line of an order lights together.
- */
-function PackagedButton({ orderId, blue }: { orderId: string; blue: boolean }) {
-  const [packaged, toggle] = useMarked(`${orderId}:packaged`);
-
-  return (
-    <StepButton
-      pressed={packaged}
-      onClick={toggle}
-      blue={blue}
-      label="PACKAGED"
-    >
-      <Envelope />
-    </StepButton>
-  );
-}
-
-function StepButton({
-  pressed,
-  onClick,
-  blue,
-  label,
-  children,
-}: {
-  pressed: boolean;
-  onClick: () => void;
-  blue: boolean;
-  /** The name of a button that shows only an icon. */
-  label?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-pressed={pressed}
-      onClick={onClick}
-      className={cn(
-        "flex items-center justify-center rounded-full border px-3 py-1.5 font-display text-xs leading-none tracking-[0.1em] transition-colors duration-200 focus-visible:border-brand-yellow focus-visible:outline-none",
-        pressed
-          ? blue
-            ? "border-brand-blue bg-brand-blue text-ink"
-            : "border-brand-green bg-brand-green text-ink"
-          : "border-brand-red/35 text-brand-red/50 group-data-[done]/log:border-brand-green/35 group-data-[done]/log:text-brand-green/50",
-      )}
-    >
-      {children}
-    </button>
-  );
-}
-
 /**
  * One line of an order. Tap it to mark it, green or blue, tap again to undo.
  * ACQUIRED beside it says the piece is in hand: the line keeps its color and
  * gets a check, until either one is tapped again. PRINTED is its own mark, and
- * so is the flame: the piece has been heat set. A line of an order being shipped
- * also gets the envelope.
+ * so is the flame: the piece has been heat set.
  */
 export function OrderItem({
   id,
   tone = "green",
-  parcelId,
   children,
 }: {
   id: string;
-  /** The order's id when it is being shipped; absent for a pickup. */
-  parcelId?: string;
   tone?: "green" | "blue";
   children: React.ReactNode;
 }) {
@@ -163,7 +91,6 @@ export function OrderItem({
         >
           <Flame />
         </StepButton>
-        {parcelId ? <PackagedButton orderId={parcelId} blue={blue} /> : null}
       </div>
     </div>
   );

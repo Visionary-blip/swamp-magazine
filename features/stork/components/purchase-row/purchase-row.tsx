@@ -10,6 +10,7 @@ import {
 } from "../../lib/profit";
 import type { Purchase } from "../../lib/purchases";
 import { OrderItem } from "../order-item/order-item";
+import { ParcelButtons } from "../parcel-buttons/parcel-buttons";
 import { StageButtons } from "../stage-buttons/stage-buttons";
 
 /** One bar of the log: who bought what, and how far along it is. */
@@ -28,9 +29,12 @@ export function PurchaseRow({
     <div className="flex flex-col gap-3 rounded-2xl border border-brand-red/70 p-4 group-data-[done]/log:border-brand-green">
       <div className="flex min-w-0 flex-col gap-1">
         <div className="flex items-start justify-between gap-3">
-          <p className="min-w-0 font-display text-2xl leading-none tracking-[0.03em] break-words group-data-[done]/log:text-brand-green">
-            {purchase.customerName?.toUpperCase() ?? "NO NAME"}
-          </p>
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+            <p className="min-w-0 font-display text-2xl leading-none tracking-[0.03em] break-words group-data-[done]/log:text-brand-green">
+              {purchase.customerName?.toUpperCase() ?? "NO NAME"}
+            </p>
+            {ships ? <ParcelButtons orderId={purchase.id} /> : null}
+          </div>
           {profit ? (
             <p
               className={`shrink-0 font-display text-2xl leading-none tracking-[0.03em] tabular-nums ${moneyColor(profit.netCents)}`}
@@ -49,7 +53,6 @@ export function PurchaseRow({
             key={item.id}
             id={item.id}
             tone={item.slug === SLEEP_SHIRT ? "blue" : "green"}
-            parcelId={ships ? purchase.id : undefined}
           >
             {item.quantity} &times; {item.name} ({item.size})
           </OrderItem>
