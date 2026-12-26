@@ -19,6 +19,7 @@ const NAV_ITEMS = [
   { href: adminRoutes.products, label: "PRODUCTS", ready: true, exact: false },
   { href: adminRoutes.slots, label: "IMAGES", ready: true, exact: false },
   { href: adminRoutes.orders, label: "ORDERS", ready: true, exact: false },
+  { href: adminRoutes.labels, label: "LABELS", ready: true, exact: false },
 ] as const;
 
 const itemClasses =

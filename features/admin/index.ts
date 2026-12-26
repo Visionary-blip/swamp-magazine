@@ -1,4 +1,5 @@
 export { AdminDashboardScreen } from "./components/admin-dashboard-screen/admin-dashboard-screen";
+export { AdminLabelsScreen } from "./components/admin-labels-screen/admin-labels-screen";
 export { AdminOrdersScreen } from "./components/admin-orders-screen/admin-orders-screen";
 export { AdminProductsScreen } from "./components/admin-products-screen/admin-products-screen";
 export { AdminSlotsScreen } from "./components/admin-slots-screen/admin-slots-screen";
