@@ -13,7 +13,6 @@ export const adminRoutes = {
   products: "/admin/products",
   slots: "/admin/slots",
   orders: "/admin/orders",
-  labels: "/admin/labels",
 } as const;
 
 // Stork, the founder's purchase log, is its own page behind the same sign-in.

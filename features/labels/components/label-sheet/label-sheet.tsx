@@ -1,10 +1,10 @@
-import { spotifyCodeSrc, type LabelSheet as Sheet } from "../../lib/label";
+import spotifyGraphic from "../../assets/spotify-open.webp";
 
 export type SheetSize = "letter" | "4x6";
 
 type LabelSheetProps = {
   size: SheetSize;
-  sheet: Sheet;
+  sheet: { image: string | null; label: string | null };
   to: string;
   from: string;
 };
@@ -18,7 +18,7 @@ const boxClasses =
 const sheetClasses: Record<SheetSize, string> = {
   letter:
     "h-[10.99in] w-[8.5in] content-start grid-cols-[4in_1fr] grid-rows-[4.3in_1.62in] p-[0.2in]",
-  "4x6": "h-[5.99in] w-[4in] grid-rows-[2.55in_1fr_0.95in] p-[0.12in]",
+  "4x6": "h-[5.99in] w-[4in] grid-rows-[2.3in_1fr_1.37in] p-[0.12in]",
 };
 
 export function LabelSheet({ size, sheet, to, from }: LabelSheetProps) {
@@ -66,13 +66,14 @@ export function LabelSheet({ size, sheet, to, from }: LabelSheetProps) {
         )}
       </div>
 
+      {/* The founder's graphic brings its own frame. */}
       <div
-        className={`${boxClasses} flex items-center justify-center p-[0.1in] ${letter ? "col-start-2 row-start-2" : ""}`}
+        className={`flex min-h-0 items-center justify-center ${letter ? "col-start-2 row-start-2" : ""}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- must be in the page as is when the print dialog opens */}
         <img
-          src={spotifyCodeSrc}
-          alt="Spotify code for Hey Daddy by Usher"
+          src={spotifyGraphic.src}
+          alt="Only open after playing song: Spotify code"
           className="max-h-full w-full object-contain"
         />
       </div>

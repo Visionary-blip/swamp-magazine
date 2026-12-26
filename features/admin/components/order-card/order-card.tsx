@@ -1,9 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 
-import { adminRoutes } from "../../lib/admin-routes";
 import type { AdminOrder } from "../../lib/orders";
 import {
   deliveryLabel,
@@ -122,12 +120,6 @@ export function OrderCard({ order }: { order: AdminOrder }) {
                   NO ADDRESS ON THIS ORDER. EMAIL THEM BEFORE YOU POST IT
                 </p>
               )}
-              <Link
-                href={`${adminRoutes.labels}?order=${order.id}`}
-                className="self-start border-2 border-current px-3 py-2 font-display text-sm tracking-wide"
-              >
-                MAKE LABEL
-              </Link>
             </div>
           ) : (
             <p className="font-body text-xs tracking-widest opacity-70">

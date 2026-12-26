@@ -27,6 +27,8 @@ export type Purchase = {
   customerEmail: string | null;
   /** The address on one line, for a shipped order. */
   shipTo: string | null;
+  /** The same address a line at a time, for printing. */
+  shipLines: string[];
   amountCents: number | null;
   createdAt: string;
   items: {
@@ -433,6 +435,10 @@ function toPurchase(row: Row): Purchase {
       deliveryMethod === "shipping"
         ? toAddressLine(row.shipping_address)
         : null,
+    shipLines:
+      deliveryMethod === "shipping"
+        ? toAddressLines(row.shipping_address, row.customer_name)
+        : [],
     amountCents: row.amount_total_cents,
     createdAt: row.created_at,
     items: (row.order_items ?? []).map((item) => ({
@@ -443,6 +449,27 @@ function toPurchase(row: Row): Purchase {
       slug: item.products?.slug ?? null,
     })),
   };
+}
+
+function toAddressLines(value: unknown, fallbackName: string | null) {
+  if (!value || typeof value !== "object") return [];
+  const outer = value as Record<string, unknown>;
+  const source = (
+    outer.address && typeof outer.address === "object" ? outer.address : outer
+  ) as Record<string, unknown>;
+  const text = (part: unknown) => (typeof part === "string" ? part.trim() : "");
+  const cityState = [text(source.city), text(source.state)]
+    .filter(Boolean)
+    .join(", ");
+
+  return [
+    text(outer.name) || text(fallbackName),
+    text(source.line1),
+    text(source.line2),
+    [cityState, text(source.postal_code) || text(source.postalCode)]
+      .filter(Boolean)
+      .join(" "),
+  ].filter(Boolean);
 }
 
 // Stripe stores either the address itself or `{ name, address }`.

@@ -1,14 +1,16 @@
-// The sheet is photos of real people, so it is kept on the device that prints
-// rather than in public/, where anyone with the URL could load it.
+// The photos are of real people, so they are kept in the browser that prints
+// rather than in public/, which the live site serves to anyone.
+export type ModelPhoto = { id: string; model: string; file: Blob };
+
 const STORE = "files";
-const KEY = "model-sheet";
+const KEY = "photos";
 
 function run<T>(
   mode: IDBTransactionMode,
   action: (store: IDBObjectStore) => IDBRequest<T>,
 ): Promise<T> {
   return new Promise((resolve, reject) => {
-    const open = indexedDB.open("swamp-labels", 1);
+    const open = indexedDB.open("swamp-label-photos", 1);
     open.onupgradeneeded = () => open.result.createObjectStore(STORE);
     open.onerror = () => reject(open.error);
     open.onsuccess = () => {
@@ -23,10 +25,10 @@ function run<T>(
   });
 }
 
-export function saveModelSheet(file: Blob) {
-  return run("readwrite", (store) => store.put(file, KEY));
+export function savePhotos(photos: ModelPhoto[]) {
+  return run("readwrite", (store) => store.put(photos, KEY));
 }
 
-export function loadModelSheet() {
-  return run<Blob | undefined>("readonly", (store) => store.get(KEY));
+export function loadPhotos() {
+  return run<ModelPhoto[] | undefined>("readonly", (store) => store.get(KEY));
 }

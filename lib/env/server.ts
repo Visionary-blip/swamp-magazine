@@ -20,8 +20,10 @@ const serverEnvSchema = z
     STRIPE_SECRET_KEY: z.string().min(1).optional(),
     STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),
     ADMIN_EMAILS: z.string().optional(),
+    NODE_ENV: z.string().optional(),
   })
   .transform((raw) => ({
+    isDevelopment: raw.NODE_ENV === "development",
     supabaseSecretKey: raw.SUPABASE_SECRET_KEY,
     resendApiKey: raw.RESEND_API_KEY,
     resendFrom: raw.RESEND_FROM,
@@ -40,4 +42,5 @@ export const serverEnv = serverEnvSchema.parse({
   STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
   STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
   ADMIN_EMAILS: process.env.ADMIN_EMAILS,
+  NODE_ENV: process.env.NODE_ENV,
 });
