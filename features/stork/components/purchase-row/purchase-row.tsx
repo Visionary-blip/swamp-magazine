@@ -22,6 +22,7 @@ export function PurchaseRow({
   profit?: OrderProfit;
 }) {
   const stage = stageOf(purchase.status, purchase.productionStage);
+  const ships = purchase.deliveryMethod === "shipping";
 
   return (
     <div className="flex flex-col gap-3 rounded-2xl border border-brand-red/70 p-4 group-data-[done]/log:border-brand-green">
@@ -48,6 +49,7 @@ export function PurchaseRow({
             key={item.id}
             id={item.id}
             tone={item.slug === SLEEP_SHIRT ? "blue" : "green"}
+            parcelId={ships ? purchase.id : undefined}
           >
             {item.quantity} &times; {item.name} ({item.size})
           </OrderItem>
@@ -74,7 +76,7 @@ export function PurchaseRow({
         ) : null}
       </div>
       {stage ? (
-        <StageButtons orderId={purchase.id} />
+        <StageButtons orderId={purchase.id} ships={ships} />
       ) : (
         <p className="rounded-full border border-brand-red/40 px-3 py-2 font-display text-xs leading-none tracking-[0.1em] text-brand-red/70">
           {statusLabel[purchase.status]}

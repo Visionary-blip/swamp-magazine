@@ -36,6 +36,41 @@ function Flame() {
   );
 }
 
+function Envelope() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      className="size-3.5"
+    >
+      <rect x="1.5" y="3" width="13" height="10" />
+      <polyline points="1.5,3.5 8,9 14.5,3.5" />
+    </svg>
+  );
+}
+
+/**
+ * The order is packaged. One mark for the whole parcel, so the envelope on every
+ * line of an order lights together.
+ */
+function PackagedButton({ orderId, blue }: { orderId: string; blue: boolean }) {
+  const [packaged, toggle] = useMarked(`${orderId}:packaged`);
+
+  return (
+    <StepButton
+      pressed={packaged}
+      onClick={toggle}
+      blue={blue}
+      label="PACKAGED"
+    >
+      <Envelope />
+    </StepButton>
+  );
+}
+
 function StepButton({
   pressed,
   onClick,
@@ -74,14 +109,18 @@ function StepButton({
  * One line of an order. Tap it to mark it, green or blue, tap again to undo.
  * ACQUIRED beside it says the piece is in hand: the line keeps its color and
  * gets a check, until either one is tapped again. PRINTED is its own mark, and
- * so is the flame: the piece has been heat set.
+ * so is the flame: the piece has been heat set. A line of an order being shipped
+ * also gets the envelope.
  */
 export function OrderItem({
   id,
   tone = "green",
+  parcelId,
   children,
 }: {
   id: string;
+  /** The order's id when it is being shipped; absent for a pickup. */
+  parcelId?: string;
   tone?: "green" | "blue";
   children: React.ReactNode;
 }) {
@@ -124,6 +163,7 @@ export function OrderItem({
         >
           <Flame />
         </StepButton>
+        {parcelId ? <PackagedButton orderId={parcelId} blue={blue} /> : null}
       </div>
     </div>
   );

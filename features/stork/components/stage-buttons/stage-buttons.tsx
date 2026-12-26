@@ -4,13 +4,8 @@ import { cn } from "@/lib/utils";
 
 import { useMarked } from "../../lib/use-marked";
 
-/**
- * The one step of a whole order, tapped by hand and tapped again to undo;
- * buying and printing are marked line by line. A mark for the founder's own
- * tracking, kept on this device: it does not touch the order itself.
- */
-export function StageButtons({ orderId }: { orderId: string }) {
-  const [marked, toggle] = useMarked(`${orderId}:delivered`);
+function OrderButton({ id, label }: { id: string; label: string }) {
+  const [marked, toggle] = useMarked(id);
 
   return (
     <button
@@ -24,7 +19,30 @@ export function StageButtons({ orderId }: { orderId: string }) {
           : "border-brand-red/35 text-brand-red/50 group-data-[done]/log:border-brand-green/35 group-data-[done]/log:text-brand-green/50",
       )}
     >
-      ORDER DELIVERED
+      {label}
     </button>
+  );
+}
+
+/**
+ * The steps of a whole order, tapped by hand and tapped again to undo; buying,
+ * printing and heat setting are marked line by line. Only a shipped order goes
+ * out in the mail first. Marks for the founder's own tracking, kept on this
+ * device: they do not touch the order itself.
+ */
+export function StageButtons({
+  orderId,
+  ships,
+}: {
+  orderId: string;
+  ships: boolean;
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      {ships ? (
+        <OrderButton id={`${orderId}:shipped`} label="ORDER SHIPPED OUT" />
+      ) : null}
+      <OrderButton id={`${orderId}:delivered`} label="ORDER DELIVERED" />
+    </div>
   );
 }
