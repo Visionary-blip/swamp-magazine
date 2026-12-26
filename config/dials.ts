@@ -79,6 +79,15 @@ export const dials = {
   shippingLabelCents: 820,
 
   /**
+   * What Stripe keeps of each card payment: a share of the amount paid plus a
+   * fixed fee. Stork takes it off net. Stripe's standard US card rate, assumed
+   * 2026-12-26 rather than read from the account: international and some other
+   * payments cost more.
+   */
+  stripeFeeRate: 0.029,
+  stripeFeeFixedCents: 30,
+
+  /**
    * Whether the shop is locked: the landing grid stays up with a mosaic over
    * every product and nothing can be opened or bought. Every order path follows
    * it (product pages, add-ons and checkout send visitors back to "/", and the

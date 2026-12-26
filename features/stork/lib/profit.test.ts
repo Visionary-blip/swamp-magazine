@@ -28,7 +28,8 @@ function order(overrides: Partial<ProfitOrder> = {}): ProfitOrder {
     delivered: false,
     deliveryMethod: "pickup",
     amountCents: 2500,
-    stripeSessionId: "cs_live_1",
+    // Entered by hand, so no Stripe fee muddies the sums below.
+    stripeSessionId: null,
     items: [line("fc-shirt", "FC Tee")],
     ...overrides,
   };
@@ -40,6 +41,7 @@ describe("computeProfit", () => {
       grossCents: 0,
       netCents: 0,
       netShippedCents: 0,
+      stripeFeeCents: 0,
       uncosted: [],
       products: [],
       orders: {},
@@ -96,6 +98,19 @@ describe("computeProfit", () => {
       netShippedCents: 3000 - 800 - 820,
       uncosted: [],
     });
+  });
+
+  it("takes Stripe's fee off each card payment, and no other order", () => {
+    const profit = computeProfit([
+      order({ id: "card", stripeSessionId: "cs_live_1", amountCents: 3000 }),
+      order({ id: "hand" }),
+      order({ id: "free", stripeSessionId: "cs_live_2", amountCents: 0 }),
+    ]);
+    // 2.9% of $30 is 87 cents, plus 30.
+    expect(profit.stripeFeeCents).toBe(117);
+    expect(profit.orders.card?.netCents).toBe(3000 - 800 - 117);
+    expect(profit.orders.hand?.netCents).toBe(2500 - 800);
+    expect(profit.netCents).toBe(3000 + 2500 - 800 * 3 - 117);
   });
 
   it("leaves test-mode checkouts out", () => {

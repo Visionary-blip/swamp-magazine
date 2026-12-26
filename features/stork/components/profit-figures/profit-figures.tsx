@@ -1,3 +1,4 @@
+import { formatUsd } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 import { formatProfit, moneyColor, type Profit } from "../../lib/profit";
@@ -41,6 +42,11 @@ export function ProfitFigures({ profit }: { profit: Profit | null }) {
           </div>
         ))}
       </dl>
+      {profit && profit.stripeFeeCents > 0 ? (
+        <p className="font-body text-[10px] tracking-widest text-cream/60">
+          NET IS AFTER {formatUsd(profit.stripeFeeCents)} IN STRIPE FEES.
+        </p>
+      ) : null}
       {profit && profit.uncosted.length > 0 ? (
         <p className="max-w-48 font-body text-[10px] tracking-widest text-cream/60">
           NET IS MISSING A COST FOR {profit.uncosted.join(", ").toUpperCase()}.

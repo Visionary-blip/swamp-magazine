@@ -55,7 +55,7 @@ export type ProductProfit = {
 };
 
 export type OrderProfit = {
-  /** What was paid less the items' cost, before any shipping label. */
+  /** What was paid less the items' cost and Stripe's fee, before any label. */
   netCents: number;
   /** The shipping label's cost; 0 for a pickup. */
   labelCents: number;
@@ -80,8 +80,10 @@ export type ToOrder = { orderId: string; itemId: string; pieces: number };
 export type Profit = {
   /** What buyers paid, shipping included. */
   grossCents: number;
-  /** Gross less what the items cost to make. */
+  /** Gross less what the items cost to make and Stripe's fees. */
   netCents: number;
+  /** What Stripe kept, already taken off net. */
+  stripeFeeCents: number;
   /** Net less the shipped orders' labels. */
   netShippedCents: number;
   /** Sold items with no cost on record, so net is too high by what they cost. */
@@ -108,6 +110,7 @@ export function computeProfit(
   let grossCents = 0;
   let costCents = 0;
   let labelCents = 0;
+  let feeCents = 0;
   const byOrder: Profit["orders"] = {};
   const toOrder: ToOrder[] = [];
   const sleepItems: SleepItem[] = [];
@@ -174,6 +177,10 @@ export function computeProfit(
       }
     }
 
+    const orderFeeCents = stripeFee(order);
+    feeCents += orderFeeCents;
+    orderCostCents += orderFeeCents;
+
     grossCents += order.amountCents ?? 0;
     costCents += orderCostCents;
     labelCents += orderLabelCents;
@@ -188,6 +195,7 @@ export function computeProfit(
     grossCents,
     netCents: grossCents - costCents,
     netShippedCents: grossCents - costCents - labelCents,
+    stripeFeeCents: feeCents,
     uncosted: [...uncosted].sort(),
     products: productProfits(catalog, sales),
     orders: byOrder,
@@ -195,6 +203,15 @@ export function computeProfit(
     sleepItems,
     wholesaleItems,
   };
+}
+
+/** Only money that went through Stripe pays its fee: a sale entered by hand has
+ * no session, and a free order charged nothing. */
+function stripeFee({ stripeSessionId, amountCents }: ProfitOrder): number {
+  if (!stripeSessionId || !amountCents) return 0;
+  return (
+    Math.round(amountCents * dials.stripeFeeRate) + dials.stripeFeeFixedCents
+  );
 }
 
 export const SLEEP_SHIRT = "sleep-shirt";
