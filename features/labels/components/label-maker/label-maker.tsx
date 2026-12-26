@@ -34,6 +34,19 @@ function writeFrom(value: string) {
 
 const noSubscription = () => () => {};
 
+// Models chosen by hand, by order id. Kept in the browser like the photos, so a
+// customer's name never has to be written into the code.
+const PICKS_KEY = "swamp-label-models";
+
+function readPicks() {
+  return localStorage.getItem(PICKS_KEY) ?? "{}";
+}
+
+function writePick(picks: Record<string, string>, id: string, model: string) {
+  localStorage.setItem(PICKS_KEY, JSON.stringify({ ...picks, [id]: model }));
+  listeners.forEach((listener) => listener());
+}
+
 // Only the print copy reaches paper, whatever chrome the page around it has.
 function printCss(size: SheetSize) {
   return `
@@ -126,6 +139,8 @@ export function LabelMaker({ orders }: { orders: LabelOrder[] }) {
   const [rerolls, setRerolls] = useState<Record<string, number>>({});
   const [carrier, setCarrier] = useState<Record<string, string>>({});
   const from = useSyncExternalStore(subscribe, readFrom, () => "");
+  const stored = useSyncExternalStore(subscribe, readPicks, () => "{}");
+  const picks = JSON.parse(stored) as Record<string, string>;
   // The print copy lives on <body>, which only exists in the browser.
   const mounted = useSyncExternalStore(
     noSubscription,
@@ -148,11 +163,10 @@ export function LabelMaker({ orders }: { orders: LabelOrder[] }) {
   const named = models.photos.map((photo) => photo.model).filter(Boolean);
 
   const rows = orders.map((order) => {
-    const model = pickModel(
-      order.slugs,
-      named,
-      `${order.id}:${rerolls[order.id] ?? 0}`,
-    );
+    const chosen = picks[order.id];
+    const model = named.includes(chosen)
+      ? chosen
+      : pickModel(order.slugs, named, `${order.id}:${rerolls[order.id] ?? 0}`);
     const photo = models.photos.find((entry) => entry.model === model);
     return {
       order,
@@ -278,15 +292,33 @@ export function LabelMaker({ orders }: { orders: LabelOrder[] }) {
             {printing ? (
               <>
                 <div className="flex flex-wrap items-center gap-3 font-display text-lg">
-                  {model ? `MODEL: ${model}` : "NO PHOTO FOR THIS ORDER YET"}
+                  <label className="flex items-center gap-2">
+                    MODEL
+                    <select
+                      value={model ?? ""}
+                      onChange={(event) =>
+                        writePick(picks, order.id, event.target.value)
+                      }
+                      className="border-2 border-current bg-ink p-1 text-sm"
+                    >
+                      {model ? null : <option value="">NO PHOTOS YET</option>}
+                      {[...new Set(named)].sort().map((name) => (
+                        <option key={name} value={name}>
+                          {name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
                   <button
                     type="button"
-                    onClick={() =>
+                    onClick={() => {
+                      // Back to chance: a hand-picked model would win otherwise.
+                      writePick(picks, order.id, "");
                       setRerolls((current) => ({
                         ...current,
                         [order.id]: (current[order.id] ?? 0) + 1,
-                      }))
-                    }
+                      }));
+                    }}
                     className="border-2 border-current px-2 py-1 text-sm"
                   >
                     PICK AGAIN

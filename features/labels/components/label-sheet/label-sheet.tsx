@@ -9,73 +9,92 @@ type LabelSheetProps = {
   from: string;
 };
 
-// Outlines rather than borders: a border would eat into the 4 x 6 cell and
-// print the carrier's barcode smaller than it was made.
-const boxClasses =
-  "relative overflow-hidden rounded-[0.12in] outline-2 -outline-offset-2 outline-black";
-
-// Letter: the right column's top box is the shape of one model tile.
+// Letter: the label beside the photo stack, both 6in tall.
 const sheetClasses: Record<SheetSize, string> = {
   letter:
-    "h-[10.99in] w-[8.5in] content-start grid-cols-[4in_1fr] grid-rows-[4.3in_1.62in] p-[0.2in]",
-  "4x6": "h-[5.99in] w-[4in] grid-rows-[2.3in_1fr_1.37in] p-[0.12in]",
+    "h-[10.99in] w-[8.5in] content-start grid-cols-[4in_1fr] grid-rows-[6in] p-[0.2in]",
+  "4x6": "h-[5.99in] w-[4in] grid-rows-[1fr_2.2in] p-[0.12in]",
+};
+
+// The graphic's own stroke is 16 of its 2000 pixels, so these are that share of
+// each layout's column. Padding, not a border, which would round to whole
+// pixels. `join` pulls a box over its neighbour by one stroke, so the two share
+// a single line.
+const strokes: Record<
+  SheetSize,
+  { label: string; photo: string; stack: string; join: string }
+> = {
+  letter: {
+    label: "p-[0.033in]",
+    photo: "px-[0.033in] pt-[0.033in]",
+    stack: "col-start-2 row-start-1 -ml-[0.033in]",
+    join: "col-start-1 row-start-1",
+  },
+  "4x6": {
+    label: "p-[0.03in]",
+    photo: "px-[0.03in] pt-[0.03in]",
+    stack: "",
+    join: "-mt-[0.03in]",
+  },
 };
 
 export function LabelSheet({ size, sheet, to, from }: LabelSheetProps) {
-  const letter = size === "letter";
+  const stroke = strokes[size];
 
   return (
-    <div
-      className={`grid gap-[0.08in] bg-white text-black ${sheetClasses[size]}`}
-    >
-      <div
-        className={`${boxClasses} ${letter ? "col-start-2 row-start-1" : ""}`}
-      >
-        {sheet.image ? (
-          // eslint-disable-next-line @next/next/no-img-element -- a local blob URL, nothing for the optimizer to fetch
-          <img src={sheet.image} alt="" className="size-full object-contain" />
-        ) : (
-          <p className="flex size-full items-center justify-center font-display text-2xl">
-            YOUR IMAGE
-          </p>
-        )}
-      </div>
-
-      <div
-        className={`${boxClasses} ${letter ? "col-start-1 row-span-2 row-start-1" : ""}`}
-      >
-        {sheet.label ? (
-          // eslint-disable-next-line @next/next/no-img-element -- a local blob URL
-          <img
-            src={sheet.label}
-            alt="Shipping label"
-            className="size-full object-contain"
-          />
-        ) : (
-          <div className="flex size-full flex-col justify-between p-[0.14in]">
-            <p className="font-body text-[9px] leading-tight whitespace-pre-line uppercase">
-              {from}
-            </p>
-            <div className="border-t-2 border-black pt-[0.08in]">
-              <p className="font-display text-sm leading-none">SHIP TO</p>
-              <p className="mt-1 font-body text-lg leading-tight font-bold break-words whitespace-pre-line uppercase">
-                {to}
+    <div className={`grid bg-white ${sheetClasses[size]}`}>
+      {/* Photo and song graphic stacked flush: the graphic's top stroke is the
+          photo's bottom one. */}
+      <div className={`flex min-h-0 flex-col ${stroke.stack}`}>
+        <div
+          className={`flex min-h-0 flex-1 bg-brand-label-red ${stroke.photo}`}
+        >
+          <div className="min-h-0 flex-1 overflow-hidden bg-white">
+            {sheet.image ? (
+              // eslint-disable-next-line @next/next/no-img-element -- a local blob URL, nothing for the optimizer to fetch
+              <img
+                src={sheet.image}
+                alt=""
+                className="size-full object-cover"
+              />
+            ) : (
+              <p className="flex size-full items-center justify-center font-label text-2xl font-bold text-brand-label-red">
+                YOUR IMAGE
               </p>
-            </div>
+            )}
           </div>
-        )}
-      </div>
-
-      {/* The founder's graphic brings its own frame. */}
-      <div
-        className={`flex min-h-0 items-center justify-center ${letter ? "col-start-2 row-start-2" : ""}`}
-      >
+        </div>
         {/* eslint-disable-next-line @next/next/no-img-element -- must be in the page as is when the print dialog opens */}
         <img
           src={spotifyGraphic.src}
           alt="Only open after playing song: Spotify code"
-          className="max-h-full w-full object-contain"
+          className="block h-auto w-full shrink-0"
         />
+      </div>
+
+      <div
+        className={`flex min-h-0 bg-brand-label-red ${stroke.label} ${stroke.join}`}
+      >
+        <div className="min-h-0 flex-1 overflow-hidden bg-white">
+          {sheet.label ? (
+            // eslint-disable-next-line @next/next/no-img-element -- a local blob URL
+            <img
+              src={sheet.label}
+              alt="Shipping label"
+              className="size-full object-contain"
+            />
+          ) : (
+            <div className="flex size-full flex-col justify-between p-[0.14in] font-label font-bold tracking-tight text-brand-label-red uppercase">
+              <p className="text-xs leading-none whitespace-pre-line">{from}</p>
+              <div className="border-t-[0.033in] border-brand-label-red pt-[0.08in]">
+                <p className="text-base leading-none">SHIP TO</p>
+                <p className="mt-1 text-[1.6rem] leading-[1.05] break-words whitespace-pre-line">
+                  {to}
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

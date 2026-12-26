@@ -6,6 +6,9 @@
 :root {
   --brand-red: #e0361f;
   --brand-yellow: #f2e438;
+  /* The stroke of the founder's "only open after playing song" graphic, so the
+     label maker's photo frame matches it. */
+  --brand-label-red: #db3831;
   /* Stork only: a step that is done. */
   --brand-green: #5fbf5a;
   /* Stork only: net, so it reads apart from gross. */
@@ -59,9 +62,20 @@
   }
 }
 
+/* The lettering on the founder's label artwork: Helvetica Neue Condensed Bold,
+   as installed on the Mac that prints. Label maker only. */
+@font-face {
+  font-family: "Label Condensed";
+  font-weight: 700;
+  src:
+    local("HelveticaNeue-CondensedBold"),
+    local("Helvetica Neue Condensed Bold");
+}
+
 @theme inline {
   --color-brand-red: var(--brand-red);
   --color-brand-yellow: var(--brand-yellow);
+  --color-brand-label-red: var(--brand-label-red);
   --color-brand-green: var(--brand-green);
   --color-brand-green-light: var(--brand-green-light);
   --color-brand-blue: var(--brand-blue);
@@ -71,6 +85,7 @@
   --color-brown: var(--brown);
   --font-display: var(--font-anton);
   --font-body: var(--font-archivo);
+  --font-label: "Label Condensed", "Arial Narrow", sans-serif;
 }
 
 /* The product poster's type: Anton, the footer lockup's face, all caps, set

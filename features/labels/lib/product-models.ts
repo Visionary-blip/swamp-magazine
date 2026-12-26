@@ -29,7 +29,8 @@ function fraction(text: string): number {
 }
 
 /**
- * One model out of everyone who modeled anything in the order and has a photo.
+ * One model out of everyone who modeled anything in the order and has a photo,
+ * or out of every photo when none of them do, so no parcel goes without a face.
  * Each person counts once. The choice is random across orders but fixed by
  * `seed`, so reprinting an order gives the same face.
  */
@@ -38,9 +39,10 @@ export function pickModel(
   withPhoto: string[],
   seed: string,
 ): string | null {
-  const names = [
+  const modeled = [
     ...new Set(slugs.flatMap((slug) => PRODUCT_MODELS[slug] ?? [])),
   ].filter((name) => withPhoto.includes(name));
+  const names = modeled.length > 0 ? modeled : [...new Set(withPhoto)];
 
   return names[Math.floor(fraction(seed) * names.length)] ?? null;
 }

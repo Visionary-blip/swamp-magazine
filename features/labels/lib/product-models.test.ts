@@ -26,10 +26,13 @@ describe("pickModel", () => {
     );
   });
 
-  it("skips models with no photo and unknown products", () => {
+  it("skips models with no photo", () => {
     expect(picksFor(["star-shorts"], ["MIA"])).toEqual(new Set(["MIA"]));
-    expect(picksFor(["dog-tee"])).toEqual(new Set([null]));
-    expect(picksFor(["sticker"])).toEqual(new Set([null]));
+  });
+
+  it("falls back to any photo when the order's models have none", () => {
+    expect(picksFor(["dog-tee"])).toEqual(new Set(everyone));
+    expect(pickModel(["dog-tee"], [], "a")).toBeNull();
   });
 });
 
