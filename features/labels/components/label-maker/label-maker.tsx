@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 
 import { loadPhotos, savePhotos, type ModelPhoto } from "../../lib/photo-store";
 import type { LabelOrder } from "../../lib/label-order";
@@ -137,6 +137,8 @@ export function LabelMaker({ orders }: { orders: LabelOrder[] }) {
   const models = useModelPhotos();
   // Keyed by order id, so nothing can move onto another customer's parcel.
   const [skipped, setSkipped] = useState<string[]>([]);
+  // The one order being saved on its own; null prints every ticked one.
+  const [solo, setSolo] = useState<string | null>(null);
   const [rerolls, setRerolls] = useState<Record<string, number>>({});
   const carrier = useCarrierLabels();
   const from = useSyncExternalStore(subscribe, readFrom, () => "");
@@ -187,7 +189,28 @@ export function LabelMaker({ orders }: { orders: LabelOrder[] }) {
       ),
     };
   });
-  const pages = rows.filter((row) => row.printing).map((row) => row.page);
+  const printing = rows.filter((row) => row.printing);
+  const pages = printing.map((row) => row.page);
+  const paper = printing
+    .filter((row) => !solo || row.order.id === solo)
+    .map((row) => row.page);
+
+  function printOne(id: string, name: string) {
+    const title = document.title;
+    // The paper copy has to be cut to this order before the dialog reads it.
+    flushSync(() => setSolo(id));
+    // The browser offers the page title as the PDF's file name.
+    document.title = `${name.toUpperCase()} LABEL`;
+    window.addEventListener(
+      "afterprint",
+      () => {
+        document.title = title;
+        setSolo(null);
+      },
+      { once: true },
+    );
+    window.print();
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -246,7 +269,10 @@ export function LabelMaker({ orders }: { orders: LabelOrder[] }) {
         <button
           type="button"
           disabled={pages.length === 0}
-          onClick={() => window.print()}
+          onClick={() => {
+            flushSync(() => setSolo(null));
+            window.print();
+          }}
           className="border-2 border-current bg-brand-red px-4 py-2 font-display text-base text-cream disabled:opacity-40"
         >
           SAVE PDF / PRINT {pages.length}{" "}
@@ -343,6 +369,13 @@ export function LabelMaker({ orders }: { orders: LabelOrder[] }) {
                       REMOVE LABEL
                     </button>
                   ) : null}
+                  <button
+                    type="button"
+                    onClick={() => printOne(order.id, order.name)}
+                    className="border-2 border-current bg-brand-red px-2 py-1 text-sm text-cream"
+                  >
+                    SAVE PDF
+                  </button>
                 </div>
                 <div className="overflow-x-auto">{page}</div>
               </>
@@ -354,7 +387,7 @@ export function LabelMaker({ orders }: { orders: LabelOrder[] }) {
       {mounted
         ? createPortal(
             <div data-print-root className="hidden print:block">
-              {pages}
+              {paper}
             </div>,
             document.body,
           )
