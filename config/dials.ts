@@ -305,4 +305,11 @@ export const dials = {
    * has been spread into the grid. Was switched off for part of 2026-11-27.
    */
   phoneSingleProductFeed: true,
+
+  /**
+   * How big the label maker prints a parcel sheet, against its full size. The
+   * paper stays the same. It shrinks a dropped carrier label and its barcode
+   * too, so check one scans before mailing.
+   */
+  labelSheetScale: 0.75,
 } as const;
