@@ -6,9 +6,15 @@ type DropZoneProps = {
   title: string;
   hint: string;
   onAdd: (files: File[]) => void;
+  accept?: string;
 };
 
-export function DropZone({ title, hint, onAdd }: DropZoneProps) {
+export function DropZone({
+  title,
+  hint,
+  onAdd,
+  accept = "image/*",
+}: DropZoneProps) {
   const [over, setOver] = useState(false);
 
   return (
@@ -31,7 +37,7 @@ export function DropZone({ title, hint, onAdd }: DropZoneProps) {
       <span className="font-body text-[10px] tracking-widest">{hint}</span>
       <input
         type="file"
-        accept="image/*"
+        accept={accept}
         multiple
         className="sr-only"
         onChange={(event) => {

@@ -9,6 +9,7 @@ import { modelFromFileName, pickModel } from "../../lib/product-models";
 import { DropZone } from "../drop-zone/drop-zone";
 import { LabelSheet, type SheetSize } from "../label-sheet/label-sheet";
 import { ModelLibrary } from "../model-library/model-library";
+import { useCarrierLabels } from "./use-carrier-labels";
 
 const FROM_KEY = "swamp-label-from";
 
@@ -137,7 +138,7 @@ export function LabelMaker({ orders }: { orders: LabelOrder[] }) {
   // Keyed by order id, so nothing can move onto another customer's parcel.
   const [skipped, setSkipped] = useState<string[]>([]);
   const [rerolls, setRerolls] = useState<Record<string, number>>({});
-  const [carrier, setCarrier] = useState<Record<string, string>>({});
+  const carrier = useCarrierLabels();
   const from = useSyncExternalStore(subscribe, readFrom, () => "");
   const stored = useSyncExternalStore(subscribe, readPicks, () => "{}");
   const picks = JSON.parse(stored) as Record<string, string>;
@@ -178,7 +179,7 @@ export function LabelMaker({ orders }: { orders: LabelOrder[] }) {
           size={size}
           sheet={{
             image: photo?.url ?? null,
-            label: carrier[order.id] ?? null,
+            label: carrier.urls[order.id] ?? null,
           }}
           to={order.address}
           from={from}
@@ -187,12 +188,6 @@ export function LabelMaker({ orders }: { orders: LabelOrder[] }) {
     };
   });
   const pages = rows.filter((row) => row.printing).map((row) => row.page);
-
-  function setLabel(id: string, files: File[]) {
-    const file = files.find((entry) => entry.type.startsWith("image/"));
-    if (!file) return;
-    setCarrier((current) => ({ ...current, [id]: URL.createObjectURL(file) }));
-  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -207,6 +202,12 @@ export function LabelMaker({ orders }: { orders: LabelOrder[] }) {
       {models.failed ? (
         <p role="alert" className="font-body text-xs tracking-widest underline">
           THE MODEL PHOTOS DID NOT LOAD OR SAVE. RELOAD THE PAGE.
+        </p>
+      ) : null}
+
+      {carrier.problem ? (
+        <p role="alert" className="font-body text-xs tracking-widest underline">
+          {carrier.problem}
         </p>
       ) : null}
 
@@ -325,11 +326,23 @@ export function LabelMaker({ orders }: { orders: LabelOrder[] }) {
                   </button>
                   <DropZone
                     title={
-                      carrier[order.id] ? "REPLACE LABEL" : "DROP CARRIER LABEL"
+                      carrier.urls[order.id]
+                        ? "REPLACE LABEL"
+                        : "DROP CARRIER LABEL"
                     }
-                    hint="OPTIONAL, PNG OR JPG"
-                    onAdd={(files) => setLabel(order.id, files)}
+                    hint="OPTIONAL, PDF, PNG OR JPG"
+                    accept="image/*,application/pdf"
+                    onAdd={(files) => carrier.add(order.id, files)}
                   />
+                  {carrier.urls[order.id] ? (
+                    <button
+                      type="button"
+                      onClick={() => carrier.remove(order.id)}
+                      className="border-2 border-current px-2 py-1 text-sm"
+                    >
+                      REMOVE LABEL
+                    </button>
+                  ) : null}
                 </div>
                 <div className="overflow-x-auto">{page}</div>
               </>

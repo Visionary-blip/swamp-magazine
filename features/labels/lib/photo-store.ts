@@ -4,6 +4,8 @@ export type ModelPhoto = { id: string; model: string; file: Blob };
 
 const STORE = "files";
 const KEY = "photos";
+// Carrier labels by order id, so one can never move onto another parcel.
+const LABELS_KEY = "labels";
 
 function run<T>(
   mode: IDBTransactionMode,
@@ -31,4 +33,14 @@ export function savePhotos(photos: ModelPhoto[]) {
 
 export function loadPhotos() {
   return run<ModelPhoto[] | undefined>("readonly", (store) => store.get(KEY));
+}
+
+export function saveLabels(labels: Record<string, Blob>) {
+  return run("readwrite", (store) => store.put(labels, LABELS_KEY));
+}
+
+export function loadLabels() {
+  return run<Record<string, Blob> | undefined>("readonly", (store) =>
+    store.get(LABELS_KEY),
+  );
 }
