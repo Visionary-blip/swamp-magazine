@@ -7,6 +7,7 @@ import {
   type AdminSignInFailure,
   type AdminSignInState,
 } from "@/actions/admin-sign-in";
+import type { SignInDestination } from "@/features/admin/lib/admin-routes";
 
 const initialState: AdminSignInState = { status: "idle" };
 
@@ -21,7 +22,7 @@ export function AdminSignInForm({
   destination,
 }: {
   /** Where to land after Google; the admin when left out. */
-  destination?: "stork";
+  destination?: SignInDestination;
 }) {
   const [state, formAction, isPending] = useActionState<
     AdminSignInState,
@@ -47,7 +48,7 @@ export function AdminSignInForm({
         type="submit"
         disabled={isPending}
         className={
-          destination === "stork"
+          destination
             ? "px-6 py-4 text-xl disabled:opacity-40 rounded-full border border-brand-red/70 bg-ink/80 font-display leading-none tracking-[0.1em] text-brand-red transition-colors duration-200 hover:border-brand-yellow hover:text-brand-yellow focus-visible:border-brand-yellow focus-visible:text-brand-yellow focus-visible:outline-none"
             : "border-2 border-current px-6 py-3 font-display text-xl tracking-wide transition-opacity hover:opacity-70 disabled:opacity-40"
         }

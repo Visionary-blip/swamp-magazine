@@ -1,11 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { adminRoutes, resolveAdminAccess } from "@/features/admin";
 import {
-  adminRoutes,
-  resolveAdminAccess,
-  storkPath,
-  storkReturnCookie,
-} from "@/features/admin";
+  isSignInDestination,
+  returnCookie,
+  returnPaths,
+} from "@/features/admin/lib/admin-routes";
 import { createClient } from "@/lib/supabase/server";
 
 // Where Google lands after Supabase has traded the provider's response for our
@@ -48,11 +48,16 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const toStork = request.cookies.has(storkReturnCookie);
+  const destination = request.cookies.get(returnCookie)?.value;
   const response = NextResponse.redirect(
-    new URL(toStork ? storkPath : adminRoutes.dashboard, origin),
+    new URL(
+      isSignInDestination(destination)
+        ? returnPaths[destination]
+        : adminRoutes.dashboard,
+      origin,
+    ),
   );
-  response.cookies.delete(storkReturnCookie);
+  response.cookies.delete(returnCookie);
   return response;
 }
 

@@ -6,7 +6,8 @@ import { redirect } from "next/navigation";
 import { hasAdminAllowlist } from "@/features/admin/lib/admin-allowlist";
 import {
   adminRoutes,
-  storkReturnCookie,
+  isSignInDestination,
+  returnCookie,
 } from "@/features/admin/lib/admin-routes";
 import { createClient } from "@/lib/supabase/server";
 
@@ -32,7 +33,7 @@ export type AdminSignInState =
  *
  * Runs as a server action rather than a link because the PKCE verifier is a
  * cookie, and only an action (or a route handler) can write one. The one thing
- * the form says is where to come back to: the admin, or Stork.
+ * the form says is where to come back to: the admin, Stork or Tools.
  */
 export async function startAdminGoogleSignIn(
   _state: AdminSignInState,
@@ -43,15 +44,16 @@ export async function startAdminGoogleSignIn(
   }
 
   const cookieStore = await cookies();
-  if (formData.get("destination") === "stork") {
-    cookieStore.set(storkReturnCookie, "1", {
+  const destination = formData.get("destination");
+  if (isSignInDestination(destination)) {
+    cookieStore.set(returnCookie, destination, {
       httpOnly: true,
       sameSite: "lax",
       maxAge: 600,
       path: "/",
     });
   } else {
-    cookieStore.delete(storkReturnCookie);
+    cookieStore.delete(returnCookie);
   }
 
   let consentScreen: string;

@@ -54,12 +54,12 @@ export const footerColumns: readonly FooterColumn[] = [
   },
 ] as const;
 
-// The fine-print row. ADMIN sits here rather than in a column because it is a
-// door for one person, not a section of the site: /admin is already behind the
-// Google allowlist, so linking it costs nothing but it should not read as
-// public navigation.
+// The fine-print row. TOOLS sits here rather than in a column because it is a
+// door for the founder, not a section of the site: /tools is behind the Google
+// allowlist, so linking it costs nothing but it should not read as public
+// navigation.
 export const footerLegalLinks: readonly FooterLink[] = [
   { label: "PRIVACY", href: "/privacy" },
   { label: "TERMS", href: "/terms" },
-  { label: "ADMIN", href: "/admin" },
+  { label: "TOOLS", href: "/tools" },
 ] as const;

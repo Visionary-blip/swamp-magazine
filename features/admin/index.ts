@@ -10,7 +10,7 @@ export {
   isPublicAdminPath,
   publicAdminPrefixes,
   storkPath,
-  storkReturnCookie,
+  returnCookie,
 } from "./lib/admin-routes";
 export { AdminSignInForm } from "./components/admin-sign-in-form/admin-sign-in-form";
 export {
