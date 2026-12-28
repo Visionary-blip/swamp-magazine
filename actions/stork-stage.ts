@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { resolveAdminAccess } from "@/features/admin/lib/admin-guard";
 import { storkPath } from "@/features/admin/lib/admin-routes";
 import {
   canMoveStage,
@@ -12,6 +11,7 @@ import {
   type OrderStage,
 } from "@/features/stork/lib/order-stage";
 import { getPurchase, moveStage } from "@/features/stork/lib/purchases";
+import { hasStorkAccess } from "@/lib/stork-pass.server";
 
 export type OrderStageFailure =
   | "not-authorized"
@@ -22,8 +22,7 @@ export type OrderStageFailure =
   | "server-error";
 
 export type OrderStageResult =
-  | { status: "success" }
-  | { status: "error"; reason: OrderStageFailure };
+  { status: "success" } | { status: "error"; reason: OrderStageFailure };
 
 const idSchema = z.uuid();
 
@@ -40,8 +39,7 @@ export async function setOrderStage(
   next: OrderStage,
 ): Promise<OrderStageResult> {
   // A server action is a public endpoint: the page's guard does not cover it.
-  const access = await resolveAdminAccess();
-  if (access.status !== "ok") {
+  if (!(await hasStorkAccess())) {
     return { status: "error", reason: "not-authorized" };
   }
 

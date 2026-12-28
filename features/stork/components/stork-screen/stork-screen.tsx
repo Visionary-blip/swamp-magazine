@@ -1,7 +1,8 @@
 import { signOutStork } from "@/actions/stork-sign-out";
-import { AdminSignInForm, resolveAdminAccess } from "@/features/admin";
+import { hasStorkAccess } from "@/lib/stork-pass.server";
 
 import { stageOf } from "../../lib/order-stage";
+import { StorkPassword } from "../stork-password/stork-password";
 import { getProfit, getPurchaseLog } from "../../lib/purchases";
 import { ProductProfits } from "../product-profits/product-profits";
 import { ProfitFigures } from "../profit-figures/profit-figures";
@@ -14,26 +15,15 @@ import { StatsLink } from "../stats-link/stats-link";
 import { ToBuy } from "../to-buy/to-buy";
 import { RefreshOnReturn } from "../refresh-on-return/refresh-on-return";
 
-// Stork is one page: signed out it is the sign-in button, signed in it is the
-// log. The same Google accounts as the admin get in.
+// Stork is one page: locked it is the password box, open it is the log.
 export async function StorkScreen() {
-  const access = await resolveAdminAccess();
-
-  if (access.status !== "ok") {
+  if (!(await hasStorkAccess())) {
     return (
       <main className="flex min-h-dvh flex-col items-center justify-center gap-8 bg-ink px-4 py-16 text-brand-red">
         <h1 className="font-display text-[clamp(3rem,16vw,6rem)] leading-[0.95] tracking-[0.03em]">
           STORK
         </h1>
-        {access.reason === "signed-out" ? null : (
-          <p
-            role="alert"
-            className="font-body text-xs tracking-widest text-cream"
-          >
-            THAT GOOGLE ACCOUNT CAN&apos;T OPEN STORK.
-          </p>
-        )}
-        <AdminSignInForm destination="stork" />
+        <StorkPassword />
       </main>
     );
   }

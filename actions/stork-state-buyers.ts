@@ -3,9 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { resolveAdminAccess } from "@/features/admin/lib/admin-guard";
 import { saveAddedState } from "@/features/stork/lib/purchases";
 import { US_STATES } from "@/features/stork/lib/us-states";
+import { hasStorkAccess } from "@/lib/stork-pass.server";
 
 export type StateBuyersResult =
   | { status: "success" }
@@ -25,8 +25,7 @@ export async function setStateBuyers(
   people: number,
 ): Promise<StateBuyersResult> {
   // A server action is a public endpoint: the page's guard does not cover it.
-  const access = await resolveAdminAccess();
-  if (access.status !== "ok") {
+  if (!(await hasStorkAccess())) {
     return { status: "error", reason: "not-authorized" };
   }
 

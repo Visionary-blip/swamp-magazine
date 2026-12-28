@@ -33,7 +33,7 @@ export type AdminSignInState =
  *
  * Runs as a server action rather than a link because the PKCE verifier is a
  * cookie, and only an action (or a route handler) can write one. The one thing
- * the form says is where to come back to: the admin, Stork or Tools.
+ * the form says is where to come back to: the admin or Stork.
  */
 export async function startAdminGoogleSignIn(
   _state: AdminSignInState,

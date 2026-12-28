@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { resolveAdminAccess } from "@/features/admin";
+import { hasStorkAccess } from "@/lib/stork-pass.server";
 
 import { getAddedStates, getStats, getVisitStats } from "../../lib/purchases";
 import { addStates, formatDuration } from "../../lib/stats";
@@ -26,8 +26,7 @@ function Figure({ value, label }: { value: React.ReactNode; label: string }) {
 }
 
 export async function StatsScreen() {
-  const access = await resolveAdminAccess();
-  if (access.status !== "ok") redirect("/stork");
+  if (!(await hasStorkAccess())) redirect("/stork");
 
   const [stats, visits, added] = await Promise.all([
     getStats(),

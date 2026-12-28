@@ -23,13 +23,13 @@ export const toolsPath = "/tools";
 // Kept in a cookie rather than a query on the callback URL, which Supabase only
 // honours if it is on the project's list of redirect URLs.
 export const returnCookie = "sign-in-return";
-export const returnPaths = { stork: storkPath, tools: toolsPath } as const;
+export const returnPaths = { stork: storkPath } as const;
 export type SignInDestination = keyof typeof returnPaths;
 
 export function isSignInDestination(
   value: unknown,
 ): value is SignInDestination {
-  return value === "stork" || value === "tools";
+  return value === "stork";
 }
 
 // Reachable while signed out. The Google round trip dies if the callback is

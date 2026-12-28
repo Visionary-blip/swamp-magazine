@@ -87,12 +87,12 @@ export const dials = {
   },
 
   /**
-   * What the shipping label for one order costs the founder, in cents, taken
-   * off once per shipped order to give Stork's net after shipping. Separate
-   * from `shippingFlatRateCents`, which is what the buyer pays. Founder's
-   * number, 2026-12-26; it replaced a $5 estimate.
+   * What a shipping label costs the founder, in cents, on every shipped order:
+   * Stork takes it off what that order nets. Apart from the shipping rates,
+   * which are what the buyer pays. Founder's number, 2026-12-28; it replaced
+   * $8.20.
    */
-  shippingLabelCents: 820,
+  shippingLabelCents: 721,
 
   /**
    * What Stripe keeps of each card payment: a share of the amount paid plus a

@@ -95,7 +95,7 @@ describe("computeProfit", () => {
     expect(profit).toMatchObject({
       grossCents: 3000,
       netCents: 3000 - 800,
-      netShippedCents: 3000 - 800 - 820,
+      netShippedCents: 3000 - 800 - 721,
       uncosted: [],
     });
   });
@@ -201,7 +201,7 @@ describe("computeProfit", () => {
     ]);
     expect(orders).toEqual({
       hoodie: { netCents: 2600, labelCents: 0, uncosted: false },
-      shipped: { netCents: 3000 - 800, labelCents: 820, uncosted: false },
+      shipped: { netCents: 3000 - 800, labelCents: 721, uncosted: false },
       croc: { netCents: 2500, labelCents: 0, uncosted: true },
     });
   });

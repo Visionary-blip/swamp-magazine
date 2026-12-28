@@ -77,8 +77,15 @@ const HIDDEN_ORDER_IDS = new Set([
 // maker and carry no postage cost. The database and the admin still say ship.
 const PICKUP_ORDER_IDS = new Set(["e47a2686-f734-42f3-b84c-f248b83b7caf"]);
 
-const deliveryMethodOf = (row: { id: string; delivery_method: string }) =>
-  PICKUP_ORDER_IDS.has(row.id) ? "pickup" : row.delivery_method;
+// The other way round: paid for as a pickup but to be sent, per the founder:
+// Amber's order. Checkout took no address for it, so Stork has none to show,
+// and it carries the postage cost.
+const SHIP_ORDER_IDS = new Set(["0e234f89-5a22-4054-b005-6562b6dc532c"]);
+
+const deliveryMethodOf = (row: { id: string; delivery_method: string }) => {
+  if (PICKUP_ORDER_IDS.has(row.id)) return "pickup";
+  return SHIP_ORDER_IDS.has(row.id) ? "shipping" : row.delivery_method;
+};
 
 type Row = {
   id: string;
