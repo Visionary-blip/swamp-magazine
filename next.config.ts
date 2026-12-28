@@ -12,6 +12,20 @@ const actionBodyLimitMb = Math.ceil(
 );
 
 const nextConfig: NextConfig = {
+  // The old admin portal is retired (founder, 2026-12-28): Tools took its
+  // place. Every page of it lands there; /admin/auth stays, because it is where
+  // Google hands a sign-in back and where a denied session is cleared. The
+  // screens are still in features/admin, so removing this brings them back.
+  async redirects() {
+    return [
+      { source: "/admin", destination: "/tools", permanent: false },
+      {
+        source: "/admin/:path((?!auth(?:/|$)).*)",
+        destination: "/tools",
+        permanent: false,
+      },
+    ];
+  },
   images: {
     // TEMPORARY (2026-12-06): Vercel's Hobby image allowance ran out, so every
     // uncached photo returned 402 and showed as a broken image. Until it resets

@@ -9,6 +9,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function ToolsPage() {
-  return <ToolsScreen />;
+export default async function ToolsPage({ searchParams }: PageProps<"/tools">) {
+  // Set when a Google round trip came back refused or broken.
+  const { denied } = await searchParams;
+
+  return <ToolsScreen denied={typeof denied === "string" ? denied : null} />;
 }

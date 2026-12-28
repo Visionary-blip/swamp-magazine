@@ -11,7 +11,7 @@ const tools = [
 // The founder's two working pages behind one door: signed out it is the sign-in
 // button, signed in it is a way into each. The same Google accounts as the
 // admin get in.
-export async function ToolsScreen() {
+export async function ToolsScreen({ denied }: { denied: string | null }) {
   const access = await resolveAdminAccess();
 
   return (
@@ -34,12 +34,14 @@ export async function ToolsScreen() {
         </ul>
       ) : (
         <>
-          {access.reason === "signed-out" ? null : (
+          {denied === null && access.reason === "signed-out" ? null : (
             <p
               role="alert"
               className="font-body text-xs tracking-widest text-cream"
             >
-              THAT GOOGLE ACCOUNT CAN&apos;T OPEN TOOLS.
+              {denied === "sign-in-failed"
+                ? "SIGN-IN DIDN'T FINISH. TRY AGAIN."
+                : "THAT GOOGLE ACCOUNT CAN'T OPEN TOOLS."}
             </p>
           )}
           <AdminSignInForm destination="tools" />
