@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { cn } from "@/lib/utils";
 
 import { allReady } from "../../lib/marked-items";
@@ -13,6 +15,8 @@ type Row = {
   delivered: boolean;
   /** The items still to be worked on; empty for an order with none to do. */
   itemIds: string[];
+  /** What the COMPLETED search looks through: the buyer and what they bought. */
+  searchText: string;
   row: React.ReactNode;
 };
 
@@ -39,6 +43,11 @@ function Divider({ label, tone }: { label: string; tone: string }) {
  */
 export function PurchaseLog({ rows }: { rows: Row[] }) {
   const marked = useMarkedIds() ?? [];
+  const [query, setQuery] = useState("");
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  // Every word, in any order, so "sam croc" finds Sam's Croc Crop.
+  const matches = (row: Row) =>
+    words.every((word) => row.searchText.toLowerCase().includes(word));
   const isDelivered = (row: Row) =>
     row.delivered || marked.includes(`${row.id}:delivered`);
   const isReady = (row: Row) => allReady(marked, row.itemIds);
@@ -75,8 +84,24 @@ export function PurchaseLog({ rows }: { rows: Row[] }) {
                 &#9662;
               </span>
             </summary>
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              aria-label="Search completed orders by name or product"
+              placeholder="Search a name or product"
+              className="mt-3 h-10 w-full rounded-full border border-brand-red/70 bg-transparent px-4 font-body text-base text-cream placeholder:text-cream/40 focus-visible:border-brand-yellow focus-visible:outline-none"
+            />
+            {done.some(matches) ? null : (
+              <p
+                role="status"
+                className="mt-3 font-body text-xs tracking-widest text-cream/60"
+              >
+                NO MATCHES.
+              </p>
+            )}
             <ul className={cn(GRID, "mt-3")}>
-              {done.map(({ id, row }) => (
+              {done.filter(matches).map(({ id, row }) => (
                 <li key={id} data-done="" className="group/log contents">
                   {row}
                 </li>
