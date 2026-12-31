@@ -41,14 +41,7 @@ const AFTER_LURKER_TEE_ON_PHONE = "college-arch";
 // the founder's request -- the visitor scrolls past the photograph and meets the
 // clothes themselves. A product with no cutout uploaded yet still gets a tile
 // (name and price on an empty square) rather than vanishing from the shop.
-export function CatalogIndex({
-  products,
-  locked = false,
-}: {
-  products: CatalogProduct[];
-  /** The shop is shut: the clothes are on show but cannot be opened. */
-  locked?: boolean;
-}) {
+export function CatalogIndex({ products }: { products: CatalogProduct[] }) {
   if (products.length === 0) return null;
   const groups = groupByIssue(products);
 
@@ -158,88 +151,44 @@ export function CatalogIndex({
                 tile's square comes out a different size, which is what staggers
                 the titles down the grid. */}
                     <Reveal delay={index * 0.06} className="w-full">
-                      {locked ? (
+                      <HandoffLink
+                        href={`/product/${product.slug}`}
+                        overlaySlug={product.slug}
+                        className="group flex w-full flex-col items-center gap-4 text-center max-md:group-data-[view=grid]/landing:gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-red"
+                      >
                         <div
-                          aria-disabled
-                          className="pointer-events-none flex w-full flex-col items-center gap-4 text-center select-none max-md:group-data-[view=grid]/landing:gap-1.5"
+                          data-handoff
+                          className="relative aspect-square w-full max-md:w-[78%] max-md:group-data-[view=grid]/landing:w-[88%]"
                         >
-                          <div
-                            data-handoff
-                            className="relative aspect-square w-full max-md:w-[78%] max-md:group-data-[view=grid]/landing:w-[88%]"
-                          >
-                            {product.cutout ? (
-                              <Image
-                                src={product.cutout.url}
-                                alt={product.cutout.alt || product.name}
-                                fill
-                                sizes="(min-width: 768px) 22vw, 90vw"
-                                className={cn(
-                                  "object-contain transition-transform duration-300",
-                                  getGridScaleClass(product.slug),
-                                )}
-                              />
-                            ) : null}
-                          </div>
-                          <span className="max-md:group-data-[view=grid]/landing:sr-only font-display text-2xl leading-none tracking-[0.02em] text-brand-red uppercase transition-[color,opacity] duration-300 md:group-data-[piled=true]/issue:opacity-0 max-md:group-data-[spread=false]/landing:group-data-[view=grid]/landing:opacity-0 group-hover:text-brand-yellow max-md:group-data-[view=grid]/landing:text-sm md:text-2xl lg:text-[30px]">
-                            {product.name}
-                          </span>
-                          {locked ? null : (
-                            <span className="max-md:group-data-[view=grid]/landing:sr-only font-display text-lg text-cream/70 transition-opacity duration-300 max-md:group-data-[view=grid]/landing:text-xs md:text-xl md:group-data-[piled=true]/issue:opacity-0 max-md:group-data-[spread=false]/landing:group-data-[view=grid]/landing:opacity-0">
-                              {/* Every size gone reads as the price's replacement, not a
-                              price on something that cannot be bought. */}
-                              {product.waitlist
-                                ? `${formatUsd(product.priceCents)} · Waitlist`
-                                : product.variants.length > 0 &&
-                                    product.variants.every(
-                                      (variant) => variant.soldOut,
-                                    )
-                                  ? "Out of stock"
-                                  : formatUsd(product.priceCents)}
-                            </span>
-                          )}
+                          {product.cutout ? (
+                            <Image
+                              src={product.cutout.url}
+                              alt={product.cutout.alt || product.name}
+                              fill
+                              sizes="(min-width: 768px) 22vw, 90vw"
+                              className={cn(
+                                "object-contain transition-transform duration-300",
+                                getGridScaleClass(product.slug),
+                              )}
+                            />
+                          ) : null}
                         </div>
-                      ) : (
-                        <HandoffLink
-                          href={`/product/${product.slug}`}
-                          overlaySlug={product.slug}
-                          className="group flex w-full flex-col items-center gap-4 text-center max-md:group-data-[view=grid]/landing:gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-red"
-                        >
-                          <div
-                            data-handoff
-                            className="relative aspect-square w-full max-md:w-[78%] max-md:group-data-[view=grid]/landing:w-[88%]"
-                          >
-                            {product.cutout ? (
-                              <Image
-                                src={product.cutout.url}
-                                alt={product.cutout.alt || product.name}
-                                fill
-                                sizes="(min-width: 768px) 22vw, 90vw"
-                                className={cn(
-                                  "object-contain transition-transform duration-300",
-                                  getGridScaleClass(product.slug),
-                                )}
-                              />
-                            ) : null}
-                          </div>
-                          <span className="max-md:group-data-[view=grid]/landing:sr-only font-display text-2xl leading-none tracking-[0.02em] text-brand-red uppercase transition-[color,opacity] duration-300 md:group-data-[piled=true]/issue:opacity-0 max-md:group-data-[spread=false]/landing:group-data-[view=grid]/landing:opacity-0 group-hover:text-brand-yellow max-md:group-data-[view=grid]/landing:text-sm md:text-2xl lg:text-[30px]">
-                            {product.name}
-                          </span>
-                          {locked ? null : (
-                            <span className="max-md:group-data-[view=grid]/landing:sr-only font-display text-lg text-cream/70 transition-opacity duration-300 max-md:group-data-[view=grid]/landing:text-xs md:text-xl md:group-data-[piled=true]/issue:opacity-0 max-md:group-data-[spread=false]/landing:group-data-[view=grid]/landing:opacity-0">
-                              {/* Every size gone reads as the price's replacement, not a
+                        <span className="max-md:group-data-[view=grid]/landing:sr-only font-display text-2xl leading-none tracking-[0.02em] text-brand-red uppercase transition-[color,opacity] duration-300 md:group-data-[piled=true]/issue:opacity-0 max-md:group-data-[spread=false]/landing:group-data-[view=grid]/landing:opacity-0 group-hover:text-brand-yellow max-md:group-data-[view=grid]/landing:text-sm md:text-2xl lg:text-[30px]">
+                          {product.name}
+                        </span>
+                        <span className="max-md:group-data-[view=grid]/landing:sr-only font-display text-lg text-cream/70 transition-opacity duration-300 max-md:group-data-[view=grid]/landing:text-xs md:text-xl md:group-data-[piled=true]/issue:opacity-0 max-md:group-data-[spread=false]/landing:group-data-[view=grid]/landing:opacity-0">
+                          {/* Every size gone reads as the price's replacement, not a
                               price on something that cannot be bought. */}
-                              {product.waitlist
-                                ? `${formatUsd(product.priceCents)} · Waitlist`
-                                : product.variants.length > 0 &&
-                                    product.variants.every(
-                                      (variant) => variant.soldOut,
-                                    )
-                                  ? "Out of stock"
-                                  : formatUsd(product.priceCents)}
-                            </span>
-                          )}
-                        </HandoffLink>
-                      )}
+                          {product.waitlist
+                            ? `${formatUsd(product.priceCents)} · Waitlist`
+                            : product.variants.length > 0 &&
+                                product.variants.every(
+                                  (variant) => variant.soldOut,
+                                )
+                              ? "Out of stock"
+                              : formatUsd(product.priceCents)}
+                        </span>
+                      </HandoffLink>
                     </Reveal>
                   </li>
                 );

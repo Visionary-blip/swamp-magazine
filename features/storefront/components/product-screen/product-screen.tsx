@@ -7,6 +7,7 @@ import {
   PairViewProvider,
 } from "@/features/checkout";
 import { HandoffTarget, ProductBackLink } from "@/features/transition";
+import { shopHref } from "@/lib/shop-href";
 import { cn } from "@/lib/utils";
 
 import type { ProductDetail } from "../../lib/catalog";
@@ -36,9 +37,11 @@ import { ScrollCue } from "../scroll-cue/scroll-cue";
 export function ProductScreen({
   product,
   neighbors,
+  viewOnly = false,
 }: {
   product: ProductDetail;
   neighbors: ProductNeighbors;
+  viewOnly?: boolean;
 }) {
   const gallery = getProductGallery(product.slug);
   const hasGallery = gallery.length > 0;
@@ -91,7 +94,7 @@ export function ProductScreen({
 
           <div className="flex items-start justify-between gap-4">
             <ProductBackLink
-              href="/#products"
+              href={shopHref(viewOnly)}
               className="brat text-brand-red transition-colors duration-200 hover:text-brand-yellow focus-visible:text-brand-yellow focus-visible:outline-none"
             >
               {storefrontCopy.back}
@@ -176,6 +179,7 @@ export function ProductScreen({
           ) : null}
 
           <CheckoutForm
+            viewOnly={viewOnly}
             slug={product.slug}
             name={product.name}
             priceCents={product.priceCents}

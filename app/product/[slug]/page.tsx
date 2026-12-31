@@ -30,7 +30,9 @@ export default async function ProductPage({
   params,
 }: PageProps<"/product/[slug]">) {
   const mode = await getStorefrontMode();
-  if (mode !== "live" || (await isOrderingClosed())) redirect("/");
+  if (mode !== "live") redirect("/");
+  // Closed, the page still shows and the cart still fills; only paying is off.
+  const viewOnly = await isOrderingClosed();
 
   const { slug } = await params;
   const [product, catalog] = await Promise.all([
@@ -45,6 +47,7 @@ export default async function ProductPage({
       <ProductScreen
         product={product}
         neighbors={getProductNeighbors(catalog, slug)}
+        viewOnly={viewOnly}
       />
     </>
   );

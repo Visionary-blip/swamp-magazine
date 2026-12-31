@@ -10,10 +10,12 @@ export const storefrontCopy = {
    * shop is closed. */
   lockedNotice:
     "Swamp's website is currently locked as we finish printing and delivering products. Follow socials to get early access for our reopening.",
-  /** The founder's words, 2026-12-31: the button under the password that shows
-   * the clothes without selling them, and the line under it. */
+  /** The founder's words, 2026-12-31: the button beside the password, which
+   * shows the clothes without selling them, and the line under each of the
+   * two. */
   displayButton: "Display",
-  displayNote: "Products are currently not available for purchase",
+  passwordNote: "Looking to purchase",
+  displayNote: "Looking to look",
   /** LIFTED -- the masthead, verbatim off every mockup. */
   wordmark: "SWAMP MAGAZINE",
   /** The wordmark under the National Issue theme. */

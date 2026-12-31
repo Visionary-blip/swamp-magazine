@@ -21,6 +21,7 @@ import {
 } from "@/lib/checkout/botched";
 import { shippingRateCents } from "@/lib/checkout/shipping";
 import { lineTotalCents } from "@/lib/checkout/packs";
+import { shopHref } from "@/lib/shop-href";
 import { cn } from "@/lib/utils";
 
 import {
@@ -41,7 +42,7 @@ import { PaymentStation } from "../payment-station/payment-station";
 // order the product page builds, laid out for looking at the whole thing at
 // once, with any add-on (the lighter) standing in the same row as the garments;
 // nothing here is priced by the browser (the server reads every price).
-export function CartCheckout() {
+export function CartCheckout({ viewOnly = false }: { viewOnly?: boolean }) {
   const cart = useCart();
   const { items, delivery, setDelivery } = cart;
   const [clientSecret, setClientSecret] = useState<string | null>(null);
@@ -67,7 +68,7 @@ export function CartCheckout() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (items.length === 0 || isPending) return;
+    if (viewOnly || items.length === 0 || isPending) return;
     setErrorReason(null);
     setGoneLine(null);
     startTransition(async () => {
@@ -111,7 +112,7 @@ export function CartCheckout() {
       <div className="flex flex-col items-center gap-4 text-center">
         <p className="brat text-brand-red">{orderCopy.cartEmpty}</p>
         <Link
-          href="/#products"
+          href={shopHref(viewOnly)}
           className="brat text-brand-red transition-colors duration-200 hover:text-brand-yellow focus-visible:text-brand-yellow focus-visible:outline-none"
         >
           {orderCopy.shopTheGrid}
@@ -292,15 +293,19 @@ export function CartCheckout() {
             </p>
           ) : null}
 
-          <button
-            type="submit"
-            disabled={isPending}
-            className="brat text-brand-red transition-colors duration-200 hover:text-brand-yellow focus-visible:underline focus-visible:underline-offset-8 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {isPending
-              ? orderCopy.submitPending
-              : `${orderCopy.next} ${formatUsd(totalCents)}`}
-          </button>
+          {viewOnly ? (
+            <p className="brat text-brand-red">{orderCopy.unavailable}</p>
+          ) : (
+            <button
+              type="submit"
+              disabled={isPending}
+              className="brat text-brand-red transition-colors duration-200 hover:text-brand-yellow focus-visible:underline focus-visible:underline-offset-8 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {isPending
+                ? orderCopy.submitPending
+                : `${orderCopy.next} ${formatUsd(totalCents)}`}
+            </button>
+          )}
         </form>
       )}
     </div>

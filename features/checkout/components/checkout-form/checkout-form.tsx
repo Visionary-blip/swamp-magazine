@@ -32,6 +32,7 @@ import {
 } from "@/lib/checkout/designs";
 import { shippingRateCents } from "@/lib/checkout/shipping";
 import { lineTotalCents, twoPackCents } from "@/lib/checkout/packs";
+import { shopHref } from "@/lib/shop-href";
 import { cn } from "@/lib/utils";
 
 import type { LedgerLine } from "../order-ledger/order-ledger";
@@ -59,6 +60,8 @@ export type CheckoutFormProps = {
   name: string;
   priceCents: number;
   variants: CheckoutVariant[];
+  /** The shop is shut: the cart fills as usual, nothing can be paid for. */
+  viewOnly?: boolean;
   /** The garment's cutout, kept in the cart so its corner thumbnail can draw. */
   cutout: { url: string; alt: string } | null;
   /** Drawn between the title and the size bars (the page's "more below" arrow). */
@@ -82,6 +85,7 @@ export function CheckoutForm({
   cutout,
   scrollCue,
   waitlist,
+  viewOnly = false,
 }: CheckoutFormProps) {
   const router = useRouter();
   const overlay = useProductOverlay();
@@ -247,7 +251,7 @@ export function CheckoutForm({
     setPairSizes([null, null]);
     // In the landing's overlay "back to the grid" is closing the overlay.
     if (overlay) overlay.close();
-    else router.push("/#products");
+    else router.push(shopHref(viewOnly));
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -265,6 +269,7 @@ export function CheckoutForm({
       router.push("/add-ons");
       return;
     }
+    if (viewOnly) return;
     setErrorReason(null);
     setGoneLine(null);
     startTransition(async () => {
@@ -834,13 +839,19 @@ export function CheckoutForm({
             </button>
             {/* The total rides the button: nobody should learn the real charge
               inside the card fields. It covers everything in the cart. */}
-            <button
-              type="submit"
-              disabled={isPending}
-              className="cursor-pointer px-1 py-2 text-brand-red max-md:flex max-md:min-h-16 max-md:flex-1 max-md:items-center max-md:justify-center transition-colors duration-200 hover:text-brand-yellow focus-visible:underline focus-visible:underline-offset-8 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              {isPending ? orderCopy.submitPending : buyLabel}
-            </button>
+            {viewOnly && !dials.addOnsStep ? (
+              <p className="px-1 py-2 text-brand-red max-md:flex max-md:min-h-16 max-md:flex-1 max-md:items-center max-md:justify-center">
+                {orderCopy.unavailable}
+              </p>
+            ) : (
+              <button
+                type="submit"
+                disabled={isPending}
+                className="cursor-pointer px-1 py-2 text-brand-red max-md:flex max-md:min-h-16 max-md:flex-1 max-md:items-center max-md:justify-center transition-colors duration-200 hover:text-brand-yellow focus-visible:underline focus-visible:underline-offset-8 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {isPending ? orderCopy.submitPending : buyLabel}
+              </button>
+            )}
           </div>
         </>
       ) : null}

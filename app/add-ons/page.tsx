@@ -16,12 +16,14 @@ export const metadata: Metadata = {
 
 export default async function AddOnsPage() {
   const mode = await getStorefrontMode();
-  if (mode !== "live" || (await isOrderingClosed())) redirect("/");
+  if (mode !== "live") redirect("/");
+  // Closed, the page still shows and the cart still fills; only paying is off.
+  const viewOnly = await isOrderingClosed();
   const addOns = await getAddOns();
   return (
     <>
       <AdminPreviewBar />
-      <AddOnsScreen addOns={addOns} />
+      <AddOnsScreen addOns={addOns} viewOnly={viewOnly} />
     </>
   );
 }

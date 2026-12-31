@@ -28,10 +28,7 @@ export function PasswordGate() {
   }
 
   return (
-    <form
-      onSubmit={submit}
-      className="flex w-full max-w-xs flex-col items-center gap-2"
-    >
+    <form onSubmit={submit} className="flex w-full flex-col items-center gap-1">
       <input
         type="password"
         aria-label="Password"

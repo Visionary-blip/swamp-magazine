@@ -8,6 +8,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { CartCorner, useCart } from "@/features/cart";
 import type { AddOn } from "@/features/storefront";
 
+import { shopHref } from "@/lib/shop-href";
 import { cn } from "@/lib/utils";
 
 import { formatUsd } from "../../lib/order-copy";
@@ -27,7 +28,13 @@ const ACTION =
 
 const subscribeNothing = () => () => {};
 
-export function AddOnsScreen({ addOns }: { addOns: AddOn[] }) {
+export function AddOnsScreen({
+  addOns,
+  viewOnly = false,
+}: {
+  addOns: AddOn[];
+  viewOnly?: boolean;
+}) {
   const router = useRouter();
   const cart = useCart();
   const { items } = cart;
@@ -76,7 +83,7 @@ export function AddOnsScreen({ addOns }: { addOns: AddOn[] }) {
       <div className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-linear-to-t from-ink/70 to-transparent" />
       <div className="flex items-start justify-between gap-4 px-5 py-6 md:px-16 md:py-12">
         <Link
-          href="/#products"
+          href={shopHref(viewOnly)}
           className="brat text-brand-red transition-colors duration-200 hover:text-brand-yellow focus-visible:text-brand-yellow focus-visible:outline-none"
         >
           BACK

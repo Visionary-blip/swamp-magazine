@@ -105,9 +105,9 @@ export const dials = {
 
   /**
    * Whether the shop is locked: "/" shows the door and the password, "/display"
-   * shows the clothes, and nothing can be opened or bought. Every order path follows
-   * it (product pages, add-ons and checkout send visitors back to "/", and the
-   * checkout actions refuse), so a lock cannot be got around by a saved link.
+   * shows the clothes, and carts fill as usual but nothing can be bought. Every order
+   * path follows it (the cart page has no button to pay, and the checkout actions
+   * refuse), so a lock cannot be got around by a saved link.
    * Locked at the founder's request, 2026-12-20; set to false to open again.
    */
   storeLocked: true,

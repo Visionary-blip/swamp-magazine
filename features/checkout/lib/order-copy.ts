@@ -40,6 +40,9 @@ export const orderCopy = {
    * carries a buyer from the size row to the card fields. The card step still
    * ends in SUBMIT, so this is where the order begins, not where it is sent. */
   next: "ORDER",
+  /** The founder's words, 2026-12-31: in place of the button that pays, while
+   * the shop is closed. */
+  unavailable: "currently unavailable",
   /** LIFTED from the P1 subscribe form's pending state, for one pending voice. */
   submitPending: "SENDING...",
   /** INVENTED -- screen-reader name for the "+" button, which is a bare plus

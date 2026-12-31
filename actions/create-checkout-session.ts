@@ -81,8 +81,7 @@ export async function createCheckoutSession(
     return { status: "error", reason: "not-found" };
   }
 
-  // Same reasoning as the mode gate: the pages close at capacity, but the
-  // action is reachable directly.
+  // The pages stay browsable while closed; this is what refuses the sale.
   if (await isOrderingClosed()) {
     return { status: "error", reason: "at-capacity" };
   }
