@@ -105,6 +105,12 @@ export const dials = {
   },
 
   /**
+   * What the printing screens cost the founder out of pocket, in cents, all
+   * together. Stork's THE DEBT adds it to the labels. Null until he says.
+   */
+  screenCostCents: null as number | null,
+
+  /**
    * What Stripe keeps of each card payment: a share of the amount paid plus a
    * fixed fee. Stork takes it off net. Stripe's standard US card rate, assumed
    * 2026-12-26 rather than read from the account: international and some other

@@ -1,10 +1,11 @@
 import { signOutStork } from "@/actions/stork-sign-out";
+import { dials } from "@/config/dials";
 import { hasStorkAccess } from "@/lib/stork-pass.server";
 
 import { stageOf } from "../../lib/order-stage";
+import { TheDebt } from "../the-debt/the-debt";
 import { StorkPassword } from "../stork-password/stork-password";
 import { getProfit, getPurchaseLog } from "../../lib/purchases";
-import { ProductProfits } from "../product-profits/product-profits";
 import { ProfitFigures } from "../profit-figures/profit-figures";
 import { PurchaseLog } from "../purchase-log/purchase-log";
 import { PurchaseRow } from "../purchase-row/purchase-row";
@@ -65,7 +66,6 @@ export async function StorkScreen() {
           {profit ? <WholesaleAlert toOrder={profit.toOrder} /> : null}
 
           <div className="flex flex-col gap-3">
-            {profit ? <ProductProfits products={profit.products} /> : null}
             <StatsLink />
             {log ? (
               <ToBuy
@@ -88,6 +88,12 @@ export async function StorkScreen() {
               />
             ) : null}
             {profit ? <WholesaleList items={profit.wholesaleItems} /> : null}
+            {profit ? (
+              <TheDebt
+                labelsCents={profit.netCents - profit.netShippedCents}
+                screensCents={dials.screenCostCents}
+              />
+            ) : null}
           </div>
         </div>
 
