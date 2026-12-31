@@ -10,7 +10,6 @@ import { getGridScaleClass } from "../../lib/cutout-treatment";
 import { groupByIssue } from "../../lib/issues";
 import { getScatter } from "../../lib/scatter";
 import { getProductGallery } from "../../lib/product-gallery";
-import { MosaicImage } from "../mosaic-image/mosaic-image";
 import { IssueGrid } from "../issue-grid/issue-grid";
 import { PhonePile } from "../phone-pile/phone-pile";
 import { Reveal } from "../reveal/reveal";
@@ -47,7 +46,7 @@ export function CatalogIndex({
   locked = false,
 }: {
   products: CatalogProduct[];
-  /** The shop is shut: each garment is under a mosaic and cannot be opened. */
+  /** The shop is shut: the clothes are on show but cannot be opened. */
   locked?: boolean;
 }) {
   if (products.length === 0) return null;
@@ -168,13 +167,7 @@ export function CatalogIndex({
                             data-handoff
                             className="relative aspect-square w-full max-md:w-[78%] max-md:group-data-[view=grid]/landing:w-[88%]"
                           >
-                            {product.cutout && locked ? (
-                              <MosaicImage
-                                src={product.cutout.url}
-                                label={`${product.name}, not available right now`}
-                                className={getGridScaleClass(product.slug)}
-                              />
-                            ) : product.cutout ? (
+                            {product.cutout ? (
                               <Image
                                 src={product.cutout.url}
                                 alt={product.cutout.alt || product.name}
@@ -215,13 +208,7 @@ export function CatalogIndex({
                             data-handoff
                             className="relative aspect-square w-full max-md:w-[78%] max-md:group-data-[view=grid]/landing:w-[88%]"
                           >
-                            {product.cutout && locked ? (
-                              <MosaicImage
-                                src={product.cutout.url}
-                                label={`${product.name}, not available right now`}
-                                className={getGridScaleClass(product.slug)}
-                              />
-                            ) : product.cutout ? (
+                            {product.cutout ? (
                               <Image
                                 src={product.cutout.url}
                                 alt={product.cutout.alt || product.name}
