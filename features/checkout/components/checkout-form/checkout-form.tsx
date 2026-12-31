@@ -60,7 +60,7 @@ export type CheckoutFormProps = {
   name: string;
   priceCents: number;
   variants: CheckoutVariant[];
-  /** The shop is shut: the cart fills as usual, nothing can be paid for. */
+  /** The shop is shut: the garment can go in the cart, never on to an order. */
   viewOnly?: boolean;
   /** The garment's cutout, kept in the cart so its corner thumbnail can draw. */
   cutout: { url: string; alt: string } | null;
@@ -256,7 +256,7 @@ export function CheckoutForm({
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (isPending) return;
+    if (viewOnly || isPending) return;
     if (!selected || !deliveryChosen) return;
     // On to the add-ons page, then the cart page, where the whole order is paid.
     if (dials.addOnsStep) {
@@ -269,7 +269,6 @@ export function CheckoutForm({
       router.push("/add-ons");
       return;
     }
-    if (viewOnly) return;
     setErrorReason(null);
     setGoneLine(null);
     startTransition(async () => {
@@ -839,11 +838,7 @@ export function CheckoutForm({
             </button>
             {/* The total rides the button: nobody should learn the real charge
               inside the card fields. It covers everything in the cart. */}
-            {viewOnly && !dials.addOnsStep ? (
-              <p className="px-1 py-2 text-brand-red max-md:flex max-md:min-h-16 max-md:flex-1 max-md:items-center max-md:justify-center">
-                {orderCopy.unavailable}
-              </p>
-            ) : (
+            {viewOnly ? null : (
               <button
                 type="submit"
                 disabled={isPending}
