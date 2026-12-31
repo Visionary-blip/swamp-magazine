@@ -19,9 +19,16 @@ import { Reveal } from "../reveal/reveal";
 // (md:gap-x-8, 2rem). An issue of fewer than six stands centred in its row.
 const TILE_WIDTH = "md:w-[calc((100%-10rem)/6)]";
 
-// The founder wants the hoodie on the second line of the phone's three-across
-// grid. Visual order only: the feed and the desktop row keep the catalog's.
-const SECOND_ROW_ON_PHONE = "fc-hoodie";
+// The founder's arrangement of the upper six on the phone's three-across grid:
+// the hoodie in the top right corner, where its hood has nothing above to run
+// into, and the dog tee in the place it left. Visual order only: the feed and
+// the desktop row keep the catalog's. Anything not listed leads.
+const UPPER_ORDER_ON_PHONE: Partial<Record<string, string>> = {
+  "fc-hoodie": "max-md:group-data-[view=grid]/landing:order-1",
+  "triple-croc-tee": "max-md:group-data-[view=grid]/landing:order-2",
+  "sleep-shirt": "max-md:group-data-[view=grid]/landing:order-2",
+  "dog-tee": "max-md:group-data-[view=grid]/landing:order-3",
+};
 
 // And the Lurker Tee between the longsleeve and the College Arch, on their line:
 // the arch gives way by one place.
@@ -49,7 +56,7 @@ export function CatalogIndex({
   return (
     <section
       id="products"
-      className="relative bg-ink max-md:group-data-[view=grid]/landing:min-h-dvh max-md:group-data-[view=grid]/landing:px-2 max-md:group-data-[view=grid]/landing:pt-14 md:px-16 md:py-[88px]"
+      className="relative bg-ink max-md:group-data-[view=grid]/landing:min-h-dvh max-md:group-data-[view=grid]/landing:flex max-md:group-data-[view=grid]/landing:flex-col max-md:group-data-[view=grid]/landing:justify-center max-md:group-data-[view=grid]/landing:px-2 max-md:group-data-[view=grid]/landing:py-14 md:px-16 md:py-[88px]"
     >
       {groups.map((group, groupIndex) => {
         // Where this issue's tiles start in the whole run, so the entrance
@@ -121,8 +128,7 @@ export function CatalogIndex({
                     className={cn(
                       "relative isolate flex min-h-dvh items-center justify-center overflow-hidden px-5 max-md:group-data-[view=grid]/landing:min-h-0 max-md:group-data-[view=grid]/landing:items-start max-md:group-data-[view=grid]/landing:px-0 max-md:group-data-[view=grid]/landing:overflow-visible md:min-h-0 md:items-start md:overflow-visible md:px-0",
                       !scatter && TILE_WIDTH,
-                      product.slug === SECOND_ROW_ON_PHONE &&
-                        "max-md:group-data-[view=grid]/landing:order-1",
+                      UPPER_ORDER_ON_PHONE[product.slug],
                       product.slug === AFTER_LURKER_TEE_ON_PHONE &&
                         "max-md:group-data-[view=grid]/landing:order-1",
                       scatter &&
