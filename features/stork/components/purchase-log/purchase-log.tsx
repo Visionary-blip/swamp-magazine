@@ -44,7 +44,7 @@ export function PurchaseLog({ rows }: { rows: Row[] }) {
   const ready = unfinished.filter(isReady);
 
   return (
-    <ul className="flex flex-col gap-3 xl:grid xl:grid-cols-2 xl:items-start">
+    <ul className="flex flex-col gap-3 lg:grid lg:grid-cols-3 lg:items-start xl:grid-cols-4">
       {open.map(({ id, row }) => (
         <li key={id} className="group/log contents">
           {row}

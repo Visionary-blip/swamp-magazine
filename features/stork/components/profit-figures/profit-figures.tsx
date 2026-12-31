@@ -12,7 +12,7 @@ export function ProfitFigures({ profit }: { profit: Profit | null }) {
       label: "NET AFTER SHIPPING",
       cents: profit?.netShippedCents,
       color: "text-brand-teal",
-      // On a line of its own.
+      // On a line of its own, except across a desktop.
       ownLine: true,
     },
   ];
@@ -25,7 +25,7 @@ export function ProfitFigures({ profit }: { profit: Profit | null }) {
             key={label}
             className={cn(
               "flex flex-col items-end gap-1",
-              ownLine && "basis-full",
+              ownLine && "basis-full lg:basis-auto",
             )}
           >
             <dt className="font-body text-[10px] leading-none tracking-widest text-cream/60">

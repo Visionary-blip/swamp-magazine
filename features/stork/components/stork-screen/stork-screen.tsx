@@ -34,13 +34,13 @@ export async function StorkScreen() {
 
   return (
     // The wrapper carries the dark background to the edges of a wide window.
-    // Inside it: one column on a phone; on a desktop the figures and tools stay
-    // put on the left while the orders scroll beside them.
+    // Inside it: one column on a phone; on a desktop the figures and tools run
+    // across the top and the orders sit several across below them.
     <div className="min-h-dvh bg-ink">
-      <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-4 px-4 py-6 pb-16 text-brand-red lg:grid lg:max-w-7xl lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start lg:gap-8 lg:px-8">
+      <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-4 px-4 py-6 pb-16 text-brand-red lg:max-w-[100rem] lg:gap-6 lg:px-8">
         <RefreshOnReturn />
-        <div className="flex flex-col gap-4 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto">
-          <header className="flex items-start justify-between gap-4 lg:flex-col lg:items-stretch">
+        <div className="flex flex-col gap-4">
+          <header className="flex items-start justify-between gap-4">
             <div className="flex flex-col items-start gap-3">
               <h1 className="font-display text-5xl leading-none tracking-[0.03em]">
                 STORK
@@ -65,7 +65,7 @@ export async function StorkScreen() {
           ) : null}
           {profit ? <WholesaleAlert toOrder={profit.toOrder} /> : null}
 
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:*:flex-1">
             <StatsLink />
             {log ? (
               <ToBuy
