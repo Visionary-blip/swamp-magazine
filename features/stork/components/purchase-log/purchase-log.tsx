@@ -15,7 +15,7 @@ function Divider({ label, tone }: { label: string; tone: string }) {
   return (
     <li
       role="separator"
-      className={`my-4 flex items-center gap-4 font-display text-4xl leading-none tracking-[0.03em] ${tone}`}
+      className={`col-span-full my-4 flex items-center gap-4 font-display text-4xl leading-none tracking-[0.03em] ${tone}`}
     >
       <span aria-hidden="true" className="h-0.5 flex-1 bg-current" />
       {label}
@@ -44,7 +44,7 @@ export function PurchaseLog({ rows }: { rows: Row[] }) {
   const ready = unfinished.filter(isReady);
 
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="flex flex-col gap-3 xl:grid xl:grid-cols-2 xl:items-start">
       {open.map(({ id, row }) => (
         <li key={id} className="group/log contents">
           {row}

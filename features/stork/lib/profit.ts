@@ -101,6 +101,8 @@ export type Profit = {
 };
 
 const costs: Partial<Record<string, number>> = dials.itemCostCents;
+const labelByOrder: Partial<Record<string, number>> =
+  dials.shippingLabelCentsByOrder;
 
 /** Expects orders already narrowed to `PROFIT_STATUSES`. */
 export function computeProfit(
@@ -127,7 +129,9 @@ export function computeProfit(
     if (order.stripeSessionId?.startsWith("cs_test_")) continue;
 
     const orderLabelCents =
-      order.deliveryMethod === "shipping" ? dials.shippingLabelCents : 0;
+      order.deliveryMethod === "shipping"
+        ? (labelByOrder[order.id] ?? dials.shippingLabelCents)
+        : 0;
     let orderCostCents = 0;
     let orderUncosted = false;
     for (const item of order.items) {

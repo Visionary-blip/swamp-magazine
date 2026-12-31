@@ -95,6 +95,16 @@ export const dials = {
   shippingLabelCents: 721,
 
   /**
+   * Orders whose label cost something else, in cents, keyed by order id, used in
+   * place of `shippingLabelCents`. Founder's numbers, 2026-12-31.
+   */
+  shippingLabelCentsByOrder: {
+    "0e234f89-5a22-4054-b005-6562b6dc532c": 664,
+    "08ba6bae-cba4-4e2f-b358-10f02ba29b83": 1040,
+    "adeced03-4f59-40c9-8981-4968f394bd02": 683,
+  },
+
+  /**
    * What Stripe keeps of each card payment: a share of the amount paid plus a
    * fixed fee. Stork takes it off net. Stripe's standard US card rate, assumed
    * 2026-12-26 rather than read from the account: international and some other

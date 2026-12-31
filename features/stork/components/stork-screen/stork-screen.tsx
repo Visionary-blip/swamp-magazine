@@ -32,87 +32,99 @@ export async function StorkScreen() {
   const [log, profit] = await Promise.all([getPurchaseLog(), getProfit()]);
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-4 bg-ink px-4 py-6 pb-16 text-brand-red">
-      <RefreshOnReturn />
-      <header className="flex items-start justify-between gap-4">
-        <div className="flex flex-col items-start gap-3">
-          <h1 className="font-display text-5xl leading-none tracking-[0.03em]">
-            STORK
-          </h1>
-          <form action={signOutStork}>
-            <button
-              type="submit"
-              className="h-8 px-4 text-sm rounded-full border border-brand-red/70 bg-ink/80 font-display leading-none tracking-[0.1em] text-brand-red transition-colors duration-200 hover:border-brand-yellow hover:text-brand-yellow focus-visible:border-brand-yellow focus-visible:text-brand-yellow focus-visible:outline-none"
-            >
-              SIGN OUT
-            </button>
-          </form>
+    // The wrapper carries the dark background to the edges of a wide window.
+    // Inside it: one column on a phone; on a desktop the figures and tools stay
+    // put on the left while the orders scroll beside them.
+    <div className="min-h-dvh bg-ink">
+      <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-4 px-4 py-6 pb-16 text-brand-red lg:grid lg:max-w-7xl lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start lg:gap-8 lg:px-8">
+        <RefreshOnReturn />
+        <div className="flex flex-col gap-4 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto">
+          <header className="flex items-start justify-between gap-4 lg:flex-col lg:items-stretch">
+            <div className="flex flex-col items-start gap-3">
+              <h1 className="font-display text-5xl leading-none tracking-[0.03em]">
+                STORK
+              </h1>
+              <form action={signOutStork}>
+                <button
+                  type="submit"
+                  className="h-8 px-4 text-sm rounded-full border border-brand-red/70 bg-ink/80 font-display leading-none tracking-[0.1em] text-brand-red transition-colors duration-200 hover:border-brand-yellow hover:text-brand-yellow focus-visible:border-brand-yellow focus-visible:text-brand-yellow focus-visible:outline-none"
+                >
+                  SIGN OUT
+                </button>
+              </form>
+            </div>
+            <ProfitFigures profit={profit} />
+          </header>
+
+          {profit ? (
+            <WholesaleMeter
+              wholesaleItems={profit.wholesaleItems}
+              sleepItems={profit.sleepItems}
+            />
+          ) : null}
+          {profit ? <WholesaleAlert toOrder={profit.toOrder} /> : null}
+
+          <div className="flex flex-col gap-3">
+            {profit ? <ProductProfits products={profit.products} /> : null}
+            <StatsLink />
+            {log ? (
+              <ToBuy
+                items={log.purchases.flatMap((purchase) => {
+                  // Only a paid order with nothing bought for it yet.
+                  const stage = stageOf(
+                    purchase.status,
+                    purchase.productionStage,
+                  );
+                  return stage === "to_do"
+                    ? purchase.items.map((item) => ({
+                        orderId: purchase.id,
+                        itemId: item.id,
+                        name: item.name,
+                        size: item.size,
+                        pieces: item.quantity,
+                      }))
+                    : [];
+                })}
+              />
+            ) : null}
+            {profit ? <WholesaleList items={profit.wholesaleItems} /> : null}
+          </div>
         </div>
-        <ProfitFigures profit={profit} />
-      </header>
 
-      {profit ? (
-        <WholesaleMeter
-          wholesaleItems={profit.wholesaleItems}
-          sleepItems={profit.sleepItems}
-        />
-      ) : null}
-      {profit ? <WholesaleAlert toOrder={profit.toOrder} /> : null}
-
-      <div className="flex flex-col gap-3">
-        {profit ? <ProductProfits products={profit.products} /> : null}
-        <StatsLink />
-        {log ? (
-          <ToBuy
-            items={log.purchases.flatMap((purchase) => {
-              // Only a paid order with nothing bought for it yet.
-              const stage = stageOf(purchase.status, purchase.productionStage);
-              return stage === "to_do"
-                ? purchase.items.map((item) => ({
-                    orderId: purchase.id,
-                    itemId: item.id,
-                    name: item.name,
-                    size: item.size,
-                    pieces: item.quantity,
-                  }))
-                : [];
-            })}
-          />
-        ) : null}
-        {profit ? <WholesaleList items={profit.wholesaleItems} /> : null}
-      </div>
-
-      {!log ? (
-        <p role="alert" className="font-body text-xs tracking-widest">
-          THE LOG COULDN&apos;T BE READ. TRY AGAIN.
-        </p>
-      ) : (
-        <>
-          {log.purchases.length === 0 ? (
-            <p className="font-body text-xs tracking-widest">
-              NO PURCHASES YET.
+        <div className="flex min-w-0 flex-col gap-4">
+          {!log ? (
+            <p role="alert" className="font-body text-xs tracking-widest">
+              THE LOG COULDN&apos;T BE READ. TRY AGAIN.
             </p>
           ) : (
-            <PurchaseLog
-              rows={log.purchases.map((purchase) => ({
-                id: purchase.id,
-                delivered:
-                  stageOf(purchase.status, purchase.productionStage) ===
-                  "delivered",
-                itemIds: stageOf(purchase.status, purchase.productionStage)
-                  ? purchase.items.map((item) => item.id)
-                  : [],
-                row: (
-                  <PurchaseRow
-                    purchase={purchase}
-                    profit={profit?.orders[purchase.id]}
-                  />
-                ),
-              }))}
-            />
+            <>
+              {log.purchases.length === 0 ? (
+                <p className="font-body text-xs tracking-widest">
+                  NO PURCHASES YET.
+                </p>
+              ) : (
+                <PurchaseLog
+                  rows={log.purchases.map((purchase) => ({
+                    id: purchase.id,
+                    delivered:
+                      stageOf(purchase.status, purchase.productionStage) ===
+                      "delivered",
+                    itemIds: stageOf(purchase.status, purchase.productionStage)
+                      ? purchase.items.map((item) => item.id)
+                      : [],
+                    row: (
+                      <PurchaseRow
+                        purchase={purchase}
+                        profit={profit?.orders[purchase.id]}
+                      />
+                    ),
+                  }))}
+                />
+              )}
+            </>
           )}
-        </>
-      )}
-    </main>
+        </div>
+      </main>
+    </div>
   );
 }

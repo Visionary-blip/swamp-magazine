@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { dials } from "@/config/dials";
+
 import {
   computeProfit,
   formatProfit,
@@ -111,6 +113,16 @@ describe("computeProfit", () => {
     expect(profit.orders.card?.netCents).toBe(3000 - 800 - 117);
     expect(profit.orders.hand?.netCents).toBe(2500 - 800);
     expect(profit.netCents).toBe(3000 + 2500 - 800 * 3 - 117);
+  });
+
+  it("uses an order's own label cost where one is on record", () => {
+    const [id, cents] = Object.entries(dials.shippingLabelCentsByOrder)[0]!;
+    const profit = computeProfit([
+      order({ id, deliveryMethod: "shipping" }),
+      order({ id: "other", deliveryMethod: "shipping" }),
+    ]);
+    expect(profit.orders[id]?.labelCents).toBe(cents);
+    expect(profit.orders.other?.labelCents).toBe(721);
   });
 
   it("leaves test-mode checkouts out", () => {
