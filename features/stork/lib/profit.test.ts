@@ -125,6 +125,20 @@ describe("computeProfit", () => {
     expect(profit.orders.other?.labelCents).toBe(721);
   });
 
+  it("keeps a finished order's lines off the buying lists", () => {
+    const { wholesaleItems, sleepItems } = computeProfit([
+      order({
+        delivered: true,
+        items: [
+          line("dog-tee", "Dog Tee"),
+          line("sleep-shirt", "Sleep Shirts", 1, 1250, "L / EX-MODEL"),
+        ],
+      }),
+    ]);
+    expect(wholesaleItems).toEqual([]);
+    expect(sleepItems).toEqual([]);
+  });
+
   it("leaves test-mode checkouts out", () => {
     expect(
       computeProfit([order({ stripeSessionId: "cs_test_1" })]).grossCents,

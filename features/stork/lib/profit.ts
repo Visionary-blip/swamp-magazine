@@ -94,9 +94,9 @@ export type Profit = {
   orders: Partial<Record<string, OrderProfit>>;
   /** Lines to buy from the wholesaler, before any marks are applied. */
   toOrder: ToOrder[];
-  /** Every Sleep Shirt line sold, which are bought somewhere else. */
+  /** Every Sleep Shirt line still to hand over, which are bought somewhere else. */
   sleepItems: SleepItem[];
-  /** Every wholesaler line sold, for the list of what the green ones add up to. */
+  /** Every wholesaler line still to hand over, for the list of what the green ones add up to. */
   wholesaleItems: WholesaleItem[];
 };
 
@@ -135,7 +135,8 @@ export function computeProfit(
     let orderCostCents = 0;
     let orderUncosted = false;
     for (const item of order.items) {
-      if (isWholesale(item)) {
+      // A finished order has nothing left to buy.
+      if (!order.delivered && isWholesale(item)) {
         wholesaleItems.push({
           id: item.id,
           name: item.name,
@@ -176,7 +177,7 @@ export function computeProfit(
     }
 
     for (const item of order.items) {
-      if (item.slug === SLEEP_SHIRT) {
+      if (!order.delivered && item.slug === SLEEP_SHIRT) {
         sleepItems.push({ id: item.id, sizes: sleepSizesOf([item]) });
       }
     }

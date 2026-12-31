@@ -1,7 +1,12 @@
 "use client";
 
+import { cn } from "@/lib/utils";
+
 import { allReady } from "../../lib/marked-items";
 import { useMarkedIds } from "../../lib/use-marked";
+
+const GRID =
+  "flex flex-col gap-3 lg:grid lg:grid-cols-3 lg:items-start xl:grid-cols-4";
 
 type Row = {
   id: string;
@@ -26,8 +31,8 @@ function Divider({ label, tone }: { label: string; tone: string }) {
 
 /**
  * The log with unfinished orders on top, then those whose every piece is
- * acquired and printed below a READY divider, then delivered ones below a
- * COMPLETED divider, which turns their lines green (through the `done` attribute
+ * acquired and printed below a READY divider, then delivered ones folded into a
+ * COMPLETED drop-down, which turns their lines green (through the `done` attribute
  * their rows' styles key on). An order is delivered once its ORDER DELIVERED is
  * tapped (kept on this device) or the order itself is already fulfilled. Each
  * keeps its place in the log's own order within its section.
@@ -44,7 +49,7 @@ export function PurchaseLog({ rows }: { rows: Row[] }) {
   const ready = unfinished.filter(isReady);
 
   return (
-    <ul className="flex flex-col gap-3 lg:grid lg:grid-cols-3 lg:items-start xl:grid-cols-4">
+    <ul className={GRID}>
       {open.map(({ id, row }) => (
         <li key={id} className="group/log contents">
           {row}
@@ -58,14 +63,28 @@ export function PurchaseLog({ rows }: { rows: Row[] }) {
           {row}
         </li>
       ))}
-      {unfinished.length > 0 && done.length > 0 ? (
-        <Divider label="COMPLETED" tone="text-brand-green" />
-      ) : null}
-      {done.map(({ id, row }) => (
-        <li key={id} data-done="" className="group/log contents">
-          {row}
+      {done.length > 0 ? (
+        <li className="col-span-full">
+          <details className="group/folder">
+            <summary className="flex cursor-pointer list-none items-center justify-between rounded-2xl border border-brand-green p-4 font-display text-2xl leading-none tracking-[0.05em] text-brand-green hover:text-brand-yellow focus-visible:text-brand-yellow focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+              COMPLETED ({done.length})
+              <span
+                aria-hidden="true"
+                className="transition-transform duration-200 group-open/folder:rotate-180"
+              >
+                &#9662;
+              </span>
+            </summary>
+            <ul className={cn(GRID, "mt-3")}>
+              {done.map(({ id, row }) => (
+                <li key={id} data-done="" className="group/log contents">
+                  {row}
+                </li>
+              ))}
+            </ul>
+          </details>
         </li>
-      ))}
+      ) : null}
     </ul>
   );
 }

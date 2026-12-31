@@ -105,6 +105,13 @@ export const dials = {
   },
 
   /**
+   * Every order placed up to this moment is finished: Stork reads a paid one as
+   * handed over, whatever the database says. The founder called everything done
+   * on 2026-12-31. Move it forward to close out another batch.
+   */
+  storkCompletedThrough: "2026-12-31T21:40:52Z",
+
+  /**
    * What the printing screens cost the founder out of pocket, in cents, all
    * together. Stork's THE DEBT adds it to the labels. Null until he says.
    */

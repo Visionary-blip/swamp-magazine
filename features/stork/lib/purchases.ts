@@ -1,3 +1,4 @@
+import { dials } from "@/config/dials";
 import "server-only";
 
 import {
@@ -87,6 +88,21 @@ const deliveryMethodOf = (row: { id: string; delivery_method: string }) => {
   return SHIP_ORDER_IDS.has(row.id) ? "shipping" : row.delivery_method;
 };
 
+// An order the founder has called finished reads as handed over, in Stork only:
+// the database and the admin keep what they had.
+const statusOf = (row: {
+  status: string;
+  delivery_method: string;
+  id: string;
+  created_at: string;
+}) =>
+  row.status === "paid" &&
+  Date.parse(row.created_at) <= Date.parse(dials.storkCompletedThrough)
+    ? deliveryMethodOf(row) === "shipping"
+      ? "fulfilled"
+      : "picked_up"
+    : row.status;
+
 type Row = {
   id: string;
   status: string;
@@ -142,6 +158,7 @@ export async function getPurchaseLog(): Promise<PurchaseLog | null> {
 }
 
 type ProfitRow = {
+  created_at: string;
   id: string;
   status: string;
   delivery_method: string;
@@ -171,7 +188,7 @@ export async function getProfit(): Promise<Profit | null> {
       supabase
         .from("orders")
         .select(
-          "id, status, delivery_method, amount_total_cents, stripe_checkout_session_id, order_items(id, product_name, size, quantity, unit_price_cents, products(slug))",
+          "id, status, created_at, delivery_method, amount_total_cents, stripe_checkout_session_id, order_items(id, product_name, size, quantity, unit_price_cents, products(slug))",
         )
         .in("status", PROFIT_STATUSES),
       supabase
@@ -190,7 +207,7 @@ export async function getProfit(): Promise<Profit | null> {
         .filter((row) => !HIDDEN_ORDER_IDS.has(row.id))
         .map((row) => ({
           id: row.id,
-          delivered: row.status === "fulfilled" || row.status === "picked_up",
+          delivered: ["fulfilled", "picked_up"].includes(statusOf(row)),
           deliveryMethod: deliveryMethodOf(row),
           amountCents: row.amount_total_cents,
           stripeSessionId: row.stripe_checkout_session_id,
@@ -435,10 +452,11 @@ export async function moveStage(
 
 function toPurchase(row: Row): Purchase {
   const method = deliveryMethodOf(row);
+  const status = statusOf(row);
   const deliveryMethod = isDeliveryMethod(method) ? method : "pickup";
   return {
     id: row.id,
-    status: isOrderStatus(row.status) ? row.status : "pending",
+    status: isOrderStatus(status) ? status : "pending",
     productionStage: isProductionStage(row.production_stage)
       ? row.production_stage
       : null,
