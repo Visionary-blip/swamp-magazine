@@ -113,9 +113,10 @@ export const dials = {
 
   /**
    * What the printing screens cost the founder out of pocket, in cents, all
-   * together. Stork's THE DEBT adds it to the labels. Null until he says.
+   * together, their shipping included. Stork's THE DEBT adds it to the labels.
+   * Founder's number, 2026-12-31. Null hides it from the total.
    */
-  screenCostCents: null as number | null,
+  screenCostCents: 8800 as number | null,
 
   /**
    * What Stripe keeps of each card payment: a share of the amount paid plus a
