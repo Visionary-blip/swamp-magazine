@@ -40,7 +40,7 @@ export function PasswordGate() {
           setPassword(event.target.value);
           setError(null);
         }}
-        className="h-11 w-full rounded-full border-2 border-ink/60 bg-transparent px-4 font-display text-lg tracking-[0.1em] text-ink placeholder:text-ink/40 placeholder:uppercase focus-visible:border-brand-red focus-visible:outline-none disabled:opacity-50"
+        className="h-11 w-full rounded-full border-2 border-ink/60 bg-transparent px-4 text-center font-display text-lg tracking-[0.1em] text-ink placeholder:text-ink/40 placeholder:uppercase focus-visible:border-brand-red focus-visible:outline-none disabled:opacity-50"
       />
       <p
         role="alert"
