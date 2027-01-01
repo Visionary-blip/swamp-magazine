@@ -151,7 +151,7 @@ export function CatalogIndex({ products }: { products: CatalogProduct[] }) {
                     {/* Full width, or the flex <li> shrinks it to its title and every
                 tile's square comes out a different size, which is what staggers
                 the titles down the grid. */}
-                    <Reveal delay={index * 0.06} className="w-full">
+                    <Reveal delay={index * 0.06} className="relative w-full">
                       <HandoffLink
                         href={`/product/${product.slug}`}
                         overlaySlug={product.slug}
@@ -190,8 +190,8 @@ export function CatalogIndex({ products }: { products: CatalogProduct[] }) {
                               : formatUsd(product.priceCents)}
                         </span>
                       </HandoffLink>
+                      <QuickAdd product={product} />
                     </Reveal>
-                    <QuickAdd product={product} />
                   </li>
                 );
               })}

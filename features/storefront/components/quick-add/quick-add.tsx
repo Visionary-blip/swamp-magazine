@@ -78,7 +78,7 @@ export function QuickAdd({ product }: { product: CatalogProduct }) {
     // without leaving it.
     <div
       ref={root}
-      className="invisible absolute top-full left-1/2 z-10 hidden w-max max-w-[16rem] -translate-x-1/2 pt-2 group-focus-within/tile:visible group-hover/tile:visible group-data-[piled=true]/issue:!invisible md:block"
+      className="invisible absolute top-full left-1/2 z-10 hidden w-max max-w-[16rem] -translate-x-1/2 pt-0.5 group-focus-within/tile:visible group-hover/tile:visible group-data-[piled=true]/issue:!invisible md:block"
     >
       <div className="flex flex-wrap items-center justify-center rounded-3xl bg-ink/95 font-display text-base tracking-[0.05em] uppercase">
         {!open ? (
