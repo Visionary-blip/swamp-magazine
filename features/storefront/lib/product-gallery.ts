@@ -71,7 +71,6 @@ const GALLERIES: Record<string, GalleryImage[]> = {
     "College Arch lifestyle shot",
     {
       1: 100,
-      2: 96,
       5: 49,
       6: 36,
     },
