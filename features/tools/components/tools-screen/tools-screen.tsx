@@ -11,8 +11,11 @@ const ERROR_COPY = {
   "invalid-input": "ENTER THE PASSWORD.",
 } as const;
 
-// The founder's door to Stork: the password shows the way in, on every visit,
-// and opens Stork itself on this browser. INVENTED copy, for the founder's review.
+const PORTAL =
+  "flex min-h-44 w-full items-center justify-center rounded-3xl border-2 border-brand-red/70 px-6 text-center font-display text-4xl leading-none tracking-[0.05em] transition-colors duration-200 hover:border-brand-yellow hover:text-brand-yellow focus-visible:border-brand-yellow focus-visible:text-brand-yellow focus-visible:outline-none";
+
+// The founder's door to Stork and the Town Crier: the password shows the ways
+// in, on every visit, and opens both on this browser. INVENTED copy, for the founder's review.
 export function ToolsScreen() {
   const [password, setPassword] = useState("");
   const [open, setOpen] = useState(false);
@@ -34,12 +37,14 @@ export function ToolsScreen() {
         TOOLS
       </h1>
       {open ? (
-        <Link
-          href={storkPath}
-          className="flex min-h-44 w-full max-w-sm items-center justify-center rounded-3xl border-2 border-brand-red/70 px-6 font-display text-4xl leading-none tracking-[0.05em] transition-colors duration-200 hover:border-brand-yellow hover:text-brand-yellow focus-visible:border-brand-yellow focus-visible:text-brand-yellow focus-visible:outline-none"
-        >
-          STORK
-        </Link>
+        <div className="flex w-full max-w-sm flex-col gap-4">
+          <Link href={storkPath} className={PORTAL}>
+            STORK
+          </Link>
+          <Link href="/stork/pulse" className={PORTAL}>
+            TOWN CRIER
+          </Link>
+        </div>
       ) : (
         <form
           onSubmit={submit}
