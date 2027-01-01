@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { BotchedDialog, useCart } from "@/features/cart";
 import {
@@ -14,6 +14,9 @@ import { designsFor, offeredSizes, withDesign } from "@/lib/checkout/designs";
 import type { CatalogProduct } from "../../lib/catalog";
 import { storefrontCopy } from "../../lib/storefront-copy";
 
+// Tells every other tile that one has been spread.
+const OPENED = "swamp:quick-add-opened";
+
 const CHOICE =
   "cursor-pointer px-1.5 py-1 whitespace-nowrap uppercase text-brand-red transition-colors duration-200 hover:text-brand-yellow focus-visible:text-brand-yellow focus-visible:outline-none disabled:cursor-not-allowed disabled:line-through disabled:opacity-40 disabled:hover:text-brand-red";
 
@@ -23,22 +26,26 @@ const CHOICE =
 // under is a `group/tile`.
 export function QuickAdd({ product }: { product: CatalogProduct }) {
   const cart = useCart();
-  const root = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [design, setDesign] = useState<string | null>(null);
   const [fitting, setFitting] = useState(false);
 
-  // Pointing away closes the spread, so the next visit starts at the button.
+  // A spread stays as it was left, design and all, when the pointer moves off:
+  // coming back picks up there. Only throwing in a different garment closes it.
   useEffect(() => {
-    const tile = root.current?.closest("li");
-    if (!tile) return;
-    const reset = () => {
+    function onOpen(event: Event) {
+      if ((event as CustomEvent<string>).detail === product.slug) return;
       setOpen(false);
       setDesign(null);
-    };
-    tile.addEventListener("mouseleave", reset);
-    return () => tile.removeEventListener("mouseleave", reset);
-  }, []);
+    }
+    window.addEventListener(OPENED, onOpen);
+    return () => window.removeEventListener(OPENED, onOpen);
+  }, [product.slug]);
+
+  function spread() {
+    window.dispatchEvent(new CustomEvent(OPENED, { detail: product.slug }));
+    setOpen(true);
+  }
 
   // The same sizes the product page sells: see CheckoutForm.
   const offered = offeredSizes(product.slug);
@@ -76,15 +83,12 @@ export function QuickAdd({ product }: { product: CatalogProduct }) {
   return (
     // The padding bridges the gap to the tile, so the pointer can get here
     // without leaving it.
-    <div
-      ref={root}
-      className="invisible absolute top-full left-1/2 z-10 hidden w-max max-w-[16rem] -translate-x-1/2 pt-0.5 group-focus-within/tile:visible group-hover/tile:visible group-data-[piled=true]/issue:!invisible md:block"
-    >
+    <div className="invisible absolute top-full left-1/2 z-10 hidden w-max max-w-[16rem] -translate-x-1/2 pt-0.5 group-focus-within/tile:visible group-hover/tile:visible group-data-[piled=true]/issue:!invisible md:block">
       <div className="flex flex-wrap items-center justify-center rounded-3xl bg-ink/95 font-display text-base tracking-[0.05em] uppercase">
         {!open ? (
           <button
             type="button"
-            onClick={() => setOpen(true)}
+            onClick={spread}
             className="cursor-pointer rounded-full border border-brand-red px-4 py-1 whitespace-nowrap uppercase text-brand-red transition-colors duration-200 hover:border-brand-yellow hover:text-brand-yellow focus-visible:border-brand-yellow focus-visible:text-brand-yellow focus-visible:outline-none"
           >
             {storefrontCopy.quickAdd}
