@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { isPageLoad, passToken, passwordMatches } from "./site-pass";
+import {
+  isPageLoad,
+  isShoppingPath,
+  passToken,
+  passwordMatches,
+} from "./site-pass";
 
 describe("passwordMatches", () => {
   it("accepts the password however it was typed", () => {
@@ -34,5 +39,16 @@ describe("isPageLoad", () => {
   it("is false for the app's own fetches", () => {
     const fetched = new Headers({ "sec-fetch-dest": "empty", accept: "*/*" });
     expect(isPageLoad(fetched)).toBe(false);
+  });
+});
+
+describe("isShoppingPath", () => {
+  it("is the product, add-ons and cart pages", () => {
+    for (const path of ["/product/dog-tee", "/add-ons", "/checkout"]) {
+      expect(isShoppingPath(path)).toBe(true);
+    }
+    for (const path of ["/", "/display", "/order/confirmed", "/stork"]) {
+      expect(isShoppingPath(path)).toBe(false);
+    }
   });
 });

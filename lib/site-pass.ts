@@ -15,6 +15,11 @@ export function isPageLoad(headers: Headers): boolean {
   );
 }
 
+/** The pages a buyer shops on: a product, the add-ons, the cart. */
+export function isShoppingPath(pathname: string): boolean {
+  return /^\/(product\/|add-ons$|checkout$)/.test(pathname);
+}
+
 function digest(value: string): Buffer {
   return createHmac("sha256", "site-pass-compare").update(value).digest();
 }

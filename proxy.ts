@@ -1,6 +1,6 @@
-import type { NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 
-import { isPageLoad, SITE_PASS_COOKIE } from "@/lib/site-pass";
+import { isPageLoad, isShoppingPath, SITE_PASS_COOKIE } from "@/lib/site-pass";
 import { updateAdminSession } from "@/lib/supabase/proxy";
 
 // Next 16 renamed the `middleware` file convention to `proxy`; `middleware.ts`
@@ -13,6 +13,15 @@ export async function proxy(request: NextRequest) {
   const relock =
     isPageLoad(request.headers) && request.cookies.has(SITE_PASS_COOKIE);
   if (relock) request.cookies.delete(SITE_PASS_COOKIE);
+
+  // Those pages also show to people only looking, without the buttons that buy.
+  // A buyer who reloads one is sent to the door for the password instead of
+  // landing, unasked, in that look-only copy.
+  if (relock && isShoppingPath(request.nextUrl.pathname)) {
+    const door = NextResponse.redirect(new URL("/", request.url));
+    door.cookies.delete(SITE_PASS_COOKIE);
+    return door;
+  }
 
   const response = await updateAdminSession(request);
   if (relock) response.cookies.delete(SITE_PASS_COOKIE);
