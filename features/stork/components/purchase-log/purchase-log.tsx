@@ -17,8 +17,31 @@ type Row = {
   itemIds: string[];
   /** What the COMPLETED search looks through: the buyer and what they bought. */
   searchText: string;
+  /** What the COMPLETED sorts go by. */
+  name: string;
+  createdAt: string;
   row: React.ReactNode;
 };
+
+const SORTS = [
+  {
+    id: "newest",
+    label: "NEWEST",
+    compare: (a: Row, b: Row) =>
+      Date.parse(b.createdAt) - Date.parse(a.createdAt),
+  },
+  {
+    id: "oldest",
+    label: "OLDEST",
+    compare: (a: Row, b: Row) =>
+      Date.parse(a.createdAt) - Date.parse(b.createdAt),
+  },
+  {
+    id: "name",
+    label: "A–Z",
+    compare: (a: Row, b: Row) => a.name.localeCompare(b.name),
+  },
+] as const;
 
 function Divider({ label, tone }: { label: string; tone: string }) {
   return (
@@ -44,6 +67,7 @@ function Divider({ label, tone }: { label: string; tone: string }) {
 export function PurchaseLog({ rows }: { rows: Row[] }) {
   const marked = useMarkedIds() ?? [];
   const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<(typeof SORTS)[number]>(SORTS[0]);
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   // Every word, in any order, so "sam croc" finds Sam's Croc Crop.
   const matches = (row: Row) =>
@@ -92,6 +116,23 @@ export function PurchaseLog({ rows }: { rows: Row[] }) {
               placeholder="Search a name or product"
               className="mt-3 h-10 w-full rounded-full border border-brand-red/70 bg-transparent px-4 font-body text-base text-cream placeholder:text-cream/40 focus-visible:border-brand-yellow focus-visible:outline-none"
             />
+            <div
+              role="group"
+              aria-label="Sort completed orders"
+              className="mt-3 flex gap-2"
+            >
+              {SORTS.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  aria-pressed={sort.id === option.id}
+                  onClick={() => setSort(option)}
+                  className="h-10 flex-1 rounded-full border border-brand-red/70 font-display text-sm leading-none tracking-[0.1em] hover:border-brand-yellow hover:text-brand-yellow focus-visible:border-brand-yellow focus-visible:text-brand-yellow focus-visible:outline-none aria-pressed:border-brand-green aria-pressed:text-brand-green"
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
             {done.some(matches) ? null : (
               <p
                 role="status"
@@ -101,11 +142,14 @@ export function PurchaseLog({ rows }: { rows: Row[] }) {
               </p>
             )}
             <ul className={cn(GRID, "mt-3")}>
-              {done.filter(matches).map(({ id, row }) => (
-                <li key={id} data-done="" className="group/log contents">
-                  {row}
-                </li>
-              ))}
+              {done
+                .filter(matches)
+                .sort(sort.compare)
+                .map(({ id, row }) => (
+                  <li key={id} data-done="" className="group/log contents">
+                    {row}
+                  </li>
+                ))}
             </ul>
           </details>
         </li>

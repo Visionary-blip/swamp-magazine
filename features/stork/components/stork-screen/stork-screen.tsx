@@ -118,6 +118,8 @@ export async function StorkScreen() {
                     itemIds: stageOf(purchase.status, purchase.productionStage)
                       ? purchase.items.map((item) => item.id)
                       : [],
+                    name: purchase.customerName ?? "",
+                    createdAt: purchase.createdAt,
                     searchText: [
                       purchase.customerName ?? "",
                       ...purchase.items.map((item) => item.name),
