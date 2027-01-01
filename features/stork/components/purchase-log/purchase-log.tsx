@@ -64,7 +64,15 @@ function Divider({ label, tone }: { label: string; tone: string }) {
  * tapped (kept on this device) or the order itself is already fulfilled. Each
  * keeps its place in the log's own order within its section.
  */
-export function PurchaseLog({ rows }: { rows: Row[] }) {
+export function PurchaseLog({
+  rows,
+  below,
+}: {
+  rows: Row[];
+  /** Shown on a desktop, under everything, while COMPLETED is closed. */
+  below?: React.ReactNode;
+}) {
+  const [folderOpen, setFolderOpen] = useState(false);
   const marked = useMarkedIds() ?? [];
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<(typeof SORTS)[number]>(SORTS[0]);
@@ -98,7 +106,10 @@ export function PurchaseLog({ rows }: { rows: Row[] }) {
       ))}
       {done.length > 0 ? (
         <li className="col-span-full">
-          <details className="group/folder">
+          <details
+            className="group/folder"
+            onToggle={(event) => setFolderOpen(event.currentTarget.open)}
+          >
             <summary className="flex cursor-pointer list-none items-center justify-between rounded-2xl border border-brand-green p-4 font-display text-2xl leading-none tracking-[0.05em] text-brand-green hover:text-brand-yellow focus-visible:text-brand-yellow focus-visible:outline-none [&::-webkit-details-marker]:hidden">
               COMPLETED ({done.length})
               <span
@@ -153,6 +164,9 @@ export function PurchaseLog({ rows }: { rows: Row[] }) {
             </ul>
           </details>
         </li>
+      ) : null}
+      {below && !(folderOpen && done.length > 0) ? (
+        <li className="col-span-full hidden lg:block">{below}</li>
       ) : null}
     </ul>
   );

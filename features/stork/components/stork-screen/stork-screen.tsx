@@ -4,6 +4,7 @@ import { hasStorkAccess } from "@/lib/stork-pass.server";
 
 import { stageOf } from "../../lib/order-stage";
 import { TheDebt } from "../the-debt/the-debt";
+import { StatsPanel } from "../stats-panel/stats-panel";
 import { StorkPassword } from "../stork-password/stork-password";
 import { getProfit, getPurchaseLog } from "../../lib/purchases";
 import { ProfitFigures } from "../profit-figures/profit-figures";
@@ -110,6 +111,7 @@ export async function StorkScreen() {
                 </p>
               ) : (
                 <PurchaseLog
+                  below={<StatsPanel />}
                   rows={log.purchases.map((purchase) => ({
                     id: purchase.id,
                     delivered:

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
+import { storkPath } from "@/features/admin/lib/admin-routes";
 import { saveAddedState } from "@/features/stork/lib/purchases";
 import { US_STATES } from "@/features/stork/lib/us-states";
 import { hasStorkAccess } from "@/lib/stork-pass.server";
@@ -37,5 +38,6 @@ export async function setStateBuyers(
   }
 
   revalidatePath("/stork/stats");
+  revalidatePath(storkPath);
   return { status: "success" };
 }
