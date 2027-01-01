@@ -5,8 +5,16 @@ import { dials } from "@/config/dials";
 import { toBuyList, type BuyItem } from "../../lib/profit";
 import { useMarkedIds } from "../../lib/use-marked";
 
+const LINKS = [
+  { label: "DIRECT WHOLESALE APPAREL", href: dials.wholesaleUrl },
+  {
+    label: "STICKERS",
+    href: "https://stickerapp.com/stickers/die-cut-stickers",
+  },
+];
+
 /**
- * Opens to every piece not yet tapped ACQUIRED, with the wholesaler's link.
+ * Opens to every piece not yet tapped ACQUIRED, with the suppliers' links.
  * Silent until the browser has read the taps.
  */
 export function ToBuy({ items }: { items: BuyItem[] }) {
@@ -38,14 +46,17 @@ export function ToBuy({ items }: { items: BuyItem[] }) {
             ))}
           </ul>
         )}
-        <a
-          href={dials.wholesaleUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-display text-sm leading-none tracking-[0.1em] text-brand-red underline underline-offset-4 hover:text-brand-yellow focus-visible:text-brand-yellow"
-        >
-          DIRECT WHOLESALE APPAREL &#8599;
-        </a>
+        {LINKS.map((link) => (
+          <a
+            key={link.href}
+            href={link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-display text-sm leading-none tracking-[0.1em] text-brand-red underline underline-offset-4 hover:text-brand-yellow focus-visible:text-brand-yellow"
+          >
+            {link.label} &#8599;
+          </a>
+        ))}
       </div>
     </details>
   );
