@@ -13,11 +13,16 @@ export type CodeAddOn = {
 };
 
 // Stand-ins: each square is a real, buyable line until the founder names what
-// goes in its place. The names are invented.
-function square(color: "red" | "green" | "blue"): CodeAddOn {
+// goes in its place. Red is the stickers (the founder, 2027-01-01), still drawn
+// as the square; it keeps its slug so carts and orders already made still match.
+// The other names are invented.
+function square(
+  color: "red" | "green" | "blue",
+  name = `${color.toUpperCase()} SQUARE`,
+): CodeAddOn {
   return {
     slug: `${color}-square`,
-    name: `${color.toUpperCase()} SQUARE`,
+    name,
     priceCents: dials.squarePriceCents,
     size: "ONE SIZE",
     cutout: {
@@ -28,7 +33,7 @@ function square(color: "red" | "green" | "blue"): CodeAddOn {
 }
 
 export const CODE_ADD_ONS: CodeAddOn[] = [
-  square("red"),
+  square("red", "STICKERS"),
   square("green"),
   square("blue"),
   {
