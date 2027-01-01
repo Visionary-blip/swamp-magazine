@@ -1,5 +1,11 @@
-import { getAddedStates, getStats, getVisitStats } from "../../lib/purchases";
+import {
+  getAddedStates,
+  getInsights,
+  getStats,
+  getVisitStats,
+} from "../../lib/purchases";
 import { addStates, formatDuration } from "../../lib/stats";
+import { InsightCards } from "../insights/insights";
 import { PopularTable } from "../popular-table/popular-table";
 import { StateEntry } from "../state-entry/state-entry";
 import { UsMap } from "../us-map/us-map";
@@ -25,10 +31,11 @@ function Figure({ value, label }: { value: React.ReactNode; label: string }) {
  * view. It reads buyer data, so render it only behind Stork's password check.
  */
 export async function StatsPanel() {
-  const [stats, visits, added] = await Promise.all([
+  const [stats, visits, added, insights] = await Promise.all([
     getStats(),
     getVisitStats(),
     getAddedStates(),
+    getInsights(),
   ]);
   const states = stats ? addStates(stats.states, added ?? {}) : [];
 
@@ -117,6 +124,8 @@ export async function StatsPanel() {
           </section>
         </div>
       </div>
+
+      {insights ? <InsightCards insights={insights} /> : null}
     </div>
   );
 }

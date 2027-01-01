@@ -11,6 +11,7 @@ import {
 import { moveOrderStatus } from "@/features/admin/lib/orders";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+import { computeInsights, type Insights } from "./insights";
 import {
   isProductionStage,
   type OrderStage,
@@ -286,6 +287,45 @@ export async function getStats(): Promise<Stats | null> {
     );
   } catch (error) {
     console.error("[STORK_STATS]", error);
+    return null;
+  }
+}
+
+/**
+ * Paid orders and live checkouts never paid for. `null` means the read failed.
+ */
+export async function getInsights(): Promise<Insights | null> {
+  try {
+    const { data, error } = await createAdminClient()
+      .from("orders")
+      .select(
+        "id, status, delivery_method, created_at, stripe_checkout_session_id, order_items(product_name, quantity)",
+      )
+      .in("status", [...PROFIT_STATUSES, "pending"]);
+    if (error) {
+      console.error("[STORK_INSIGHTS]", error.code, error.message);
+      return null;
+    }
+
+    return computeInsights(
+      (data ?? [])
+        .filter(
+          (row) =>
+            !HIDDEN_ORDER_IDS.has(row.id) &&
+            !row.stripe_checkout_session_id?.startsWith("cs_test_"),
+        )
+        .map((row) => ({
+          paid: row.status !== "pending",
+          shipped: deliveryMethodOf(row) === "shipping",
+          createdAt: row.created_at,
+          items: (row.order_items ?? []).map((item) => ({
+            name: item.product_name,
+            quantity: item.quantity,
+          })),
+        })),
+    );
+  } catch (error) {
+    console.error("[STORK_INSIGHTS]", error);
     return null;
   }
 }
