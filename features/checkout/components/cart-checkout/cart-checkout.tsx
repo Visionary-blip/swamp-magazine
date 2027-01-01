@@ -37,6 +37,9 @@ import { stripePromise } from "../../lib/stripe-client";
 import type { LedgerLine } from "../order-ledger/order-ledger";
 import { PaymentStation } from "../payment-station/payment-station";
 
+// The sizes, at half the page's one type size (`brat`), as the founder asked.
+const SIZE_TEXT = "text-[clamp(0.875rem,1.8vw,1.5rem)]";
+
 // The cart's own page: every garment in the cart in one centred row, then the
 // delivery choice and PLACE ORDER, which pays for all of it. It is the same
 // order the product page builds, laid out for looking at the whole thing at
@@ -152,7 +155,10 @@ export function CartCheckout({ viewOnly = false }: { viewOnly?: boolean }) {
                 <div
                   role="group"
                   aria-label={`Size for ${item.name}`}
-                  className="brat flex flex-wrap justify-center gap-x-4"
+                  className={cn(
+                    "brat flex flex-wrap justify-center gap-x-4",
+                    SIZE_TEXT,
+                  )}
                 >
                   {sortSizes(offeredSizes(item.slug, item.sizes)).map(
                     (option) => {
@@ -194,7 +200,9 @@ export function CartCheckout({ viewOnly = false }: { viewOnly?: boolean }) {
                   )}
                 </div>
               ) : (
-                <span className="brat text-brand-red">{item.size}</span>
+                <span className={cn("brat text-brand-red", SIZE_TEXT)}>
+                  {item.size}
+                </span>
               )}
               <span className="brat text-brand-red">
                 {formatUsd(item.priceCents)}
