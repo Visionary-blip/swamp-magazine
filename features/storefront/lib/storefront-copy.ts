@@ -16,6 +16,9 @@ export const storefrontCopy = {
   displayButton: "Display",
   passwordNote: "Looking to purchase",
   displayNote: "Looking to look",
+  /** The founder's words, 2027-01-01: on a garment pointed at in the desktop
+   * grid. */
+  quickAdd: "Throw in cart",
   /** LIFTED -- the masthead, verbatim off every mockup. */
   wordmark: "SWAMP MAGAZINE",
   /** The wordmark under the National Issue theme. */

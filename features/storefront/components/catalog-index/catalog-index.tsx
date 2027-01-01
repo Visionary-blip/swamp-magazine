@@ -12,6 +12,7 @@ import { getScatter } from "../../lib/scatter";
 import { getProductGallery } from "../../lib/product-gallery";
 import { IssueGrid } from "../issue-grid/issue-grid";
 import { PhonePile } from "../phone-pile/phone-pile";
+import { QuickAdd } from "../quick-add/quick-add";
 import { Reveal } from "../reveal/reveal";
 
 // Every tile on the page is one size: a sixth of the row less its five gaps
@@ -118,7 +119,7 @@ export function CatalogIndex({ products }: { products: CatalogProduct[] }) {
                     data-feed-stop
                     data-feed-product
                     className={cn(
-                      "relative isolate flex min-h-dvh items-center justify-center overflow-hidden px-5 max-md:group-data-[view=grid]/landing:min-h-0 max-md:group-data-[view=grid]/landing:items-start max-md:group-data-[view=grid]/landing:px-0 max-md:group-data-[view=grid]/landing:overflow-visible md:min-h-0 md:items-start md:overflow-visible md:px-0",
+                      "group/tile relative isolate flex min-h-dvh md:hover:z-20 md:focus-within:z-20 items-center justify-center overflow-hidden px-5 max-md:group-data-[view=grid]/landing:min-h-0 max-md:group-data-[view=grid]/landing:items-start max-md:group-data-[view=grid]/landing:px-0 max-md:group-data-[view=grid]/landing:overflow-visible md:min-h-0 md:items-start md:overflow-visible md:px-0",
                       !scatter && TILE_WIDTH,
                       UPPER_ORDER_ON_PHONE[product.slug],
                       product.slug === AFTER_LURKER_TEE_ON_PHONE &&
@@ -190,6 +191,7 @@ export function CatalogIndex({ products }: { products: CatalogProduct[] }) {
                         </span>
                       </HandoffLink>
                     </Reveal>
+                    <QuickAdd product={product} />
                   </li>
                 );
               })}
