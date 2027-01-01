@@ -47,6 +47,12 @@ export function getPageScaleClass(slug: string): string {
 // listed.
 const BACKGROUND_POSITION: Record<string, string> = {
   "sleep-shirt": "object-[50%_45%]",
+  // A tall shot of two, the seated one's face right where the shirt sits. A
+  // wide screen slides up to keep the standing one's head, then zooms from the
+  // left edge, which moves the seated face out to the right of the shirt; a
+  // phone zooms from the bottom, which lifts that face above it.
+  "college-arch":
+    "object-[50%_14%] max-md:object-[34%_50%] max-md:origin-bottom max-md:[transform:scale(1.12)] md:origin-[0%_17%] md:[transform:scale(1.3)]",
   // A tall two-person shot: slid up so both heads stay in the wide frame (the
   // taller girl's sits higher, so it is what sets the limit).
   "croc-crop": "object-[50%_21%]",
