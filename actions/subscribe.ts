@@ -1,6 +1,7 @@
 "use server";
 
 import { subscribeSchema } from "@/features/coming-soon/lib/subscribe-schema";
+import { judgeSubmission } from "@/lib/bot-trap";
 import { addSubscriber } from "@/lib/subscribe.server";
 
 export type SubscribeFailure =
@@ -15,6 +16,14 @@ export async function subscribeToDrop(
   _previous: SubscribeState,
   formData: FormData,
 ): Promise<SubscribeState> {
+  const verdict = judgeSubmission(formData);
+  // A trapped bot is told it worked, so it has nothing to adjust to. A fast
+  // one may be a person with autofill, so they are told to press again.
+  if (verdict === "trapped") return { status: "success" };
+  if (verdict === "too-fast") {
+    return { status: "error", reason: "server-error" };
+  }
+
   const parsed = subscribeSchema.safeParse({
     email: formData.get("email"),
     phone: formData.get("phone"),

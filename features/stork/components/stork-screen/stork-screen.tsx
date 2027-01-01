@@ -14,6 +14,7 @@ import { WholesaleAlert } from "../wholesale-alert/wholesale-alert";
 import { WholesaleList } from "../wholesale-list/wholesale-list";
 import { WholesaleMeter } from "../wholesale-meter/wholesale-meter";
 import { StatsLink } from "../stats-link/stats-link";
+import { PulseLink } from "../pulse-link/pulse-link";
 import { ToBuy } from "../to-buy/to-buy";
 import { RefreshOnReturn } from "../refresh-on-return/refresh-on-return";
 
@@ -68,6 +69,7 @@ export async function StorkScreen() {
 
           <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:*:flex-1">
             <StatsLink />
+            <PulseLink />
             {log ? (
               <ToBuy
                 items={log.purchases.flatMap((purchase) => {

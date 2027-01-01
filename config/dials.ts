@@ -5,6 +5,13 @@
 
 export const dials = {
   /**
+   * The quickest a person could fill in the coming-soon signup form, in
+   * milliseconds; anything sent sooner is asked to try again (lib/bot-trap.ts).
+   * Provisional.
+   */
+  signupMinFillMs: 2000,
+
+  /**
    * Flat shipping rate in cents, charged when delivery_method is "shipping".
    * Founder's call: raised from $5 on 2026-12-27. Read it through
    * `shippingRateCents` (lib/checkout/shipping.ts), which applies the discount.

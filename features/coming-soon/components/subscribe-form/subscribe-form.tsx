@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 
 import {
   subscribeToDrop,
   type SubscribeFailure,
   type SubscribeState,
 } from "@/actions/subscribe";
+import { ELAPSED_FIELD, TRAP_FIELD } from "@/lib/bot-trap";
 
 const initialState: SubscribeState = { status: "idle" };
 
@@ -25,6 +26,18 @@ export function SubscribeForm() {
     initialState,
   );
 
+  const shownAt = useRef<number | null>(null);
+  useEffect(() => {
+    shownAt.current = performance.now();
+  }, []);
+
+  function submit(formData: FormData) {
+    const elapsed =
+      shownAt.current === null ? 0 : performance.now() - shownAt.current;
+    formData.set(ELAPSED_FIELD, String(Math.round(elapsed)));
+    formAction(formData);
+  }
+
   // Post-submit state per the founder's thank-you mockup.
   if (state.status === "success") {
     return (
@@ -39,7 +52,7 @@ export function SubscribeForm() {
 
   return (
     <form
-      action={formAction}
+      action={submit}
       className="flex w-full max-w-md flex-col gap-5 border-2 border-current p-6 text-left sm:p-8"
     >
       <div className="flex flex-col gap-1">
@@ -71,6 +84,16 @@ export function SubscribeForm() {
           autoComplete="tel"
         />
       </label>
+
+      {/* Bait for bots: off screen, out of the tab order, unread aloud. */}
+      <input
+        type="text"
+        name={TRAP_FIELD}
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="absolute -left-[9999px]"
+      />
 
       {state.status === "error" ? (
         <p role="alert" className="font-body text-xs font-bold tracking-widest">
